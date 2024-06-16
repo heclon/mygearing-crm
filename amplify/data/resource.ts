@@ -8,9 +8,7 @@ const schema = a.schema({
       account: a.string(),
       user: a.string(),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
+    .authorization((allow) => [allow.owner()]),
 
   Blog: a
     .model({
@@ -409,9 +407,9 @@ export type Schema = ClientSchema<typeof schema>;
 export const data = defineData({
   schema,
   authorizationModes: {
-    defaultAuthorizationMode: 'apiKey',
+    defaultAuthorizationMode: 'userPool',
     apiKeyAuthorizationMode: {
-      expiresInDays: 30,
+      expiresInDays: 365,
     },
   },
 });
