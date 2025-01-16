@@ -424,9 +424,9 @@ const schema = a.schema({
       phone: a.string(),
       mobile: a.string(),
       remainingCredits: a.integer(),
-      // membershipId: a.id(),
-      // membership: a.belongsTo('Membership', 'memebershipId'),
-      // users: a.hasMany('User', 'userId'),
+      membershipId: a.id(),
+      membership: a.belongsTo('Membership', 'membershipId'),
+      users: a.hasMany('User', 'accountId'),
       // customers: a.hasMany('Customer', 'customerId'),
       // legalEntities: a.hasMany('LegalEntity', 'legalEntityId'),
       agencies: a.hasMany('Agency', 'accountId'),
@@ -445,8 +445,8 @@ const schema = a.schema({
       mobile: a.string(),
       profilePicture: a.string(),
       role: a.enum(['CUSTOMER', 'MANAGER', 'ADMIN']),
-      // accountId: a.id(),
-      // account: a.belongsTo('Account', 'accountId'),
+      accountId: a.id(),
+      account: a.belongsTo('Account', 'accountId'),
     })
     .identifier(['userId'])
     .authorization((allow: { publicApiKey: () => any }) => [
@@ -468,10 +468,10 @@ const schema = a.schema({
 
   Membership: a
     .model({
-      memebershipId: a.id().required(),
+      membershipId: a.id().required(),
       name: a.enum(['PRO', 'TEAM', 'BUSINESS']),
       priceAUD: a.float().required(),
-      // accounts: a.hasMany('Account', 'memebershipId'),
+      accounts: a.hasMany('Account', 'membershipId'),
       credits: a.integer(),
     })
     .authorization((allow: { publicApiKey: () => any }) => [
