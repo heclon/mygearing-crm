@@ -9,6 +9,7 @@ export const auth = defineAuth({
     email: true,
   },
 
+  groups: ['ADMINS', 'MANAGERS', 'AGENTS', 'CUSTOMERS'],
   multifactor: {
     mode: 'OPTIONAL',
     totp: true,

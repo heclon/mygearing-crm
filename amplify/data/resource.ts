@@ -26,8 +26,9 @@ const schema = a.schema({
       agents: a.hasMany('Agent', 'agencyId'),
     })
     .identifier(['agencyId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   Agent: a
@@ -45,8 +46,9 @@ const schema = a.schema({
       agency: a.belongsTo('Agency', 'agencyId'),
     })
     .identifier(['agentId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   Sale: a
@@ -61,8 +63,9 @@ const schema = a.schema({
       property: a.belongsTo('Property', 'propertyId'),
     })
     .identifier(['saleId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   Developer: a
@@ -75,8 +78,9 @@ const schema = a.schema({
       projects: a.hasMany('Project', 'developerId'),
     })
     .identifier(['developerId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   Project: a
@@ -90,8 +94,9 @@ const schema = a.schema({
       properties: a.hasMany('Property', 'projectId'),
     })
     .identifier(['projectId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   Assignment: a
@@ -103,8 +108,9 @@ const schema = a.schema({
       agent: a.belongsTo('Agent', 'agentId'),
     })
     .identifier(['assignmentId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   Lender: a
@@ -119,8 +125,9 @@ const schema = a.schema({
       loans: a.hasMany('Loan', 'lenderId'),
     })
     .identifier(['lenderId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   Customer: a
@@ -138,8 +145,9 @@ const schema = a.schema({
       investmentPlan: a.hasOne('InvestmentPlan', 'customerId'),
     })
     .identifier(['customerId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   InvestmentPlan: a
@@ -157,8 +165,9 @@ const schema = a.schema({
       assets: a.hasMany('Asset', 'investmentPlanId'),
     })
     .identifier(['investmentPlanId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   Comment: a
@@ -170,10 +179,11 @@ const schema = a.schema({
       investmentPlan: a.belongsTo('InvestmentPlan', 'investmentPlanId'),
     })
     .identifier(['commentId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['AGENTS']).to(['create', 'read', 'update']),
+      allow.groups(['MANAGERS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
-
   Sop: a
     .model({
       sopId: a.id().required(),
@@ -185,8 +195,9 @@ const schema = a.schema({
       investmentPlan: a.belongsTo('InvestmentPlan', 'investmentPlanId'),
     })
     .identifier(['sopId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   Lead: a
@@ -200,8 +211,9 @@ const schema = a.schema({
       createdDate: a.date().required(),
     })
     .identifier(['leadId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   LegalEntity: a
@@ -220,8 +232,9 @@ const schema = a.schema({
       investmentPlans: a.hasMany('InvestmentPlan', 'legalEntityId'),
     })
     .identifier(['legalEntityId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   Property: a
@@ -247,8 +260,9 @@ const schema = a.schema({
       propertyReports: a.hasMany('PropertyReport', 'propertyId'),
     })
     .identifier(['propertyId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   Asset: a
@@ -263,8 +277,9 @@ const schema = a.schema({
       percentageYearlyAppreciation: a.float(),
     })
     .identifier(['assetId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   Brokerage: a
@@ -278,8 +293,9 @@ const schema = a.schema({
       email: a.string(),
       brokers: a.hasMany('Broker', 'brokerageId'),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   Broker: a
@@ -293,8 +309,9 @@ const schema = a.schema({
       brokerageId: a.id(),
       brokerage: a.belongsTo('Brokerage', 'brokerageId'),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   PropertyLoan: a
@@ -305,8 +322,9 @@ const schema = a.schema({
       loanId: a.id(),
       loan: a.belongsTo('Loan', 'loanId'),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   Loan: a
@@ -326,8 +344,9 @@ const schema = a.schema({
       propertyLoans: a.hasMany('PropertyLoan', 'loanId'),
       loanRepayments: a.hasMany('LoanRepayment', 'loanId'),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   LoanRepayment: a
@@ -340,8 +359,9 @@ const schema = a.schema({
       loanId: a.id(),
       loan: a.belongsTo('Loan', 'loanId'),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   PropertyReport: a
@@ -357,8 +377,9 @@ const schema = a.schema({
       ),
       upfrontCosts: a.hasMany('UpfrontCost', 'propertyReportId'),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   RentalIncome: a
@@ -370,8 +391,9 @@ const schema = a.schema({
       propertyReportId: a.id(),
       propertyReport: a.belongsTo('PropertyReport', 'propertyReportId'),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   RentalExpense: a
@@ -383,8 +405,9 @@ const schema = a.schema({
       propertyReportId: a.id(),
       propertyReport: a.belongsTo('PropertyReport', 'propertyReportId'),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   TotalMonthlyPayment: a
@@ -396,8 +419,9 @@ const schema = a.schema({
       propertyReportId: a.id(),
       propertyReport: a.belongsTo('PropertyReport', 'propertyReportId'),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   UpfrontCost: a
@@ -413,8 +437,9 @@ const schema = a.schema({
       propertyReportId: a.id(),
       propertyReport: a.belongsTo('PropertyReport', 'propertyReportId'),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(['MANAGERS', 'AGENTS']).to(['read', 'create', 'update']),
+      allow.groups(['ADMINS']),
     ]),
 
   Account: a
@@ -434,9 +459,7 @@ const schema = a.schema({
       agencies: a.hasMany('Agency', 'accountId'),
       paymentHistory: a.hasMany('PaymentHistory', 'accountId'),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
+    .authorization((allow) => [allow.groups(['ADMINS'])]),
 
   User: a
     .model({
@@ -446,14 +469,12 @@ const schema = a.schema({
       email: a.string().required(),
       mobile: a.string(),
       profilePicture: a.string(),
-      role: a.enum(['CUSTOMER', 'MANAGER', 'ADMIN']),
+      role: a.enum(['ADMINS', 'MANAGERS', 'AGENTS', 'CUSTOMERS']),
       accountId: a.id(),
       account: a.belongsTo('Account', 'accountId'),
     })
     .identifier(['userId'])
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
+    .authorization((allow) => [allow.groups(['ADMINS'])]),
 
   PaymentHistory: a
     .model({
@@ -464,9 +485,7 @@ const schema = a.schema({
       accountId: a.id().required(),
       account: a.belongsTo('Account', 'accountId'),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
+    .authorization((allow) => [allow.groups(['ADMINS'])]),
 
   Membership: a
     .model({
@@ -476,9 +495,7 @@ const schema = a.schema({
       accounts: a.hasMany('Account', 'membershipId'),
       credits: a.integer(),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
+    .authorization((allow) => [allow.groups(['ADMINS'])]),
 });
 
 export type Schema = ClientSchema<typeof schema>;
