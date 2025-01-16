@@ -432,7 +432,7 @@ const schema = a.schema({
       customers: a.hasMany('Customer', 'accountId'),
       legalEntities: a.hasMany('LegalEntity', 'accountId'),
       agencies: a.hasMany('Agency', 'accountId'),
-      // paymentHistory: a.hasMany('PaymentHistory', 'accountId'),
+      paymentHistory: a.hasMany('PaymentHistory', 'accountId'),
     })
     .authorization((allow: { publicApiKey: () => any }) => [
       allow.publicApiKey(),
@@ -461,8 +461,8 @@ const schema = a.schema({
       date: a.date().required(),
       amount: a.float().required(),
       paid: a.boolean().required(),
-      // accountId: a.id(),
-      // account: a.belongsTo('Account', 'accountId'),
+      accountId: a.id().required(),
+      account: a.belongsTo('Account', 'accountId'),
     })
     .authorization((allow: { publicApiKey: () => any }) => [
       allow.publicApiKey(),
