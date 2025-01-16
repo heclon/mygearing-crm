@@ -126,7 +126,8 @@ const schema = a.schema({
   Customer: a
     .model({
       customerId: a.id().required(),
-      account: a.string(),
+      accountId: a.id(),
+      account: a.belongsTo('Account', 'accountId'),
       fullName: a.string(),
       abn: a.string(),
       phone: a.string(),
@@ -427,10 +428,10 @@ const schema = a.schema({
       membershipId: a.id(),
       membership: a.belongsTo('Membership', 'membershipId'),
       users: a.hasMany('User', 'accountId'),
-      // customers: a.hasMany('Customer', 'customerId'),
-      // legalEntities: a.hasMany('LegalEntity', 'legalEntityId'),
+      customers: a.hasMany('Customer', 'accountId'),
+      // legalEntities: a.hasMany('LegalEntity', 'accountId'),
       agencies: a.hasMany('Agency', 'accountId'),
-      // paymentHistory: a.hasMany('PaymentHistory', 'paymentHistoryId'),
+      // paymentHistory: a.hasMany('PaymentHistory', 'accountId'),
     })
     .authorization((allow: { publicApiKey: () => any }) => [
       allow.publicApiKey(),
