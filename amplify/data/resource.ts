@@ -207,7 +207,6 @@ const schema = a.schema({
   LegalEntity: a
     .model({
       legalEntityId: a.id().required(),
-      account: a.id().required(),
       name: a.string().required(),
       abn: a.string().required(),
       status: a.string().required(),
@@ -216,6 +215,8 @@ const schema = a.schema({
       mobile: a.string(),
       email: a.string(),
       customers: a.hasMany('Customer', 'legalEntityId'),
+      accountId: a.id().required(),
+      account: a.belongsTo('Account', 'accountId'),
       investmentPlans: a.hasMany('InvestmentPlan', 'legalEntityId'),
     })
     .identifier(['legalEntityId'])
@@ -429,7 +430,7 @@ const schema = a.schema({
       membership: a.belongsTo('Membership', 'membershipId'),
       users: a.hasMany('User', 'accountId'),
       customers: a.hasMany('Customer', 'accountId'),
-      // legalEntities: a.hasMany('LegalEntity', 'accountId'),
+      legalEntities: a.hasMany('LegalEntity', 'accountId'),
       agencies: a.hasMany('Agency', 'accountId'),
       // paymentHistory: a.hasMany('PaymentHistory', 'accountId'),
     })
