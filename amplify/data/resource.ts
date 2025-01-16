@@ -347,13 +347,13 @@ const schema = a.schema({
       propertyReportId: a.id().required(),
       propertyId: a.id(),
       property: a.belongsTo('Property', 'propertyId'),
-      // rentalIncomes: a.hasMany('RentalIncome', 'propertyReportId'),
-      // rentalExpenses: a.hasMany('RentalExpense', 'rentalExpenseId'),
-      // totalMonthlyPayments: a.hasMany(
-      //   'TotalMonthlyPayment',
-      //   'totalMonthylyPaymentId'
-      // ),
-      // upfrontCosts: a.hasMany('UpfrontCost', 'upfrontCostId'),
+      rentalIncomes: a.hasMany('RentalIncome', 'propertyReportId'),
+      rentalExpenses: a.hasMany('RentalExpense', 'propertyReportId'),
+      totalMonthlyPayments: a.hasMany(
+        'TotalMonthlyPayment',
+        'propertyReportId'
+      ),
+      upfrontCosts: a.hasMany('UpfrontCost', 'propertyReportId'),
     })
     .authorization((allow: { publicApiKey: () => any }) => [
       allow.publicApiKey(),
@@ -365,8 +365,8 @@ const schema = a.schema({
       grossIncome: a.float(),
       netIncome: a.float(),
       fee: a.float(),
-      // propertyReportId: a.id(),
-      // propertyReport: a.belongsTo('PropertyReport', 'propertyreportId'),
+      propertyReportId: a.id(),
+      propertyReport: a.belongsTo('PropertyReport', 'propertyReportId'),
     })
     .authorization((allow: { publicApiKey: () => any }) => [
       allow.publicApiKey(),
@@ -378,8 +378,8 @@ const schema = a.schema({
       expense: a.string(),
       amount: a.float(),
       frequency: a.string(),
-      // propertyReportId: a.id(),
-      // propertyReport: a.belongsTo('PropertyReport', 'propertyreportId'),
+      propertyReportId: a.id(),
+      propertyReport: a.belongsTo('PropertyReport', 'propertyReportId'),
     })
     .authorization((allow: { publicApiKey: () => any }) => [
       allow.publicApiKey(),
@@ -391,8 +391,8 @@ const schema = a.schema({
       interest: a.float(),
       principal: a.float(),
       total: a.float(),
-      // propertyReportId: a.id(),
-      // propertyReport: a.belongsTo('PropertyReport', 'propertyreportId'),
+      propertyReportId: a.id(),
+      propertyReport: a.belongsTo('PropertyReport', 'propertyReportId'),
     })
     .authorization((allow: { publicApiKey: () => any }) => [
       allow.publicApiKey(),
@@ -408,8 +408,8 @@ const schema = a.schema({
       strataReport: a.float(),
       petsAndBuildingReport: a.float(),
       adjustment: a.string(),
-      // propertyReportId: a.id(),
-      // propertyReport: a.belongsTo('PropertyReport', 'propertyreportId'),
+      propertyReportId: a.id(),
+      propertyReport: a.belongsTo('PropertyReport', 'propertyReportId'),
     })
     .authorization((allow: { publicApiKey: () => any }) => [
       allow.publicApiKey(),
@@ -423,7 +423,7 @@ const schema = a.schema({
       email: a.string().required(),
       phone: a.string(),
       mobile: a.string(),
-      // remainingCredits: a.integer(),
+      remainingCredits: a.integer(),
       // membershipId: a.id(),
       // membership: a.belongsTo('Membership', 'memebershipId'),
       // users: a.hasMany('User', 'userId'),
