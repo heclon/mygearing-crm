@@ -1,17 +1,12 @@
 'use client';
 
+import ECommerce from "@/components/Dashboard/E-commerce";
+import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { Authenticator } from '@aws-amplify/ui-react';
-import { useState, useEffect } from 'react';
-import { generateClient } from 'aws-amplify/data';
-import type { Schema } from '../../amplify/data/resource';
-
 import { Amplify } from 'aws-amplify';
 import outputs from '../../amplify_outputs.json';
 import './auth-wrapper.css';
 import '@aws-amplify/ui-react/styles.css';
-import ECommerce from "@/components/Dashboard/E-commerce";
-
-import DefaultLayout from "@/components/Layouts/DefaultLayout";
 
 Amplify.configure(outputs);
 
