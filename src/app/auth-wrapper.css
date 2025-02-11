@@ -1,0 +1,54 @@
+.auth-wrapper {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #A855F7 0%, #6366F1 100%);
+}
+
+.auth-container {
+  background: white;
+  padding: 2rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  width: 100%;
+  max-width: 28rem;
+  margin: 1rem;
+}
+
+/* Primary theme colors */
+:root {
+  --amplify-colors-brand-primary-80: #1C2434;
+  --amplify-colors-brand-primary-90: #1C2434;
+  --amplify-colors-brand-primary-100: #1C2434;
+  --amplify-components-button-primary-background-color: #1C2434;
+}
+
+/* Sign in button */
+.amplify-button--primary {
+  background-color: #1C2434 !important;
+  width: 100%;
+}
+
+/* Tab selection color */
+.amplify-tabs__item--active {
+  border-color: #1C2434 !important;
+  color: #1C2434 !important;
+}
+
+/* Focus states for inputs */
+.amplify-input:focus {
+  border-color: #1C2434 !important;
+  box-shadow: 0 0 0 2px rgba(28, 36, 52, 0.2) !important;
+}
+
+/* Link color (Forgot password) */
+.amplify-button--link {
+  color: #1C2434 !important;
+}
+
+/* Button hover states */
+.amplify-button--primary:hover {
+  background-color: #2a3349 !important;
+}
