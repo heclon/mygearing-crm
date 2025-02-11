@@ -2,11 +2,19 @@
 import React, { useState, ReactNode } from "react";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
+import { AuthUser } from 'aws-amplify/auth';
+import { UseAuthenticator } from '@aws-amplify/ui-react-core';
+
+export type SignOut = UseAuthenticator['signOut'];
 
 export default function DefaultLayout({
   children,
+  user,
+  signOut
 }: {
   children: React.ReactNode;
+  user?: AuthUser,
+  signOut?: SignOut,
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   return (
