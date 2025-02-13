@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { generateClient } from "aws-amplify/data";
-import { Schema } from "aws-amplify/datastore";
+import type { Schema } from "../../../amplify/data/resource";
 
 import { Amplify } from "aws-amplify";
 import "@aws-amplify/ui-react/styles.css";

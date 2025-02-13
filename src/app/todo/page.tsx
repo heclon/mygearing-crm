@@ -9,7 +9,7 @@ import TodoCreateForm, {
 } from "../../../ui-components/TodoCreateForm";
 import { Amplify } from "aws-amplify";
 import outputs from "../../../amplify_outputs.json";
-import { Schema } from "aws-amplify/datastore";
+import type { Schema } from "../../../amplify/data/resource";
 
 Amplify.configure(outputs);
 
@@ -37,28 +37,20 @@ const TodoPage = () => {
     console.log("Creating todo with:", fields);
 
     client.models.Todo.create({
-      name: fields.name,
-      content: fields.content,
-      account: fields.account,
-      user: fields.user,
+      name: fields.name as string,
+      content: fields.content as string,
+      account: fields.account as string,
+      user: fields.user as string,
     })
-      .then(
-        ({
-          data: newTodo,
-          errors,
-        }: {
-          data: { id: string; name: string; content: string; user: string };
-          errors?: any[];
-        }) => {
-          if (errors) {
-            console.error("Errors:", errors);
-            return;
-          }
-          console.log("Created todo:", newTodo);
-          setTodos((prev) => [...prev, newTodo]);
-          fetchTodos();
-        },
-      )
+      .then(({ data: newTodo, errors }) => {
+        if (errors) {
+          console.error("Errors:", errors);
+          return;
+        }
+        console.log("Created todo:", newTodo);
+        setTodos((prev) => [...prev, newTodo as Schema["Todo"]["type"]]);
+        listTodos();
+      })
       .catch((error: Error) => {
         console.error("Error creating todo:", error);
       });

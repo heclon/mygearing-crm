@@ -6,7 +6,7 @@ import AgencyCreateForm, {
 } from "../../../ui-components/AgencyCreateForm";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
-import { Schema } from "aws-amplify/datastore";
+import type { Schema } from "../../../amplify/data/resource";
 import { Amplify } from "aws-amplify";
 import outputs from "../../../amplify_outputs.json";
 Amplify.configure(outputs);
