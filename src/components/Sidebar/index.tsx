@@ -63,7 +63,7 @@ const menuGroups = [
           />
         ),
         label: "Investment Plan",
-        route: "/planning",
+        route: "/investment-plan",
       },
       {
         icon: (
@@ -73,7 +73,17 @@ const menuGroups = [
           />
         ),
         label: "Investor profile",
-        route: "/profile",
+        route: "/investor-profile",
+      },
+      {
+        icon: (
+          <Home05Icon 
+            size={24} 
+            color={"white"}
+          />
+        ),
+        label: "Property details",
+        route: "/property-details",
       },
       {
         icon: (
@@ -169,7 +179,7 @@ const menuGroups = [
         />
         ),
         label: "Agents",
-        route: "/profile",
+        route: "agents",
       },
       {
         icon: (
@@ -179,7 +189,7 @@ const menuGroups = [
         />
         ),
         label: "Developers",
-        route: "/profile",
+        route: "/developers",
       },
       {
         icon: (
@@ -189,7 +199,7 @@ const menuGroups = [
         />
         ),
         label: "Projects",
-        route: "/profile",
+        route: "/projects",
       }
     ],
   },

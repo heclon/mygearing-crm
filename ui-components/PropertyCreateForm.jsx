@@ -1,664 +1,278 @@
-/* eslint-disable */
 "use client";
-import * as React from "react";
-import {
-  Button,
-  Flex,
-  Grid,
-  SelectField,
-  SwitchField,
-  TextField,
-} from "@aws-amplify/ui-react";
-import { fetchByPath, getOverrideProps, validateField } from "./utils";
-import { generateClient } from "aws-amplify/api";
-import { createProperty } from "./graphql/mutations";
-const client = generateClient();
-export default function PropertyCreateForm(props) {
-  const {
-    clearOnSuccess = true,
-    onSuccess,
-    onError,
-    onSubmit,
-    onValidate,
-    onChange,
-    overrides,
-    ...rest
-  } = props;
+import React, { useState } from 'react';
+
+export default function PropertyCreateForm() {
   const initialValues = {
-    propertyId: "",
-    type: "",
-    address: "",
-    bedrooms: "",
-    bathrooms: "",
-    parking: "",
-    garage: "",
+    propertyId: '',
+    type: '',
+    address: '',
+    bedrooms: '',
+    bathrooms: '',
+    parking: '',
+    garage: '',
     balcony: false,
     airCon: false,
     openLiving: false,
-    value: "",
-    sizeSquareMeters: "",
+    value: '',
+    sizeSquareMeters: '',
   };
-  const [propertyId, setPropertyId] = React.useState(initialValues.propertyId);
-  const [type, setType] = React.useState(initialValues.type);
-  const [address, setAddress] = React.useState(initialValues.address);
-  const [bedrooms, setBedrooms] = React.useState(initialValues.bedrooms);
-  const [bathrooms, setBathrooms] = React.useState(initialValues.bathrooms);
-  const [parking, setParking] = React.useState(initialValues.parking);
-  const [garage, setGarage] = React.useState(initialValues.garage);
-  const [balcony, setBalcony] = React.useState(initialValues.balcony);
-  const [airCon, setAirCon] = React.useState(initialValues.airCon);
-  const [openLiving, setOpenLiving] = React.useState(initialValues.openLiving);
-  const [value, setValue] = React.useState(initialValues.value);
-  const [sizeSquareMeters, setSizeSquareMeters] = React.useState(
-    initialValues.sizeSquareMeters
-  );
-  const [errors, setErrors] = React.useState({});
-  const resetStateValues = () => {
-    setPropertyId(initialValues.propertyId);
-    setType(initialValues.type);
-    setAddress(initialValues.address);
-    setBedrooms(initialValues.bedrooms);
-    setBathrooms(initialValues.bathrooms);
-    setParking(initialValues.parking);
-    setGarage(initialValues.garage);
-    setBalcony(initialValues.balcony);
-    setAirCon(initialValues.airCon);
-    setOpenLiving(initialValues.openLiving);
-    setValue(initialValues.value);
-    setSizeSquareMeters(initialValues.sizeSquareMeters);
+
+  const [formData, setFormData] = useState(initialValues);
+  const [errors, setErrors] = useState({});
+
+  const validateField = (name, value) => {
+    let error = null;
+    
+    if (name === 'propertyId' && !value) {
+      error = 'Property ID is required';
+    }
+    if (name === 'address' && !value) {
+      error = 'Address is required';
+    }
+
+    setErrors(prev => ({
+      ...prev,
+      [name]: error
+    }));
+
+    return error;
+  };
+
+  const handleChange = (name, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+    validateField(name, value);
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    
+    // Validate all fields
+    const newErrors = {};
+    Object.keys(formData).forEach(key => {
+      const error = validateField(key, formData[key]);
+      if (error) newErrors[key] = error;
+    });
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
+    // In a real app, this would be an API call
+    console.log('Submitting form data:', formData);
+  };
+
+  const resetForm = () => {
+    setFormData(initialValues);
     setErrors({});
   };
-  const validations = {
-    propertyId: [{ type: "Required" }],
-    type: [],
-    address: [{ type: "Required" }],
-    bedrooms: [],
-    bathrooms: [],
-    parking: [],
-    garage: [],
-    balcony: [],
-    airCon: [],
-    openLiving: [],
-    value: [],
-    sizeSquareMeters: [],
-  };
-  const runValidationTasks = async (
-    fieldName,
-    currentValue,
-    getDisplayValue
-  ) => {
-    const value =
-      currentValue && getDisplayValue
-        ? getDisplayValue(currentValue)
-        : currentValue;
-    let validationResponse = validateField(value, validations[fieldName]);
-    const customValidator = fetchByPath(onValidate, fieldName);
-    if (customValidator) {
-      validationResponse = await customValidator(value, validationResponse);
-    }
-    setErrors((errors) => ({ ...errors, [fieldName]: validationResponse }));
-    return validationResponse;
-  };
+
   return (
-    <Grid
-      as="form"
-      rowGap="15px"
-      columnGap="15px"
-      padding="20px"
-      onSubmit={async (event) => {
-        event.preventDefault();
-        let modelFields = {
-          propertyId,
-          type,
-          address,
-          bedrooms,
-          bathrooms,
-          parking,
-          garage,
-          balcony,
-          airCon,
-          openLiving,
-          value,
-          sizeSquareMeters,
-        };
-        const validationResponses = await Promise.all(
-          Object.keys(validations).reduce((promises, fieldName) => {
-            if (Array.isArray(modelFields[fieldName])) {
-              promises.push(
-                ...modelFields[fieldName].map((item) =>
-                  runValidationTasks(fieldName, item)
-                )
-              );
-              return promises;
-            }
-            promises.push(
-              runValidationTasks(fieldName, modelFields[fieldName])
-            );
-            return promises;
-          }, [])
-        );
-        if (validationResponses.some((r) => r.hasError)) {
-          return;
-        }
-        if (onSubmit) {
-          modelFields = onSubmit(modelFields);
-        }
-        try {
-          Object.entries(modelFields).forEach(([key, value]) => {
-            if (typeof value === "string" && value === "") {
-              modelFields[key] = null;
-            }
-          });
-          await client.graphql({
-            query: createProperty.replaceAll("__typename", ""),
-            variables: {
-              input: {
-                ...modelFields,
-              },
-            },
-          });
-          if (onSuccess) {
-            onSuccess(modelFields);
-          }
-          if (clearOnSuccess) {
-            resetStateValues();
-          }
-        } catch (err) {
-          if (onError) {
-            const messages = err.errors.map((e) => e.message).join("\n");
-            onError(modelFields, messages);
-          }
-        }
-      }}
-      {...getOverrideProps(overrides, "PropertyCreateForm")}
-      {...rest}
-    >
-      <TextField
-        label="Property id"
-        isRequired={true}
-        isReadOnly={false}
-        value={propertyId}
-        onChange={(e) => {
-          let { value } = e.target;
-          if (onChange) {
-            const modelFields = {
-              propertyId: value,
-              type,
-              address,
-              bedrooms,
-              bathrooms,
-              parking,
-              garage,
-              balcony,
-              airCon,
-              openLiving,
-              value,
-              sizeSquareMeters,
-            };
-            const result = onChange(modelFields);
-            value = result?.propertyId ?? value;
-          }
-          if (errors.propertyId?.hasError) {
-            runValidationTasks("propertyId", value);
-          }
-          setPropertyId(value);
-        }}
-        onBlur={() => runValidationTasks("propertyId", propertyId)}
-        errorMessage={errors.propertyId?.errorMessage}
-        hasError={errors.propertyId?.hasError}
-        {...getOverrideProps(overrides, "propertyId")}
-      ></TextField>
-      <SelectField
-        label="Type"
-        placeholder="Please select an option"
-        isDisabled={false}
-        value={type}
-        onChange={(e) => {
-          let { value } = e.target;
-          if (onChange) {
-            const modelFields = {
-              propertyId,
-              type: value,
-              address,
-              bedrooms,
-              bathrooms,
-              parking,
-              garage,
-              balcony,
-              airCon,
-              openLiving,
-              value,
-              sizeSquareMeters,
-            };
-            const result = onChange(modelFields);
-            value = result?.type ?? value;
-          }
-          if (errors.type?.hasError) {
-            runValidationTasks("type", value);
-          }
-          setType(value);
-        }}
-        onBlur={() => runValidationTasks("type", type)}
-        errorMessage={errors.type?.errorMessage}
-        hasError={errors.type?.hasError}
-        {...getOverrideProps(overrides, "type")}
-      >
-        <option
-          children="House"
-          value="House"
-          {...getOverrideProps(overrides, "typeoption0")}
-        ></option>
-        <option
-          children="Apartment"
-          value="Apartment"
-          {...getOverrideProps(overrides, "typeoption1")}
-        ></option>
-        <option
-          children="Commercial"
-          value="Commercial"
-          {...getOverrideProps(overrides, "typeoption2")}
-        ></option>
-      </SelectField>
-      <TextField
-        label="Address"
-        isRequired={true}
-        isReadOnly={false}
-        value={address}
-        onChange={(e) => {
-          let { value } = e.target;
-          if (onChange) {
-            const modelFields = {
-              propertyId,
-              type,
-              address: value,
-              bedrooms,
-              bathrooms,
-              parking,
-              garage,
-              balcony,
-              airCon,
-              openLiving,
-              value,
-              sizeSquareMeters,
-            };
-            const result = onChange(modelFields);
-            value = result?.address ?? value;
-          }
-          if (errors.address?.hasError) {
-            runValidationTasks("address", value);
-          }
-          setAddress(value);
-        }}
-        onBlur={() => runValidationTasks("address", address)}
-        errorMessage={errors.address?.errorMessage}
-        hasError={errors.address?.hasError}
-        {...getOverrideProps(overrides, "address")}
-      ></TextField>
-      <TextField
-        label="Bedrooms"
-        isRequired={false}
-        isReadOnly={false}
-        type="number"
-        step="any"
-        value={bedrooms}
-        onChange={(e) => {
-          let value = isNaN(parseInt(e.target.value))
-            ? e.target.value
-            : parseInt(e.target.value);
-          if (onChange) {
-            const modelFields = {
-              propertyId,
-              type,
-              address,
-              bedrooms: value,
-              bathrooms,
-              parking,
-              garage,
-              balcony,
-              airCon,
-              openLiving,
-              value,
-              sizeSquareMeters,
-            };
-            const result = onChange(modelFields);
-            value = result?.bedrooms ?? value;
-          }
-          if (errors.bedrooms?.hasError) {
-            runValidationTasks("bedrooms", value);
-          }
-          setBedrooms(value);
-        }}
-        onBlur={() => runValidationTasks("bedrooms", bedrooms)}
-        errorMessage={errors.bedrooms?.errorMessage}
-        hasError={errors.bedrooms?.hasError}
-        {...getOverrideProps(overrides, "bedrooms")}
-      ></TextField>
-      <TextField
-        label="Bathrooms"
-        isRequired={false}
-        isReadOnly={false}
-        type="number"
-        step="any"
-        value={bathrooms}
-        onChange={(e) => {
-          let value = isNaN(parseInt(e.target.value))
-            ? e.target.value
-            : parseInt(e.target.value);
-          if (onChange) {
-            const modelFields = {
-              propertyId,
-              type,
-              address,
-              bedrooms,
-              bathrooms: value,
-              parking,
-              garage,
-              balcony,
-              airCon,
-              openLiving,
-              value,
-              sizeSquareMeters,
-            };
-            const result = onChange(modelFields);
-            value = result?.bathrooms ?? value;
-          }
-          if (errors.bathrooms?.hasError) {
-            runValidationTasks("bathrooms", value);
-          }
-          setBathrooms(value);
-        }}
-        onBlur={() => runValidationTasks("bathrooms", bathrooms)}
-        errorMessage={errors.bathrooms?.errorMessage}
-        hasError={errors.bathrooms?.hasError}
-        {...getOverrideProps(overrides, "bathrooms")}
-      ></TextField>
-      <TextField
-        label="Parking"
-        isRequired={false}
-        isReadOnly={false}
-        type="number"
-        step="any"
-        value={parking}
-        onChange={(e) => {
-          let value = isNaN(parseInt(e.target.value))
-            ? e.target.value
-            : parseInt(e.target.value);
-          if (onChange) {
-            const modelFields = {
-              propertyId,
-              type,
-              address,
-              bedrooms,
-              bathrooms,
-              parking: value,
-              garage,
-              balcony,
-              airCon,
-              openLiving,
-              value,
-              sizeSquareMeters,
-            };
-            const result = onChange(modelFields);
-            value = result?.parking ?? value;
-          }
-          if (errors.parking?.hasError) {
-            runValidationTasks("parking", value);
-          }
-          setParking(value);
-        }}
-        onBlur={() => runValidationTasks("parking", parking)}
-        errorMessage={errors.parking?.errorMessage}
-        hasError={errors.parking?.hasError}
-        {...getOverrideProps(overrides, "parking")}
-      ></TextField>
-      <TextField
-        label="Garage"
-        isRequired={false}
-        isReadOnly={false}
-        type="number"
-        step="any"
-        value={garage}
-        onChange={(e) => {
-          let value = isNaN(parseInt(e.target.value))
-            ? e.target.value
-            : parseInt(e.target.value);
-          if (onChange) {
-            const modelFields = {
-              propertyId,
-              type,
-              address,
-              bedrooms,
-              bathrooms,
-              parking,
-              garage: value,
-              balcony,
-              airCon,
-              openLiving,
-              value,
-              sizeSquareMeters,
-            };
-            const result = onChange(modelFields);
-            value = result?.garage ?? value;
-          }
-          if (errors.garage?.hasError) {
-            runValidationTasks("garage", value);
-          }
-          setGarage(value);
-        }}
-        onBlur={() => runValidationTasks("garage", garage)}
-        errorMessage={errors.garage?.errorMessage}
-        hasError={errors.garage?.hasError}
-        {...getOverrideProps(overrides, "garage")}
-      ></TextField>
-      <SwitchField
-        label="Balcony"
-        defaultChecked={false}
-        isDisabled={false}
-        isChecked={balcony}
-        onChange={(e) => {
-          let value = e.target.checked;
-          if (onChange) {
-            const modelFields = {
-              propertyId,
-              type,
-              address,
-              bedrooms,
-              bathrooms,
-              parking,
-              garage,
-              balcony: value,
-              airCon,
-              openLiving,
-              value,
-              sizeSquareMeters,
-            };
-            const result = onChange(modelFields);
-            value = result?.balcony ?? value;
-          }
-          if (errors.balcony?.hasError) {
-            runValidationTasks("balcony", value);
-          }
-          setBalcony(value);
-        }}
-        onBlur={() => runValidationTasks("balcony", balcony)}
-        errorMessage={errors.balcony?.errorMessage}
-        hasError={errors.balcony?.hasError}
-        {...getOverrideProps(overrides, "balcony")}
-      ></SwitchField>
-      <SwitchField
-        label="Air con"
-        defaultChecked={false}
-        isDisabled={false}
-        isChecked={airCon}
-        onChange={(e) => {
-          let value = e.target.checked;
-          if (onChange) {
-            const modelFields = {
-              propertyId,
-              type,
-              address,
-              bedrooms,
-              bathrooms,
-              parking,
-              garage,
-              balcony,
-              airCon: value,
-              openLiving,
-              value,
-              sizeSquareMeters,
-            };
-            const result = onChange(modelFields);
-            value = result?.airCon ?? value;
-          }
-          if (errors.airCon?.hasError) {
-            runValidationTasks("airCon", value);
-          }
-          setAirCon(value);
-        }}
-        onBlur={() => runValidationTasks("airCon", airCon)}
-        errorMessage={errors.airCon?.errorMessage}
-        hasError={errors.airCon?.hasError}
-        {...getOverrideProps(overrides, "airCon")}
-      ></SwitchField>
-      <SwitchField
-        label="Open living"
-        defaultChecked={false}
-        isDisabled={false}
-        isChecked={openLiving}
-        onChange={(e) => {
-          let value = e.target.checked;
-          if (onChange) {
-            const modelFields = {
-              propertyId,
-              type,
-              address,
-              bedrooms,
-              bathrooms,
-              parking,
-              garage,
-              balcony,
-              airCon,
-              openLiving: value,
-              value,
-              sizeSquareMeters,
-            };
-            const result = onChange(modelFields);
-            value = result?.openLiving ?? value;
-          }
-          if (errors.openLiving?.hasError) {
-            runValidationTasks("openLiving", value);
-          }
-          setOpenLiving(value);
-        }}
-        onBlur={() => runValidationTasks("openLiving", openLiving)}
-        errorMessage={errors.openLiving?.errorMessage}
-        hasError={errors.openLiving?.hasError}
-        {...getOverrideProps(overrides, "openLiving")}
-      ></SwitchField>
-      <TextField
-        label="Value"
-        isRequired={false}
-        isReadOnly={false}
-        type="number"
-        step="any"
-        value={value}
-        onChange={(e) => {
-          let value = isNaN(parseFloat(e.target.value))
-            ? e.target.value
-            : parseFloat(e.target.value);
-          if (onChange) {
-            const modelFields = {
-              propertyId,
-              type,
-              address,
-              bedrooms,
-              bathrooms,
-              parking,
-              garage,
-              balcony,
-              airCon,
-              openLiving,
-              value: value,
-              sizeSquareMeters,
-            };
-            const result = onChange(modelFields);
-            value = result?.value ?? value;
-          }
-          if (errors.value?.hasError) {
-            runValidationTasks("value", value);
-          }
-          setValue(value);
-        }}
-        onBlur={() => runValidationTasks("value", value)}
-        errorMessage={errors.value?.errorMessage}
-        hasError={errors.value?.hasError}
-        {...getOverrideProps(overrides, "value")}
-      ></TextField>
-      <TextField
-        label="Size square meters"
-        isRequired={false}
-        isReadOnly={false}
-        type="number"
-        step="any"
-        value={sizeSquareMeters}
-        onChange={(e) => {
-          let value = isNaN(parseInt(e.target.value))
-            ? e.target.value
-            : parseInt(e.target.value);
-          if (onChange) {
-            const modelFields = {
-              propertyId,
-              type,
-              address,
-              bedrooms,
-              bathrooms,
-              parking,
-              garage,
-              balcony,
-              airCon,
-              openLiving,
-              value,
-              sizeSquareMeters: value,
-            };
-            const result = onChange(modelFields);
-            value = result?.sizeSquareMeters ?? value;
-          }
-          if (errors.sizeSquareMeters?.hasError) {
-            runValidationTasks("sizeSquareMeters", value);
-          }
-          setSizeSquareMeters(value);
-        }}
-        onBlur={() => runValidationTasks("sizeSquareMeters", sizeSquareMeters)}
-        errorMessage={errors.sizeSquareMeters?.errorMessage}
-        hasError={errors.sizeSquareMeters?.hasError}
-        {...getOverrideProps(overrides, "sizeSquareMeters")}
-      ></TextField>
-      <Flex
-        justifyContent="space-between"
-        {...getOverrideProps(overrides, "CTAFlex")}
-      >
-        <Button
-          children="Clear"
-          type="reset"
-          onClick={(event) => {
-            event.preventDefault();
-            resetStateValues();
-          }}
-          {...getOverrideProps(overrides, "ClearButton")}
-        ></Button>
-        <Flex
-          gap="15px"
-          {...getOverrideProps(overrides, "RightAlignCTASubFlex")}
-        >
-          <Button
-            children="Submit"
+    <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+      <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
+        <h3 className="font-medium text-black dark:text-white">
+          Create Property
+        </h3>
+      </div>
+
+      <form className="flex flex-col gap-5.5 p-6.5" onSubmit={handleSubmit}>
+        <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2">
+          <div>
+            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+              Property ID *
+            </label>
+            <input
+              type="text"
+              placeholder="Enter property ID"
+              value={formData.propertyId}
+              onChange={(e) => handleChange('propertyId', e.target.value)}
+              className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${
+                errors.propertyId ? 'border-danger' : 'border-stroke'
+              }`}
+            />
+            {errors.propertyId && (
+              <span className="text-sm text-danger">{errors.propertyId}</span>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+              Type
+            </label>
+            <select
+              value={formData.type}
+              onChange={(e) => handleChange('type', e.target.value)}
+              className="w-full rounded border-[1.5px] border-stroke bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary"
+            >
+              <option value="">Please select an option</option>
+              <option value="House">House</option>
+              <option value="Apartment">Apartment</option>
+              <option value="Commercial">Commercial</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+              Address *
+            </label>
+            <input
+              type="text"
+              placeholder="Enter address"
+              value={formData.address}
+              onChange={(e) => handleChange('address', e.target.value)}
+              className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${
+                errors.address ? 'border-danger' : 'border-stroke'
+              }`}
+            />
+            {errors.address && (
+              <span className="text-sm text-danger">{errors.address}</span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                Bedrooms
+              </label>
+              <input
+                type="number"
+                placeholder="Number of bedrooms"
+                value={formData.bedrooms}
+                onChange={(e) => handleChange('bedrooms', e.target.value)}
+                className="w-full rounded border-[1.5px] border-stroke bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary"
+              />
+            </div>
+
+            <div>
+              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                Bathrooms
+              </label>
+              <input
+                type="number"
+                placeholder="Number of bathrooms"
+                value={formData.bathrooms}
+                onChange={(e) => handleChange('bathrooms', e.target.value)}
+                className="w-full rounded border-[1.5px] border-stroke bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                Parking Spaces
+              </label>
+              <input
+                type="number"
+                placeholder="Number of parking spaces"
+                value={formData.parking}
+                onChange={(e) => handleChange('parking', e.target.value)}
+                className="w-full rounded border-[1.5px] border-stroke bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary"
+              />
+            </div>
+
+            <div>
+              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                Garage Spaces
+              </label>
+              <input
+                type="number"
+                placeholder="Number of garage spaces"
+                value={formData.garage}
+                onChange={(e) => handleChange('garage', e.target.value)}
+                className="w-full rounded border-[1.5px] border-stroke bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary"
+              />
+            </div>
+          </div>
+
+          <div className="col-span-2 grid grid-cols-3 gap-4">
+            <div className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                id="balcony"
+                checked={formData.balcony}
+                onChange={(e) => handleChange('balcony', e.target.checked)}
+                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+              />
+              <label htmlFor="balcony" className="text-sm font-medium">
+                Balcony
+              </label>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                id="airCon"
+                checked={formData.airCon}
+                onChange={(e) => handleChange('airCon', e.target.checked)}
+                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+              />
+              <label htmlFor="airCon" className="text-sm font-medium">
+                Air Con
+              </label>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                id="openLiving"
+                checked={formData.openLiving}
+                onChange={(e) => handleChange('openLiving', e.target.checked)}
+                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+              />
+              <label htmlFor="openLiving" className="text-sm font-medium">
+                Open Living
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+              Property Value
+            </label>
+            <input
+              type="number"
+              placeholder="Enter property value"
+              value={formData.value}
+              onChange={(e) => handleChange('value', e.target.value)}
+              className="w-full rounded border-[1.5px] border-stroke bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary"
+            />
+          </div>
+
+          <div>
+            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+              Size (Square Meters)
+            </label>
+            <input
+              type="number"
+              placeholder="Enter size in square meters"
+              value={formData.sizeSquareMeters}
+              onChange={(e) => handleChange('sizeSquareMeters', e.target.value)}
+              className="w-full rounded border-[1.5px] border-stroke bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary"
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-4.5">
+          <button
+            onClick={resetForm}
+            className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"
+            type="button"
+          >
+            Clear
+          </button>
+          <button
             type="submit"
-            variation="primary"
-            isDisabled={Object.values(errors).some((e) => e?.hasError)}
-            {...getOverrideProps(overrides, "SubmitButton")}
-          ></Button>
-        </Flex>
-      </Flex>
-    </Grid>
+            disabled={Object.values(errors).some((e) => e)}
+            className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90 disabled:cursor-not-allowed disabled:bg-opacity-50"
+          >
+            Submit
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }

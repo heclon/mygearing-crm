@@ -1,20 +1,21 @@
 "use client";
-import * as React from "react";
+import { useState } from "react";
 import { generateClient } from "aws-amplify/api";
 import { createCustomer } from "./graphql/mutations";
-import { fetchByPath, getOverrideProps, validateField } from "./utils";
+import { validateField } from "./utils";
+import { v4 as uuid } from "uuid";
 
 const client = generateClient();
 
 export default function CustomerCreateForm(props) {
-  const [customerId, setCustomerId] = React.useState("");
-  const [fullName, setFullName] = React.useState("");
-  const [abn, setAbn] = React.useState("");
-  const [phone, setPhone] = React.useState("");
-  const [mobile, setMobile] = React.useState("");
-  const [email, setEmail] = React.useState("");
-  const [errors, setErrors] = React.useState({});
-  const [hasSubmitted, setHasSubmitted] = React.useState(false);
+  const [customerId, setCustomerId] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [abn, setAbn] = useState("");
+  const [phone, setPhone] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [email, setEmail] = useState("");
+  const [errors, setErrors] = useState({});
+  const [hasSubmitted, setHasSubmitted] = useState(false);
 
   const resetStateValues = () => {
     setCustomerId("");
@@ -32,6 +33,8 @@ export default function CustomerCreateForm(props) {
       { type: "Required" },
       { type: "Custom", validation: (value) => value.length >= 3 }
     ],
+    fullName: [{ type: "Required "}],
+    mobile: [{ type: "Required "}],
     email: [
       { type: "Required" },
       { type: "Email" }
@@ -61,11 +64,12 @@ export default function CustomerCreateForm(props) {
     return validationResponses;
   };
 
+  const uniqueId = uuid();
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
         <h3 className="font-medium text-black dark:text-white">
-          Create Customer
+           Investor Registration Form
         </h3>
       </div>
       <form
@@ -103,42 +107,6 @@ export default function CustomerCreateForm(props) {
         }}
       >
         <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2">
-          <div>
-            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-              Customer ID *
-            </label>
-            <input
-              type="text"
-              placeholder="Enter customer ID"
-              value={customerId}
-              onChange={(e) => {
-                let { value } = e.target;
-                if (onChange) {
-                  const modelFields = {
-                    customerId: value,
-                    fullName,
-                    abn,
-                    phone,
-                    mobile,
-                    email,
-                  };
-                  onChange(modelFields);
-                }
-                if (errors.customerId?.hasError) {
-                  runValidationTasks("customerId", value);
-                }
-                setCustomerId(value);
-              }}
-              onBlur={() => runValidationTasks("customerId", customerId)}
-              className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary
-                ${errors.customerId?.hasError ? 'border-danger' : 'border-stroke'}`}
-            />
-            {errors.customerId?.hasError && (
-              <span className="text-sm text-danger">
-                {errors.customerId.errorMessage}
-              </span>
-            )}
-          </div>
 
           <div>
             <label className="mb-3 block text-sm font-medium text-black dark:text-white">
@@ -181,7 +149,7 @@ export default function CustomerCreateForm(props) {
 
           <div>
             <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-              Mobile
+              Mobile * 
             </label>
             <input
               type="tel"
@@ -227,6 +195,28 @@ export default function CustomerCreateForm(props) {
                 {errors.email.errorMessage}
               </span>
             )}
+          </div>
+          <div>
+            <input
+              type="hidden"
+              value={uniqueId}
+              readOnly
+              onChange={(e) => {
+                let { value } = e.target;
+                if (onChange) {
+                  const modelFields = {
+                    customerId: value,
+                    fullName,
+                    abn,
+                    phone,
+                    mobile,
+                    email,
+                  };
+                  onChange(modelFields);
+                }
+                setCustomerId(value);
+              }}
+            />
           </div>
         </div>
 
