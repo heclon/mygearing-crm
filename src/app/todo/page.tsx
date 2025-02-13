@@ -7,7 +7,6 @@ import TodoCreateForm, {
   TodoCreateFormInputValues,
 } from "../../../ui-components/TodoCreateForm";
 import { Schema } from "aws-amplify/datastore";
-
 import { Amplify } from "aws-amplify";
 import outputs from "../../../amplify_outputs.json";
 Amplify.configure(outputs);
@@ -19,17 +18,14 @@ const TodoPage = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   // Fetch todos on component mount
-  const fetchTodos = async () => {
-    try {
-      const response = await client.models.Todo.list();
-      setTodos(response.data);
-    } catch (error) {
-      console.error("Error fetching todos:", error);
-    }
-  };
+  function listTodos() {
+    client.models.Todo.observeQuery().subscribe({
+      next: (data) => setTodos([...data.items]),
+    });
+  }
 
   useEffect(() => {
-    fetchTodos();
+    listTodos();
   }, []);
 
   const handleSubmit = (
@@ -39,10 +35,10 @@ const TodoPage = () => {
 
     // Create todo using the direct API call approach
     client.models.Todo.create({
-      name: fields.name,
-      content: fields.content,
-      account: fields.account,
-      user: fields.user,
+      name: fields.name as string,
+      content: fields.content as string,
+      account: fields.account as string,
+      user: fields.user as string,
     })
       .then(({ data, errors }: { data: any; errors: any }) => {
         if (errors) {
