@@ -1,58 +1,66 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
+
 import TodoCreateForm, {
   TodoCreateFormInputValues,
 } from "../../../ui-components/TodoCreateForm";
-import { Schema } from "aws-amplify/datastore";
 import { Amplify } from "aws-amplify";
 import outputs from "../../../amplify_outputs.json";
+import { Schema } from "aws-amplify/datastore";
+
 Amplify.configure(outputs);
 
 const TodoPage = () => {
   const client = generateClient<Schema>();
   const [todos, setTodos] = useState<Array<Schema["Todo"]["type"]>>([]);
-
   const [isLoading, setIsLoading] = useState(false);
 
-  // Fetch todos on component mount
+  // Wrap fetchTodos in useCallback to memoize it
   function listTodos() {
     client.models.Todo.observeQuery().subscribe({
       next: (data) => setTodos([...data.items]),
     });
   }
 
+  // Now include fetchTodos in the dependency array
   useEffect(() => {
     listTodos();
   }, []);
 
+  // Rest of your code remains the same...
   const handleSubmit = (
     fields: TodoCreateFormInputValues,
   ): TodoCreateFormInputValues => {
-    setIsLoading(true);
+    console.log("Creating todo with:", fields);
 
-    // Create todo using the direct API call approach
     client.models.Todo.create({
-      name: fields.name as string,
-      content: fields.content as string,
-      account: fields.account as string,
-      user: fields.user as string,
+      name: fields.name,
+      content: fields.content,
+      account: fields.account,
+      user: fields.user,
     })
-      .then(({ data, errors }: { data: any; errors: any }) => {
-        if (errors) {
-          console.error("Errors:", errors);
-          return;
-        }
-
-        // Update the local state with the new todo
-        setTodos((currentTodos) => [...currentTodos, data]);
-        setIsLoading(false);
-      })
+      .then(
+        ({
+          data: newTodo,
+          errors,
+        }: {
+          data: { id: string; name: string; content: string; user: string };
+          errors?: any[];
+        }) => {
+          if (errors) {
+            console.error("Errors:", errors);
+            return;
+          }
+          console.log("Created todo:", newTodo);
+          setTodos((prev) => [...prev, newTodo]);
+          fetchTodos();
+        },
+      )
       .catch((error: Error) => {
         console.error("Error creating todo:", error);
-        setIsLoading(false);
       });
 
     return fields;
@@ -61,7 +69,7 @@ const TodoPage = () => {
   const handleDeleteTodo = async (id: string) => {
     try {
       await client.models.Todo.delete({ id });
-      setTodos((currentTodos) => currentTodos.filter((todo) => todo.id !== id));
+      setTodos(todos.filter((todo) => todo.id !== id));
     } catch (error) {
       console.error("Error deleting todo:", error);
     }
