@@ -7,12 +7,18 @@ import Image from "next/image";
 import SidebarItem from "@/components/Sidebar/SidebarItem";
 import ClickOutside from "@/components/ClickOutside";
 import useLocalStorage from "@/hooks/useLocalStorage";
-import { Home05Icon, AiUserIcon,
-  PermanentJobIcon, WorkHistoryIcon, 
-  CheckListIcon, AnalyticsUpIcon, BankIcon,
-  DiscoverCircleIcon, AccountSetting01Icon, 
-  SaleTag01Icon } from 'hugeicons-react';
-
+import {
+  Home05Icon,
+  AiUserIcon,
+  PermanentJobIcon,
+  WorkHistoryIcon,
+  CheckListIcon,
+  AnalyticsUpIcon,
+  BankIcon,
+  DiscoverCircleIcon,
+  AccountSetting01Icon,
+  SaleTag01Icon,
+} from "hugeicons-react";
 
 interface SidebarProps {
   sidebarOpen: boolean;
@@ -56,55 +62,30 @@ const menuGroups = [
         // children: [{ label: "Gearing Reports", route: "/" }],
       },
       {
-        icon: (
-          <CheckListIcon 
-            size={24} 
-            color={"white"}
-          />
-        ),
+        icon: <CheckListIcon size={24} color={"white"} />,
         label: "Investment Plan",
         route: "/investment-plan",
       },
       {
-        icon: (
-          <AiUserIcon 
-            size={24} 
-            color={"white"}
-          />
-        ),
+        icon: <AiUserIcon size={24} color={"white"} />,
         label: "Investor profile",
         route: "/investor-profile",
       },
       {
-        icon: (
-          <Home05Icon 
-            size={24} 
-            color={"white"}
-          />
-        ),
+        icon: <Home05Icon size={24} color={"white"} />,
         label: "Property details",
         route: "/property-details",
       },
       {
-        icon: (
-          <DiscoverCircleIcon 
-            size={24} 
-            color={"white"}
-          />
-        ),
+        icon: <DiscoverCircleIcon size={24} color={"white"} />,
         label: "SOP",
         route: "/calendar",
       },
       {
-        icon: (
-          <AnalyticsUpIcon 
-            size={24} 
-            color={"white"}
-          />
-        ),
+        icon: <AnalyticsUpIcon size={24} color={"white"} />,
         label: "Gearing Report",
         route: "/gearing-report",
-      }
+      },
     ],
   },
   {
@@ -162,45 +143,30 @@ const menuGroups = [
     name: "Real Estate",
     menuItems: [
       {
-        icon: (
-          <PermanentJobIcon 
-          size={24} 
-          color={"white"}
-        />
-        ),
+        icon: <PermanentJobIcon size={24} color={"white"} />,
         label: "Agency",
-        route: "/chart",
+        route: "/agencies",
       },
       {
-        icon: (
-          <WorkHistoryIcon 
-          size={24} 
-          color={"white"}
-        />
-        ),
+        icon: <WorkHistoryIcon size={24} color={"white"} />,
         label: "Agents",
         route: "agents",
       },
       {
-        icon: (
-          <AccountSetting01Icon 
-          size={24} 
-          color={"white"}
-        />
-        ),
+        icon: <WorkHistoryIcon size={24} color={"white"} />,
+        label: "Todos",
+        route: "todo",
+      },
+      {
+        icon: <AccountSetting01Icon size={24} color={"white"} />,
         label: "Developers",
         route: "/developers",
       },
       {
-        icon: (
-          <SaleTag01Icon 
-          size={24} 
-          color={"white"}
-        />
-        ),
+        icon: <SaleTag01Icon size={24} color={"white"} />,
         label: "Projects",
         route: "/projects",
-      }
+      },
     ],
   },
   {
@@ -248,7 +214,6 @@ const menuGroups = [
           { label: "Lenders", route: "/ui/alerts" },
           { label: "Brokers", route: "/ui/buttons" },
           { label: "Brokerage firms", route: "/ui/buttons" },
-
         ],
       },
       {
@@ -440,7 +405,6 @@ const menuGroups = [
       },
     ],
   },
-
 ];
 
 const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {

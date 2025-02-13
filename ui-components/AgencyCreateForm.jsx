@@ -1,17 +1,11 @@
-/* eslint-disable */
 "use client";
 import * as React from "react";
-import {
-  Button,
-  Flex,
-  Grid,
-  SwitchField,
-  TextField,
-} from "@aws-amplify/ui-react";
-import { fetchByPath, getOverrideProps, validateField } from "./utils";
 import { generateClient } from "aws-amplify/api";
 import { createAgency } from "./graphql/mutations";
+import { fetchByPath, getOverrideProps, validateField } from "./utils";
+
 const client = generateClient();
+
 export default function AgencyCreateForm(props) {
   const {
     clearOnSuccess = true,
@@ -23,6 +17,7 @@ export default function AgencyCreateForm(props) {
     overrides,
     ...rest
   } = props;
+
   const initialValues = {
     agencyId: "",
     name: "",
@@ -34,30 +29,15 @@ export default function AgencyCreateForm(props) {
     isBranch: false,
     parentAgencyId: "",
   };
-  const [agencyId, setAgencyId] = React.useState(initialValues.agencyId);
-  const [name, setName] = React.useState(initialValues.name);
-  const [email, setEmail] = React.useState(initialValues.email);
-  const [abn, setAbn] = React.useState(initialValues.abn);
-  const [phone, setPhone] = React.useState(initialValues.phone);
-  const [logo, setLogo] = React.useState(initialValues.logo);
-  const [address, setAddress] = React.useState(initialValues.address);
-  const [isBranch, setIsBranch] = React.useState(initialValues.isBranch);
-  const [parentAgencyId, setParentAgencyId] = React.useState(
-    initialValues.parentAgencyId
-  );
+
+  const [formValues, setFormValues] = React.useState(initialValues);
   const [errors, setErrors] = React.useState({});
+
   const resetStateValues = () => {
-    setAgencyId(initialValues.agencyId);
-    setName(initialValues.name);
-    setEmail(initialValues.email);
-    setAbn(initialValues.abn);
-    setPhone(initialValues.phone);
-    setLogo(initialValues.logo);
-    setAddress(initialValues.address);
-    setIsBranch(initialValues.isBranch);
-    setParentAgencyId(initialValues.parentAgencyId);
+    setFormValues(initialValues);
     setErrors({});
   };
+
   const validations = {
     agencyId: [{ type: "Required" }],
     name: [{ type: "Required" }],
@@ -69,15 +49,8 @@ export default function AgencyCreateForm(props) {
     isBranch: [],
     parentAgencyId: [],
   };
-  const runValidationTasks = async (
-    fieldName,
-    currentValue,
-    getDisplayValue
-  ) => {
-    const value =
-      currentValue && getDisplayValue
-        ? getDisplayValue(currentValue)
-        : currentValue;
+
+  const runValidationTasks = async (fieldName, value) => {
     let validationResponse = validateField(value, validations[fieldName]);
     const customValidator = fetchByPath(onValidate, fieldName);
     if (customValidator) {
@@ -86,391 +59,318 @@ export default function AgencyCreateForm(props) {
     setErrors((errors) => ({ ...errors, [fieldName]: validationResponse }));
     return validationResponse;
   };
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    const fieldValue = type === "checkbox" ? checked : value;
+
+    if (onChange) {
+      const modelFields = {
+        ...formValues,
+        [name]: fieldValue,
+      };
+      const result = onChange(modelFields);
+      setFormValues((prev) => ({
+        ...prev,
+        [name]: result?.[name] ?? fieldValue,
+      }));
+    } else {
+      setFormValues((prev) => ({
+        ...prev,
+        [name]: fieldValue,
+      }));
+    }
+
+    if (errors[name]?.hasError) {
+      runValidationTasks(name, fieldValue);
+    }
+  };
+
   return (
-    <Grid
-      as="form"
-      rowGap="15px"
-      columnGap="15px"
-      padding="20px"
-      onSubmit={async (event) => {
-        event.preventDefault();
-        let modelFields = {
-          agencyId,
-          name,
-          email,
-          abn,
-          phone,
-          logo,
-          address,
-          isBranch,
-          parentAgencyId,
-        };
-        const validationResponses = await Promise.all(
-          Object.keys(validations).reduce((promises, fieldName) => {
-            if (Array.isArray(modelFields[fieldName])) {
+    <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+      <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
+        <h3 className="font-medium text-black dark:text-white">
+          Create New Agency
+        </h3>
+      </div>
+
+      <form
+        className="p-6.5"
+        onSubmit={async (event) => {
+          event.preventDefault();
+          let modelFields = formValues;
+
+          const validationResponses = await Promise.all(
+            Object.keys(validations).reduce((promises, fieldName) => {
               promises.push(
-                ...modelFields[fieldName].map((item) =>
-                  runValidationTasks(fieldName, item)
-                )
+                runValidationTasks(fieldName, modelFields[fieldName]),
               );
               return promises;
-            }
-            promises.push(
-              runValidationTasks(fieldName, modelFields[fieldName])
-            );
-            return promises;
-          }, [])
-        );
-        if (validationResponses.some((r) => r.hasError)) {
-          return;
-        }
-        if (onSubmit) {
-          modelFields = onSubmit(modelFields);
-        }
-        try {
-          Object.entries(modelFields).forEach(([key, value]) => {
-            if (typeof value === "string" && value === "") {
-              modelFields[key] = null;
-            }
-          });
-          await client.graphql({
-            query: createAgency.replaceAll("__typename", ""),
-            variables: {
-              input: {
-                ...modelFields,
+            }, []),
+          );
+
+          if (validationResponses.some((r) => r.hasError)) {
+            return;
+          }
+
+          if (onSubmit) {
+            modelFields = onSubmit(modelFields);
+          }
+
+          try {
+            Object.entries(modelFields).forEach(([key, value]) => {
+              if (typeof value === "string" && value === "") {
+                modelFields[key] = null;
+              }
+            });
+
+            await client.graphql({
+              query: createAgency.replaceAll("__typename", ""),
+              variables: {
+                input: {
+                  ...modelFields,
+                },
               },
-            },
-          });
-          if (onSuccess) {
-            onSuccess(modelFields);
+            });
+
+            if (onSuccess) {
+              onSuccess(modelFields);
+            }
+            if (clearOnSuccess) {
+              resetStateValues();
+            }
+          } catch (err) {
+            if (onError) {
+              const messages = err.errors.map((e) => e.message).join("\n");
+              onError(modelFields, messages);
+            }
           }
-          if (clearOnSuccess) {
-            resetStateValues();
-          }
-        } catch (err) {
-          if (onError) {
-            const messages = err.errors.map((e) => e.message).join("\n");
-            onError(modelFields, messages);
-          }
-        }
-      }}
-      {...getOverrideProps(overrides, "AgencyCreateForm")}
-      {...rest}
-    >
-      <TextField
-        label="Agency id"
-        isRequired={true}
-        isReadOnly={false}
-        value={agencyId}
-        onChange={(e) => {
-          let { value } = e.target;
-          if (onChange) {
-            const modelFields = {
-              agencyId: value,
-              name,
-              email,
-              abn,
-              phone,
-              logo,
-              address,
-              isBranch,
-              parentAgencyId,
-            };
-            const result = onChange(modelFields);
-            value = result?.agencyId ?? value;
-          }
-          if (errors.agencyId?.hasError) {
-            runValidationTasks("agencyId", value);
-          }
-          setAgencyId(value);
         }}
-        onBlur={() => runValidationTasks("agencyId", agencyId)}
-        errorMessage={errors.agencyId?.errorMessage}
-        hasError={errors.agencyId?.hasError}
-        {...getOverrideProps(overrides, "agencyId")}
-      ></TextField>
-      <TextField
-        label="Name"
-        isRequired={true}
-        isReadOnly={false}
-        value={name}
-        onChange={(e) => {
-          let { value } = e.target;
-          if (onChange) {
-            const modelFields = {
-              agencyId,
-              name: value,
-              email,
-              abn,
-              phone,
-              logo,
-              address,
-              isBranch,
-              parentAgencyId,
-            };
-            const result = onChange(modelFields);
-            value = result?.name ?? value;
-          }
-          if (errors.name?.hasError) {
-            runValidationTasks("name", value);
-          }
-          setName(value);
-        }}
-        onBlur={() => runValidationTasks("name", name)}
-        errorMessage={errors.name?.errorMessage}
-        hasError={errors.name?.hasError}
-        {...getOverrideProps(overrides, "name")}
-      ></TextField>
-      <TextField
-        label="Email"
-        isRequired={true}
-        isReadOnly={false}
-        value={email}
-        onChange={(e) => {
-          let { value } = e.target;
-          if (onChange) {
-            const modelFields = {
-              agencyId,
-              name,
-              email: value,
-              abn,
-              phone,
-              logo,
-              address,
-              isBranch,
-              parentAgencyId,
-            };
-            const result = onChange(modelFields);
-            value = result?.email ?? value;
-          }
-          if (errors.email?.hasError) {
-            runValidationTasks("email", value);
-          }
-          setEmail(value);
-        }}
-        onBlur={() => runValidationTasks("email", email)}
-        errorMessage={errors.email?.errorMessage}
-        hasError={errors.email?.hasError}
-        {...getOverrideProps(overrides, "email")}
-      ></TextField>
-      <TextField
-        label="Abn"
-        isRequired={true}
-        isReadOnly={false}
-        value={abn}
-        onChange={(e) => {
-          let { value } = e.target;
-          if (onChange) {
-            const modelFields = {
-              agencyId,
-              name,
-              email,
-              abn: value,
-              phone,
-              logo,
-              address,
-              isBranch,
-              parentAgencyId,
-            };
-            const result = onChange(modelFields);
-            value = result?.abn ?? value;
-          }
-          if (errors.abn?.hasError) {
-            runValidationTasks("abn", value);
-          }
-          setAbn(value);
-        }}
-        onBlur={() => runValidationTasks("abn", abn)}
-        errorMessage={errors.abn?.errorMessage}
-        hasError={errors.abn?.hasError}
-        {...getOverrideProps(overrides, "abn")}
-      ></TextField>
-      <TextField
-        label="Phone"
-        isRequired={true}
-        isReadOnly={false}
-        value={phone}
-        onChange={(e) => {
-          let { value } = e.target;
-          if (onChange) {
-            const modelFields = {
-              agencyId,
-              name,
-              email,
-              abn,
-              phone: value,
-              logo,
-              address,
-              isBranch,
-              parentAgencyId,
-            };
-            const result = onChange(modelFields);
-            value = result?.phone ?? value;
-          }
-          if (errors.phone?.hasError) {
-            runValidationTasks("phone", value);
-          }
-          setPhone(value);
-        }}
-        onBlur={() => runValidationTasks("phone", phone)}
-        errorMessage={errors.phone?.errorMessage}
-        hasError={errors.phone?.hasError}
-        {...getOverrideProps(overrides, "phone")}
-      ></TextField>
-      <TextField
-        label="Logo"
-        isRequired={false}
-        isReadOnly={false}
-        value={logo}
-        onChange={(e) => {
-          let { value } = e.target;
-          if (onChange) {
-            const modelFields = {
-              agencyId,
-              name,
-              email,
-              abn,
-              phone,
-              logo: value,
-              address,
-              isBranch,
-              parentAgencyId,
-            };
-            const result = onChange(modelFields);
-            value = result?.logo ?? value;
-          }
-          if (errors.logo?.hasError) {
-            runValidationTasks("logo", value);
-          }
-          setLogo(value);
-        }}
-        onBlur={() => runValidationTasks("logo", logo)}
-        errorMessage={errors.logo?.errorMessage}
-        hasError={errors.logo?.hasError}
-        {...getOverrideProps(overrides, "logo")}
-      ></TextField>
-      <TextField
-        label="Address"
-        isRequired={false}
-        isReadOnly={false}
-        value={address}
-        onChange={(e) => {
-          let { value } = e.target;
-          if (onChange) {
-            const modelFields = {
-              agencyId,
-              name,
-              email,
-              abn,
-              phone,
-              logo,
-              address: value,
-              isBranch,
-              parentAgencyId,
-            };
-            const result = onChange(modelFields);
-            value = result?.address ?? value;
-          }
-          if (errors.address?.hasError) {
-            runValidationTasks("address", value);
-          }
-          setAddress(value);
-        }}
-        onBlur={() => runValidationTasks("address", address)}
-        errorMessage={errors.address?.errorMessage}
-        hasError={errors.address?.hasError}
-        {...getOverrideProps(overrides, "address")}
-      ></TextField>
-      <SwitchField
-        label="Is branch"
-        defaultChecked={false}
-        isDisabled={false}
-        isChecked={isBranch}
-        onChange={(e) => {
-          let value = e.target.checked;
-          if (onChange) {
-            const modelFields = {
-              agencyId,
-              name,
-              email,
-              abn,
-              phone,
-              logo,
-              address,
-              isBranch: value,
-              parentAgencyId,
-            };
-            const result = onChange(modelFields);
-            value = result?.isBranch ?? value;
-          }
-          if (errors.isBranch?.hasError) {
-            runValidationTasks("isBranch", value);
-          }
-          setIsBranch(value);
-        }}
-        onBlur={() => runValidationTasks("isBranch", isBranch)}
-        errorMessage={errors.isBranch?.errorMessage}
-        hasError={errors.isBranch?.hasError}
-        {...getOverrideProps(overrides, "isBranch")}
-      ></SwitchField>
-      <TextField
-        label="Parent agency id"
-        isRequired={false}
-        isReadOnly={false}
-        value={parentAgencyId}
-        onChange={(e) => {
-          let { value } = e.target;
-          if (onChange) {
-            const modelFields = {
-              agencyId,
-              name,
-              email,
-              abn,
-              phone,
-              logo,
-              address,
-              isBranch,
-              parentAgencyId: value,
-            };
-            const result = onChange(modelFields);
-            value = result?.parentAgencyId ?? value;
-          }
-          if (errors.parentAgencyId?.hasError) {
-            runValidationTasks("parentAgencyId", value);
-          }
-          setParentAgencyId(value);
-        }}
-        onBlur={() => runValidationTasks("parentAgencyId", parentAgencyId)}
-        errorMessage={errors.parentAgencyId?.errorMessage}
-        hasError={errors.parentAgencyId?.hasError}
-        {...getOverrideProps(overrides, "parentAgencyId")}
-      ></TextField>
-      <Flex
-        justifyContent="space-between"
-        {...getOverrideProps(overrides, "CTAFlex")}
+        {...getOverrideProps(overrides, "AgencyCreateForm")}
+        {...rest}
       >
-        <Button
-          children="Clear"
-          type="reset"
-          onClick={(event) => {
-            event.preventDefault();
-            resetStateValues();
-          }}
-          {...getOverrideProps(overrides, "ClearButton")}
-        ></Button>
-        <Flex
-          gap="15px"
-          {...getOverrideProps(overrides, "RightAlignCTASubFlex")}
-        >
-          <Button
-            children="Submit"
+        <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2">
+          <div>
+            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+              Agency ID
+            </label>
+            <input
+              type="text"
+              name="agencyId"
+              value={formValues.agencyId}
+              onChange={handleChange}
+              onBlur={() => runValidationTasks("agencyId", formValues.agencyId)}
+              className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${
+                errors.agencyId?.hasError ? "border-danger" : "border-stroke"
+              }`}
+            />
+            {errors.agencyId?.hasError && (
+              <span className="text-sm text-danger">
+                {errors.agencyId?.errorMessage}
+              </span>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+              Name
+            </label>
+            <input
+              type="text"
+              name="name"
+              value={formValues.name}
+              onChange={handleChange}
+              onBlur={() => runValidationTasks("name", formValues.name)}
+              className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${
+                errors.name?.hasError ? "border-danger" : "border-stroke"
+              }`}
+            />
+            {errors.name?.hasError && (
+              <span className="text-sm text-danger">
+                {errors.name?.errorMessage}
+              </span>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+              Email
+            </label>
+            <input
+              type="email"
+              name="email"
+              value={formValues.email}
+              onChange={handleChange}
+              onBlur={() => runValidationTasks("email", formValues.email)}
+              className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${
+                errors.email?.hasError ? "border-danger" : "border-stroke"
+              }`}
+            />
+            {errors.email?.hasError && (
+              <span className="text-sm text-danger">
+                {errors.email?.errorMessage}
+              </span>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+              ABN
+            </label>
+            <input
+              type="text"
+              name="abn"
+              value={formValues.abn}
+              onChange={handleChange}
+              onBlur={() => runValidationTasks("abn", formValues.abn)}
+              className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${
+                errors.abn?.hasError ? "border-danger" : "border-stroke"
+              }`}
+            />
+            {errors.abn?.hasError && (
+              <span className="text-sm text-danger">
+                {errors.abn?.errorMessage}
+              </span>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+              Phone
+            </label>
+            <input
+              type="tel"
+              name="phone"
+              value={formValues.phone}
+              onChange={handleChange}
+              onBlur={() => runValidationTasks("phone", formValues.phone)}
+              className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${
+                errors.phone?.hasError ? "border-danger" : "border-stroke"
+              }`}
+            />
+            {errors.phone?.hasError && (
+              <span className="text-sm text-danger">
+                {errors.phone?.errorMessage}
+              </span>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+              Logo URL
+            </label>
+            <input
+              type="text"
+              name="logo"
+              value={formValues.logo}
+              onChange={handleChange}
+              onBlur={() => runValidationTasks("logo", formValues.logo)}
+              className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${
+                errors.logo?.hasError ? "border-danger" : "border-stroke"
+              }`}
+            />
+            {errors.logo?.hasError && (
+              <span className="text-sm text-danger">
+                {errors.logo?.errorMessage}
+              </span>
+            )}
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+              Address
+            </label>
+            <textarea
+              name="address"
+              value={formValues.address}
+              onChange={handleChange}
+              onBlur={() => runValidationTasks("address", formValues.address)}
+              className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${
+                errors.address?.hasError ? "border-danger" : "border-stroke"
+              }`}
+              rows="4"
+            />
+            {errors.address?.hasError && (
+              <span className="text-sm text-danger">
+                {errors.address?.errorMessage}
+              </span>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+              Parent Agency ID
+            </label>
+            <input
+              type="text"
+              name="parentAgencyId"
+              value={formValues.parentAgencyId}
+              onChange={handleChange}
+              onBlur={() =>
+                runValidationTasks("parentAgencyId", formValues.parentAgencyId)
+              }
+              className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${
+                errors.parentAgencyId?.hasError
+                  ? "border-danger"
+                  : "border-stroke"
+              }`}
+            />
+            {errors.parentAgencyId?.hasError && (
+              <span className="text-sm text-danger">
+                {errors.parentAgencyId?.errorMessage}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center">
+            <label className="flex cursor-pointer select-none items-center">
+              <div className="relative">
+                <input
+                  type="checkbox"
+                  name="isBranch"
+                  checked={formValues.isBranch}
+                  onChange={handleChange}
+                  className="sr-only"
+                />
+                <div
+                  className={`box mr-4 flex h-5 w-5 items-center justify-center rounded border ${
+                    formValues.isBranch
+                      ? "border-primary bg-primary"
+                      : "border-stroke"
+                  }`}
+                >
+                  <span
+                    className={`text-white ${formValues.isBranch ? "opacity-100" : "opacity-0"}`}
+                  >
+                    ✓
+                  </span>
+                </div>
+              </div>
+              Is Branch
+            </label>
+          </div>
+        </div>
+
+        <div className="mt-6 flex justify-end gap-4.5">
+          <button
+            type="button"
+            onClick={(event) => {
+              event.preventDefault();
+              resetStateValues();
+            }}
+            className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"
+          >
+            Clear
+          </button>
+          <button
             type="submit"
-            variation="primary"
-            isDisabled={Object.values(errors).some((e) => e?.hasError)}
-            {...getOverrideProps(overrides, "SubmitButton")}
-          ></Button>
-        </Flex>
-      </Flex>
-    </Grid>
+            disabled={Object.values(errors).some((e) => e?.hasError)}
+            className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90 disabled:cursor-not-allowed disabled:bg-opacity-50"
+          >
+            Submit
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }
