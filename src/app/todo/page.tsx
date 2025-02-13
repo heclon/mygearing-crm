@@ -14,7 +14,8 @@ Amplify.configure(outputs);
 
 const TodoPage = () => {
   const client = generateClient<Schema>();
-  const [todos, setTodos] = useState<any[]>([]);
+  const [todos, setTodos] = useState<Array<Schema["Todo"]["type"]>>([]);
+
   const [isLoading, setIsLoading] = useState(false);
 
   // Fetch todos on component mount

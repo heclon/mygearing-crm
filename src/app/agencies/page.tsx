@@ -20,7 +20,7 @@ const AgencyPage = () => {
   ): AgencyCreateFormInputValues => {
     const abnRegex = /^[0-9 ]+$/;
 
-    if (!abnRegex.test(fields.abn)) {
+    if (!abnRegex.test(fields.abn as string)) {
       console.error("Invalid ABN format");
       return fields;
     }
