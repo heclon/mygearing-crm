@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
-import { type Schema } from "@/amplify/data/resource";
+import { type Schema } from "../../../amplify/data/resource";
 import TodoCreateForm from "../../../ui-components/TodoCreateForm";
 import { Amplify } from "aws-amplify";
 import outputs from "../../../amplify_outputs.json";
