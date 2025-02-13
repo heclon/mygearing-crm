@@ -7,6 +7,7 @@ import type { Schema } from "../../../amplify/data/resource";
 import { Amplify } from "aws-amplify";
 import "@aws-amplify/ui-react/styles.css";
 import outputs from "../../../amplify_outputs.json";
+import DefaultLayout from "@/components/Layouts/DefaultLayout";
 
 Amplify.configure(outputs);
 
@@ -32,7 +33,7 @@ export default function App() {
   }
 
   return (
-    <main>
+    <DefaultLayout>
       <h1>My todos</h1>
       <button onClick={createTodo}>+ new</button>
       <ul>
@@ -47,6 +48,6 @@ export default function App() {
           Review next steps of this tutorial.
         </a>
       </div>
-    </main>
+    </DefaultLayout>
   );
 }

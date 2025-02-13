@@ -1,75 +1,68 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useState } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
-
-import TodoCreateForm, {
-  TodoCreateFormInputValues,
-} from "../../../ui-components/TodoCreateForm";
+import { type Schema } from "@/amplify/data/resource";
+import TodoCreateForm from "../../../ui-components/TodoCreateForm";
 import { Amplify } from "aws-amplify";
 import outputs from "../../../amplify_outputs.json";
-import type { Schema } from "../../../amplify/data/resource";
 
 Amplify.configure(outputs);
+const client = generateClient<Schema>();
 
 const TodoPage = () => {
-  const client = generateClient<Schema>();
-  const [todos, setTodos] = useState<Array<Schema["Todo"]["type"]>>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [todos, setTodos] = useState<any[]>([]);
 
-  // Wrap fetchTodos in useCallback to memoize it
-  function listTodos() {
-    client.models.Todo.observeQuery().subscribe({
-      next: (data) => setTodos([...data.items]),
-    });
-  }
-
-  // Now include fetchTodos in the dependency array
-  useEffect(() => {
-    listTodos();
+  // Fetch todos on mount
+  React.useEffect(() => {
+    fetchTodos();
   }, []);
 
-  // Rest of your code remains the same...
-  const handleSubmit = (
-    fields: TodoCreateFormInputValues,
-  ): TodoCreateFormInputValues => {
-    console.log("Creating todo with:", fields);
-
-    client.models.Todo.create({
-      name: fields.name as string,
-      content: fields.content as string,
-      account: fields.account as string,
-      user: fields.user as string,
-    })
-      .then(({ data: newTodo, errors }) => {
-        if (errors) {
-          console.error("Errors:", errors);
-          return;
-        }
-        console.log("Created todo:", newTodo);
-        setTodos((prev) => [...prev, newTodo as Schema["Todo"]["type"]]);
-        listTodos();
-      })
-      .catch((error: Error) => {
-        console.error("Error creating todo:", error);
-      });
-
-    return fields;
-  };
-
-  const handleDeleteTodo = async (id: string) => {
+  const fetchTodos = async () => {
     try {
-      await client.models.Todo.delete({ id });
-      setTodos(todos.filter((todo) => todo.id !== id));
+      const { data } = await client.models.Todo.list();
+      setTodos(data);
     } catch (error) {
-      console.error("Error deleting todo:", error);
+      console.error("Error fetching todos:", error);
     }
   };
 
   return (
     <DefaultLayout>
-      <TodoCreateForm onSubmit={handleSubmit} />
+      <TodoCreateForm
+        // Handle form submission
+        onSubmit={async (fields) => {
+          try {
+            const { data: newTodo, errors } = await client.models.Todo.create({
+              name: fields.name,
+              content: fields.content,
+              account: fields.account,
+              user: fields.user,
+            });
+
+            if (errors) {
+              console.error("Errors:", errors);
+              return fields;
+            }
+
+            // Refresh the todo list
+            fetchTodos();
+            return {}; // Reset form on success
+          } catch (error) {
+            console.error("Error creating todo:", error);
+            return fields;
+          }
+        }}
+        // Handle successful submission
+        onSuccess={() => {
+          console.log("Todo created successfully");
+        }}
+        // Handle submission errors
+        onError={(error) => {
+          console.error("Error creating todo:", error);
+        }}
+      />
 
       <div className="mt-8">
         <ul className="space-y-4">
@@ -84,7 +77,14 @@ const TodoPage = () => {
                 <small>User: {todo.user}</small>
               </div>
               <button
-                onClick={() => handleDeleteTodo(todo.id)}
+                onClick={async () => {
+                  try {
+                    await client.models.Todo.delete({ id: todo.id });
+                    setTodos(todos.filter((t) => t.id !== todo.id));
+                  } catch (error) {
+                    console.error("Error deleting todo:", error);
+                  }
+                }}
                 className="rounded bg-red-500 px-4 py-2 text-white hover:bg-red-600"
               >
                 Delete
