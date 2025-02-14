@@ -36,9 +36,9 @@ const TodoPage = () => {
 
       const result = await client.models.Todo.create({
         name: formData.name as string,
-        content: formData.content,
-        account: formData.account,
-        user: formData.user,
+        content: formData.content as string,
+        account: formData.account as string,
+        user: formData.user as string,
       });
 
       console.log("Create todo result:", result);
