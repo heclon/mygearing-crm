@@ -1,4 +1,4 @@
-import { defineAuth } from '@aws-amplify/backend';
+import { defineAuth } from "@aws-amplify/backend";
 
 /**
  * Define and configure your auth resource
@@ -6,12 +6,22 @@ import { defineAuth } from '@aws-amplify/backend';
  */
 export const auth = defineAuth({
   loginWith: {
-    email: true,
+    email: {
+      verificationEmailStyle: "CODE",
+      verificationEmailSubject: "Welcome to myGearing!",
+      verificationEmailBody: (createCode) =>
+        `Use this code to confirm your account: ${createCode()}`,
+      userInvitation: {
+        emailSubject: "Welcome to my app!",
+        emailBody: (user, code) =>
+          `We're happy to have you! You can now login with username ${user()} and temporary password ${code()}`,
+      },
+    },
   },
 
-  groups: ['ADMINS', 'MANAGERS', 'AGENTS', 'CUSTOMERS'],
+  groups: ["ADMINS", "MANAGERS", "AGENTS", "CUSTOMERS"],
   multifactor: {
-    mode: 'OPTIONAL',
+    mode: "OPTIONAL",
     totp: true,
   },
 });
