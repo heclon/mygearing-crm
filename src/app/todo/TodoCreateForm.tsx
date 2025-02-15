@@ -1,13 +1,11 @@
+"use client";
 import React, { useState } from "react";
 import { Amplify } from "aws-amplify";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import outputs from "../../../amplify_outputs.json";
 import Loader from "@/components/common/Loader";
 
 console.log("Amplify outputs:", outputs);
 Amplify.configure(outputs);
-const client = generateClient<Schema>();
 
 export declare type TodoCreateFormInputValues = {
   name?: string;
@@ -15,6 +13,16 @@ export declare type TodoCreateFormInputValues = {
   account?: string;
   user?: string;
 };
+interface TodoCreateFormProps {
+  onChange?: (fields: any) => void;
+  onSubmit?: (fields: any) => void;
+  value?: {
+    name: string;
+    content: string;
+    account: string;
+    user: string;
+  };
+}
 
 const validateField = (fieldName: string, value: string) => {
   switch (fieldName) {
@@ -31,16 +39,14 @@ const validateField = (fieldName: string, value: string) => {
   }
 };
 
-const TodoCreateForm = () => {
-  const [loading, setLoading] = useState<boolean>(false);
-  const [todos, setTodos] = useState<any[]>([]);
-  const [formData, setFormData] = useState<TodoCreateFormInputValues>({});
-  const [formValues, setFormValues] = useState({
+export function TodoCreateForm({ onChange, onSubmit }: TodoCreateFormProps) {
+  const [formValues, setFormValues] = useState<TodoCreateFormInputValues>({
     name: "",
     content: "",
     account: "",
     user: "",
   });
+  const [loading, setLoading] = useState<boolean>(false);
   const [errors, setErrors] = useState({});
 
   const handleChange = (e: { target: { name: any; value: any } }) => {
@@ -49,75 +55,29 @@ const TodoCreateForm = () => {
     setErrors({ ...errors, [name]: validateField(name, value) });
   };
 
-  function listTodos() {
-    client.models.Todo.observeQuery().subscribe({
-      next: (data: { items: any }) => setTodos([...data.items]),
-    });
-  }
-
-  const handleSubmit = async (e: { preventDefault: () => void }) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    try {
-      const newErrors: { [key: string]: string } = {};
-      Object.keys(formValues).forEach((key) => {
-        newErrors[key] = validateField(
-          key,
-          formValues[key as keyof typeof formValues],
-        );
-      });
-      setErrors(newErrors);
-      if (Object.values(newErrors).every((error) => error === "")) {
-        console.log("Form submitted", formValues);
-      }
-      console.log("API Client:", client);
-      const result = await client.models.Todo.create({
-        name: formValues.name,
-        content: formValues.content,
-        account: formValues.account,
-        user: formValues.user,
-      });
-
-      console.log("Create todo result:", result);
-
-      if (result.errors) {
-        console.error("Errors:", result.errors);
+    if (!formValues.name || !formValues.content || !formValues.user) {
+      console.error("Please fill in all required fields");
+      return;
+    }
+    if (onSubmit) {
+      try {
+        onSubmit(formValues);
+      } catch (error) {
+        console.error("Error submitting form:", error);
         return;
       }
-
-      listTodos();
-      setFormValues({ name: "", content: "", account: "", user: "" });
-      setLoading(false);
-    } catch (error) {
-      console.error("Error creating todo:", error);
     }
+    setLoading(false);
+    setFormValues({
+      name: "",
+      content: "",
+      account: "",
+      user: "",
+    });
   };
-
-  // const handleCreateTodo = async () => {
-  //   console.log("Creating todo with data:", formData);
-  //   try {
-  //     // Log the client to verify it's properly initialized
-  //     console.log("API Client:", client);
-  //     const result = await client.models.Todo.create({
-  //       name: formValues.name,
-  //       content: formValues.content,
-  //       account: formValues.account,
-  //       user: formValues.user,
-  //     });
-
-  //     console.log("Create todo result:", result);
-
-  //     if (result.errors) {
-  //       console.error("Errors:", result.errors);
-  //       return;
-  //     }
-
-  //     listTodos();
-  //     setFormData({});
-  //   } catch (error) {
-  //     console.error("Error creating todo:", error);
-  //   }
-  // };
 
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
@@ -224,6 +184,6 @@ const TodoCreateForm = () => {
       )}
     </div>
   );
-};
+}
 
 export default TodoCreateForm;
