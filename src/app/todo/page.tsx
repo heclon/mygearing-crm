@@ -4,9 +4,8 @@ import React, { useState } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
-import TodoCreateForm, {
-  TodoCreateFormInputValues,
-} from "../../../ui-components/TodoCreateForm";
+
+import TodoCreateForm, { TodoCreateFormInputValues } from "./TodoCreateForm";
 import { Amplify } from "aws-amplify";
 import outputs from "../../../amplify_outputs.json";
 
@@ -28,32 +27,32 @@ const TodoPage = () => {
     listTodos();
   }, []);
 
-  const handleCreateTodo = async () => {
-    console.log("Creating todo with data:", formData);
-    try {
-      // Log the client to verify it's properly initialized
-      console.log("API Client:", client);
+  // const handleCreateTodo = async () => {
+  //   console.log("Creating todo with data:", formData);
+  //   try {
+  //     // Log the client to verify it's properly initialized
+  //     console.log("API Client:", client);
 
-      const result = await client.models.Todo.create({
-        name: formData.name as string,
-        content: formData.content as string,
-        account: formData.account as string,
-        user: formData.user as string,
-      });
+  //     const result = await client.models.Todo.create({
+  //       name: formData.name as string,
+  //       content: formData.content as string,
+  //       account: formData.account as string,
+  //       user: formData.user as string,
+  //     });
 
-      console.log("Create todo result:", result);
+  //     console.log("Create todo result:", result);
 
-      if (result.errors) {
-        console.error("Errors:", result.errors);
-        return;
-      }
+  //     if (result.errors) {
+  //       console.error("Errors:", result.errors);
+  //       return;
+  //     }
 
-      listTodos();
-      setFormData({});
-    } catch (error) {
-      console.error("Error creating todo:", error);
-    }
-  };
+  //     listTodos();
+  //     setFormData({});
+  //   } catch (error) {
+  //     console.error("Error creating todo:", error);
+  //   }
+  // };
 
   return (
     <DefaultLayout>
@@ -65,12 +64,12 @@ const TodoPage = () => {
         }}
       />
 
-      <button
+      {/* <button
         onClick={handleCreateTodo}
         className="mt-4 rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600"
       >
         Create Todo
-      </button>
+      </button> */}
 
       {/* Rest of your component... */}
     </DefaultLayout>

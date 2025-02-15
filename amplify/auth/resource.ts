@@ -12,9 +12,9 @@ export const auth = defineAuth({
       verificationEmailBody: (createCode) =>
         `Use this code to confirm your account: ${createCode()}`,
       userInvitation: {
-        emailSubject: "Welcome to my app!",
+        emailSubject: "Welcome to myGearing!",
         emailBody: (user, code) =>
-          `We're happy to have you! You can now login with username ${user()} and temporary password ${code()}`,
+          `We're happy to have you here! You can now login with username ${user()} and temporary password ${code()}`,
       },
     },
   },
