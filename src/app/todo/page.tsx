@@ -56,13 +56,7 @@ const TodoPage = () => {
 
   return (
     <DefaultLayout>
-      <TodoCreateForm
-        onChange={(fields) => {
-          console.log("Form fields updated:", fields);
-          setFormData(fields);
-          return fields;
-        }}
-      />
+      <TodoCreateForm />
 
       {/* <button
         onClick={handleCreateTodo}

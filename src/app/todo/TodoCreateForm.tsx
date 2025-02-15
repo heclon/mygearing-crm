@@ -157,7 +157,7 @@ const TodoCreateForm = () => {
                 name="content"
                 value={formValues.content}
                 onChange={handleChange}
-                className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${errors.content ? "border-danger" : "border-stroke"}`}
+                className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${errors && "content" in errors ? "border-danger" : "border-stroke"}`}
               ></textarea>
               {errors && "content" in errors && (
                 <span className="text-sm text-danger">
@@ -175,7 +175,7 @@ const TodoCreateForm = () => {
                 name="account"
                 value={formValues.account}
                 onChange={handleChange}
-                className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${errors.account ? "border-danger" : "border-stroke"}`}
+                className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${errors && "account" in errors ? "border-danger" : "border-stroke"}`}
               />
               {errors && "account" in errors && (
                 <span className="text-sm text-danger">
