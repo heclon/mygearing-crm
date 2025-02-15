@@ -193,7 +193,7 @@ const TodoCreateForm = () => {
                 name="user"
                 value={formValues.user}
                 onChange={handleChange}
-                className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${errors.user ? "border-danger" : "border-stroke"}`}
+                className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${errors && "user" in errors ? "border-danger" : "border-stroke"}`}
               />
               {errors && "user" in errors && (
                 <span className="text-sm text-danger">
