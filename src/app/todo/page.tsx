@@ -31,9 +31,7 @@ const TodoPage = () => {
   }) => {
     setIsLoading(true);
     try {
-      const result = await client.models.Todo.create(formData, {
-        authMode: "apiKey",
-      });
+      const result = await client.models.Todo.create(formData);
 
       if (result.errors) {
         console.error("Errors:", result.errors);
