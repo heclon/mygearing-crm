@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Amplify } from "aws-amplify";
 import outputs from "../../../amplify_outputs.json";
 import Loader from "@/components/common/Loader";
@@ -46,17 +46,51 @@ export function TodoCreateForm({ onChange, onSubmit }: TodoCreateFormProps) {
     account: "",
     user: "",
   });
+
   const [loading, setLoading] = useState<boolean>(false);
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const [touched, setTouched] = useState({
+    user: false,
+    name: false,
+    content: false,
+    account: false,
+  }); // Track which fields have been touched
 
   const handleChange = (e: { target: { name: any; value: any } }) => {
     const { name, value } = e.target;
     setFormValues({ ...formValues, [name]: value });
     setErrors({ ...errors, [name]: validateField(name, value) });
   };
+  const formRef = useRef<HTMLFormElement>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setTouched({
+      user: true,
+      name: true,
+      content: true,
+      account: true,
+    });
+    const newErrors: Record<string, string> = {};
+    Object.keys(formValues).forEach((key) => {
+      const error = validateField(
+        key,
+        formValues[key as keyof TodoCreateFormInputValues] || "",
+      );
+      if (error) {
+        newErrors[key] = error;
+      }
+    });
+
+    // Update errors state
+    setErrors(newErrors);
+
+    // If there are any errors, don't submit
+    if (Object.keys(newErrors).length > 0) {
+      return;
+    }
+
     setLoading(true);
     if (!formValues.name || !formValues.content || !formValues.user) {
       console.error("Please fill in all required fields");
@@ -65,19 +99,47 @@ export function TodoCreateForm({ onChange, onSubmit }: TodoCreateFormProps) {
     if (onSubmit) {
       try {
         onSubmit(formValues);
+        setFormValues({
+          name: "",
+          content: "",
+          account: "",
+          user: "",
+        });
+        setTouched({
+          user: false,
+          name: false,
+          content: false,
+          account: false,
+        });
+        setErrors({});
+        formRef.current?.reset();
       } catch (error) {
         console.error("Error submitting form:", error);
         return;
       }
     }
     setLoading(false);
-    setFormValues({
-      name: "",
-      content: "",
-      account: "",
-      user: "",
-    });
   };
+
+  const handleBlur = (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    const { name } = e.target;
+    setTouched((prev) => ({
+      ...prev,
+      [name]: true,
+    }));
+  };
+
+  const getInputClassName = (fieldName: string) => `
+    w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition
+    ${
+      touched[fieldName as keyof typeof touched] &&
+      errors[fieldName as keyof typeof errors]
+        ? "border-danger focus:border-danger active:border-danger"
+        : "border-stroke focus:border-primary active:border-primary dark:border-form-strokedark dark:focus:border-primary"
+    }
+  `;
 
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
@@ -100,9 +162,10 @@ export function TodoCreateForm({ onChange, onSubmit }: TodoCreateFormProps) {
                 name="name"
                 value={formValues.name}
                 onChange={handleChange}
-                className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${errors && "name" in errors ? "border-danger" : "border-stroke"}`}
+                onBlur={handleBlur}
+                className={getInputClassName("name")}
               />
-              {errors && "name" in errors && (
+              {touched.name && errors && "name" in errors && (
                 <span className="text-sm text-danger">
                   {errors.name as string}
                 </span>
@@ -117,9 +180,10 @@ export function TodoCreateForm({ onChange, onSubmit }: TodoCreateFormProps) {
                 name="content"
                 value={formValues.content}
                 onChange={handleChange}
-                className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${errors && "content" in errors ? "border-danger" : "border-stroke"}`}
+                onBlur={handleBlur}
+                className={getInputClassName("content")}
               ></textarea>
-              {errors && "content" in errors && (
+              {touched.name && errors && "content" in errors && (
                 <span className="text-sm text-danger">
                   {errors.content as string}
                 </span>
@@ -135,9 +199,10 @@ export function TodoCreateForm({ onChange, onSubmit }: TodoCreateFormProps) {
                 name="account"
                 value={formValues.account}
                 onChange={handleChange}
-                className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${errors && "account" in errors ? "border-danger" : "border-stroke"}`}
+                onBlur={handleBlur}
+                className={getInputClassName("account")}
               />
-              {errors && "account" in errors && (
+              {touched.name && errors && "account" in errors && (
                 <span className="text-sm text-danger">
                   {errors.account as string}
                 </span>
@@ -153,9 +218,10 @@ export function TodoCreateForm({ onChange, onSubmit }: TodoCreateFormProps) {
                 name="user"
                 value={formValues.user}
                 onChange={handleChange}
-                className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${errors && "user" in errors ? "border-danger" : "border-stroke"}`}
+                onBlur={handleBlur}
+                className={getInputClassName("user")}
               />
-              {errors && "user" in errors && (
+              {touched.name && errors && "user" in errors && (
                 <span className="text-sm text-danger">
                   {errors.user as string}
                 </span>
@@ -175,9 +241,10 @@ export function TodoCreateForm({ onChange, onSubmit }: TodoCreateFormProps) {
             </button>
             <button
               type="submit"
-              className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90 disabled:cursor-not-allowed disabled:bg-opacity-50"
+              className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray 
+              hover:bg-opacity-90 disabled:cursor-not-allowed disabled:bg-opacity-50"
             >
-              Save
+              {loading ? "Saving..." : "Save"}
             </button>
           </div>
         </form>
