@@ -8,8 +8,6 @@ import type { Schema } from "../../../amplify/data/resource";
 import TodoCreateForm from "./TodoCreateForm";
 import { Amplify } from "aws-amplify";
 import outputs from "../../../amplify_outputs.json";
-
-console.log("Amplify outputs:", outputs);
 Amplify.configure(outputs);
 const client = generateClient<Schema>();
 
