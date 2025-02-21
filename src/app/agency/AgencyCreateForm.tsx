@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { generateClient } from "aws-amplify/api";
 import Loader from "@/components/common/Loader";
 import type { Schema } from "../../../amplify/data/resource";
@@ -24,14 +24,22 @@ interface AgencyCreateFormProps {
   onChange?: (fields: any) => void;
   onSubmit?: (fields: any) => void;
   isLoading?: boolean;
+  value?: {
+    name: string;
+    email: string;
+    abn: string;
+    phone: string;
+    address: string;
+    parentAgencyId: string;
+    isBranch: boolean;
+  };
 }
 
 const validateField = (fieldName: string, value: string | string[]) => {
   if (Array.isArray(value)) {
-    3;
     switch (fieldName) {
-      case "agents":
-        return value.length === 0 ? "At least one agent is required" : "";
+      // case "agents":
+      //   return value.length === 0 ? "At least one agent is required" : "";
       default:
         return "";
     }
@@ -80,8 +88,9 @@ export function AgencyCreateForm({
   const [agents, setAgents] = useState<Array<{ id: string; fullName: string }>>(
     [],
   );
+
   const [parentAgencies, setParentAgencies] = useState<
-    Array<{ id: string; name: string }>
+    Array<{ agencyId: string; name: string; parentAgencyId: string }>
   >([]);
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({
@@ -130,17 +139,18 @@ export function AgencyCreateForm({
     >,
   ) => {
     const { name, value } = e.target;
-    setFormValues((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-    setErrors((prev) => ({
-      ...prev,
-      [name]: validateField(name, value),
-    }));
+    // setFormValues((prev) => ({
+    //   ...prev,
+    //   [name]: value,
+    // }));
+    // setErrors((prev) => ({
+    //   ...prev,
+    //   [name]: validateField(name, value),
+    // }));
+    setFormValues({ ...formValues, [name]: value });
+    setErrors({ ...errors, [name]: validateField(name, value) });
   };
 
-  // Add this with the other handlers in your form component
   const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, checked } = e.target;
     setFormValues((prev) => ({
@@ -149,31 +159,18 @@ export function AgencyCreateForm({
     }));
   };
 
-  const handleMultiSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const selectedOptions = Array.from(e.target.selectedOptions).map(
-      (option) => option.value,
-    );
-    setFormValues((prev) => ({
-      ...prev,
-      agents: selectedOptions,
-    }));
-  };
-
-  const handleBlur = (
-    e: React.FocusEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
-  ) => {
-    const { name } = e.target;
-    setTouched((prev) => ({
-      ...prev,
-      [name]: true,
-    }));
-  };
+  // const handleMultiSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  //   const selectedOptions = Array.from(e.target.selectedOptions).map(
+  //     (option) => option.value,
+  //   );
+  //   setFormValues((prev) => ({
+  //     ...prev,
+  //     agents: selectedOptions,
+  //   }));
+  // };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     setTouched({
       name: true,
       email: true,
@@ -183,7 +180,6 @@ export function AgencyCreateForm({
       parentAgencyId: true,
       isBranch: true,
     });
-
     const newErrors: Record<string, string> = {};
     Object.keys(formValues).forEach((key) => {
       if (key !== "parentAgencyId") {
@@ -192,7 +188,6 @@ export function AgencyCreateForm({
         if (key === "isBranch") {
           return; // Skip validation for boolean fields
         }
-        // Only validate string fields
         const error = validateField(key, (value as string) || "");
         if (error) newErrors[key] = error;
       }
@@ -207,6 +202,18 @@ export function AgencyCreateForm({
     if (onSubmit) {
       onSubmit(formValues);
     }
+  };
+
+  const handleBlur = (
+    e: React.FocusEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
+  ) => {
+    const { name } = e.target;
+    setTouched((prev) => ({
+      ...prev,
+      [name]: true,
+    }));
   };
 
   const getInputClassName = (fieldName: string) => `
@@ -307,7 +314,7 @@ export function AgencyCreateForm({
               )}
             </div>
 
-            <div>
+            {/* <div>
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                 Parent Agency
               </label>
@@ -320,12 +327,12 @@ export function AgencyCreateForm({
               >
                 <option value="">Select Parent Agency</option>
                 {parentAgencies.map((agency) => (
-                  <option key={agency.id} value={agency.id}>
+                  <option key={agency.agencyId} value={agency.agencyId}>
                     {agency.name}
                   </option>
                 ))}
               </select>
-            </div>
+            </div> */}
 
             {/* <div>
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">

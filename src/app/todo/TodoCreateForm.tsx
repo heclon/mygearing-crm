@@ -53,7 +53,7 @@ export function TodoCreateForm({ onChange, onSubmit }: TodoCreateFormProps) {
     name: false,
     content: false,
     account: false,
-  }); // Track which fields have been touched
+  });
 
   const handleChange = (e: { target: { name: any; value: any } }) => {
     const { name, value } = e.target;
@@ -81,19 +81,17 @@ export function TodoCreateForm({ onChange, onSubmit }: TodoCreateFormProps) {
       }
     });
 
-    // Update errors state
     setErrors(newErrors);
 
-    // If there are any errors, don't submit
     if (Object.keys(newErrors).length > 0) {
       return;
     }
 
-    setLoading(true);
     if (!formValues.name || !formValues.content || !formValues.user) {
       console.error("Please fill in all required fields");
       return;
     }
+    setLoading(true);
     if (onSubmit) {
       try {
         onSubmit(formValues);

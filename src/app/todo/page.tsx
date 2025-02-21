@@ -4,11 +4,11 @@ import React, { useState } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
-
 import TodoCreateForm from "./TodoCreateForm";
 import { Amplify } from "aws-amplify";
 import outputs from "../../../amplify_outputs.json";
 Amplify.configure(outputs);
+
 const client = generateClient<Schema>();
 
 const TodoPage = () => {
@@ -36,7 +36,7 @@ const TodoPage = () => {
         return;
       }
 
-      // await listTodos(); // Updates the todos list
+      // await listTodos();
     } catch (error) {
       console.error("Error creating todo:", error);
     } finally {

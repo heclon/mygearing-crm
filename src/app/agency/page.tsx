@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
 import AgencyCreateForm from "./AgencyCreateForm";
+import { v4 as uuidv4 } from "uuid";
 import { Amplify } from "aws-amplify";
 import outputs from "../../../amplify_outputs.json";
-import { v4 as uuidv4 } from "uuid";
-
 Amplify.configure(outputs);
+
 const client = generateClient<Schema>();
 
 const AgencyPage = () => {
@@ -18,19 +18,14 @@ const AgencyPage = () => {
 
   const fetchAgencies = async () => {
     try {
-      const { data } = await client.models.Agency.list({
-        authMode: "apiKey",
+      client.models.Agency.observeQuery().subscribe({
+        next: (data: { items: any }) => setAgencies([...data.items]),
       });
-      console.log("Fetched agencies:", data);
-      setAgencies(data);
+      console.log("Fetched agencies:", agencies);
     } catch (error) {
       console.error("Error fetching agencies:", error);
     }
   };
-
-  React.useEffect(() => {
-    fetchAgencies();
-  }, []);
 
   const handleCreateAgency = async (formData: {
     agencyId: string;
@@ -46,7 +41,7 @@ const AgencyPage = () => {
     try {
       const agencyData = {
         ...formData,
-        id: uuidv4(), // Add UUID here
+        agencyId: uuidv4(), // Add UUID here
       };
       const result = await client.models.Agency.create(agencyData);
 
@@ -67,7 +62,7 @@ const AgencyPage = () => {
     <DefaultLayout>
       <AgencyCreateForm onSubmit={handleCreateAgency} isLoading={isLoading} />
 
-      <div className="mt-8">
+      {/* <div className="mt-8">
         <ul className="space-y-4">
           {agencies.map((agency) => (
             <li
@@ -100,7 +95,7 @@ const AgencyPage = () => {
             </li>
           ))}
         </ul>
-      </div>
+      </div> */}
     </DefaultLayout>
   );
 };
