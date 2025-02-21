@@ -118,11 +118,11 @@ export function AgencyCreateForm({
             fullName: agent.fullName,
           })),
         );
-
         setParentAgencies(
           agenciesResponse.data.map((agency) => ({
-            id: agency.agencyId,
+            agencyId: agency.agencyId,
             name: agency.name,
+            parentAgencyId: agency.parentAgencyId ?? "", // Provide empty string as fallback
           })),
         );
       } catch (error) {
