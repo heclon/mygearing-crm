@@ -30,20 +30,8 @@ const AgencyPage = () => {
     fetchAgencies();
   }, []);
 
-  const handleCreateAgency = async (formData: {
-    agencyId: string;
-    name: string;
-    email: string;
-    abn: string;
-    phone: string;
-    address?: string;
-    parentAgencyId?: string;
-    isBranch?: boolean;
-    accountId?: string;
-    logo?: string;
-    agents?: string[];
-  }) => {
-    console.log("Creating agency with data:", formData);
+  const handleCreateAgency = async (formData: AgencyCreateFormInputValues) => {
+    console.log("Starting handleCreateAgency with formData:", formData);
     setIsLoading(true);
     try {
       const agencyInput = {
@@ -59,22 +47,33 @@ const AgencyPage = () => {
         updatedAt: new Date().toISOString(),
       };
 
+      console.log("Attempting to create agency with input:", agencyInput);
+      console.log("Client instance:", client);
+      console.log("Client models:", client.models);
+
       const result = await client.models.Agency.create(agencyInput);
-      console.log("Agency creation result:", result);
+
+      console.log("Create agency API response:", result);
 
       if (result.errors) {
-        console.error("Errors creating agency:", result.errors);
+        console.error("API returned errors:", result.errors);
         return;
       }
 
-      console.log("Agency created successfully, refreshing list...");
+      console.log("Agency created successfully, fetching updated list...");
       await fetchAgencies();
     } catch (error) {
-      console.error("Error creating agency:", error);
+      console.error("Error in handleCreateAgency:", error);
     } finally {
       setIsLoading(false);
+      console.log("handleCreateAgency completed");
     }
   };
+
+  React.useEffect(() => {
+    console.log("AgencyPage mounted");
+    fetchAgencies();
+  }, []);
 
   return (
     <DefaultLayout>

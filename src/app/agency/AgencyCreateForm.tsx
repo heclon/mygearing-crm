@@ -122,7 +122,7 @@ export function AgencyCreateForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submitted with values:", formValues);
+    console.log("Form submission started with values:", formValues);
 
     setTouched({
       agencyId: true,
@@ -147,17 +147,22 @@ export function AgencyCreateForm({
       }
     });
 
+    console.log("Validation errors:", newErrors);
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length > 0) {
-      console.log("Form has validation errors:", newErrors);
+      console.log("Form has validation errors, stopping submission");
       return;
     }
 
     if (onSubmit) {
-      console.log("Submitting form to parent component...");
-      await onSubmit(formValues);
-      console.log("Form submission completed");
+      console.log("Calling onSubmit with formValues:", formValues);
+      try {
+        await onSubmit(formValues);
+        console.log("Form submission completed successfully");
+      } catch (error) {
+        console.error("Error during form submission:", error);
+      }
     }
   };
 
