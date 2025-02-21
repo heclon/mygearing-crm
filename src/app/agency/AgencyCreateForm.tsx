@@ -17,7 +17,7 @@ export declare type AgencyCreateFormInputValues = {
   address?: string;
   parentAgencyId?: string;
   // agents?: string[];
-  isBranch: true;
+  isBranch: boolean;
 };
 
 interface AgencyCreateFormProps {
@@ -73,7 +73,7 @@ export function AgencyCreateForm({
     phone: "",
     address: "",
     parentAgencyId: "",
-    isBranch: true,
+    isBranch: false,
     // agents: [],
   });
 
@@ -182,16 +182,18 @@ export function AgencyCreateForm({
       address: true,
       parentAgencyId: true,
       isBranch: true,
-      // agents: true,
     });
 
     const newErrors: Record<string, string> = {};
     Object.keys(formValues).forEach((key) => {
-      if (key !== "parentAgencyId" && key !== "agents") {
-        const error = validateField(
-          key,
-          formValues[key as keyof AgencyCreateFormInputValues] || "",
-        );
+      if (key !== "parentAgencyId") {
+        const value = formValues[key as keyof AgencyCreateFormInputValues];
+        // Handle boolean value specifically
+        if (key === "isBranch") {
+          return; // Skip validation for boolean fields
+        }
+        // Only validate string fields
+        const error = validateField(key, (value as string) || "");
         if (error) newErrors[key] = error;
       }
     });
