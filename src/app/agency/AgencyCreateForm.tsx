@@ -1,28 +1,24 @@
 "use client";
-import React, { useState, useEffect } from "react";
-import { generateClient } from "aws-amplify/api";
+import React, { useState } from "react";
 import Loader from "@/components/common/Loader";
-import type { Schema } from "../../../amplify/data/resource";
-import { Amplify } from "aws-amplify";
-import outputs from "../../../amplify_outputs.json";
-Amplify.configure(outputs);
-
-const client = generateClient<Schema>();
 
 export declare type AgencyCreateFormInputValues = {
-  name?: string;
-  email?: string;
-  abn?: string;
-  phone?: string;
+  agencyId: string;
+  name: string;
+  email: string;
+  abn: string;
+  phone: string;
   address?: string;
   parentAgencyId?: string;
-  // agents?: string[];
   isBranch: boolean;
+  accountId?: string;
+  logo?: string;
+  agents?: string[];
 };
 
 interface AgencyCreateFormProps {
   onChange?: (fields: any) => void;
-  onSubmit?: (fields: any) => void;
+  onSubmit?: (fields: AgencyCreateFormInputValues) => Promise<void>;
   isLoading?: boolean;
   value?: {
     name: string;
@@ -75,6 +71,7 @@ export function AgencyCreateForm({
   isLoading,
 }: AgencyCreateFormProps) {
   const [formValues, setFormValues] = useState<AgencyCreateFormInputValues>({
+    agencyId: "",
     name: "",
     email: "",
     abn: "",
@@ -94,6 +91,7 @@ export function AgencyCreateForm({
   >([]);
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({
+    agencyId: false,
     name: false,
     abn: false,
     email: false,
@@ -104,49 +102,12 @@ export function AgencyCreateForm({
     isBranch: false,
   });
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [agentsResponse, agenciesResponse] = await Promise.all([
-          client.models.Agent.list(),
-          client.models.Agency.list(),
-        ]);
-
-        setAgents(
-          agentsResponse.data.map((agent) => ({
-            id: agent.agentId,
-            fullName: agent.fullName,
-          })),
-        );
-        setParentAgencies(
-          agenciesResponse.data.map((agency) => ({
-            agencyId: agency.agencyId,
-            name: agency.name,
-            parentAgencyId: agency.parentAgencyId ?? "", // Provide empty string as fallback
-          })),
-        );
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-    };
-
-    fetchData();
-  }, []);
-
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >,
   ) => {
     const { name, value } = e.target;
-    // setFormValues((prev) => ({
-    //   ...prev,
-    //   [name]: value,
-    // }));
-    // setErrors((prev) => ({
-    //   ...prev,
-    //   [name]: validateField(name, value),
-    // }));
     setFormValues({ ...formValues, [name]: value });
     setErrors({ ...errors, [name]: validateField(name, value) });
   };
@@ -159,19 +120,12 @@ export function AgencyCreateForm({
     }));
   };
 
-  // const handleMultiSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-  //   const selectedOptions = Array.from(e.target.selectedOptions).map(
-  //     (option) => option.value,
-  //   );
-  //   setFormValues((prev) => ({
-  //     ...prev,
-  //     agents: selectedOptions,
-  //   }));
-  // };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log("Form submitted with values:", formValues);
+
     setTouched({
+      agencyId: true,
       name: true,
       email: true,
       abn: true,
@@ -180,27 +134,30 @@ export function AgencyCreateForm({
       parentAgencyId: true,
       isBranch: true,
     });
+
     const newErrors: Record<string, string> = {};
     Object.keys(formValues).forEach((key) => {
-      if (key !== "parentAgencyId") {
+      if (key !== "parentAgencyId" && key !== "isBranch") {
         const value = formValues[key as keyof AgencyCreateFormInputValues];
-        // Handle boolean value specifically
-        if (key === "isBranch") {
-          return; // Skip validation for boolean fields
+        const error = validateField(key, value as string);
+        if (error) {
+          console.log(`Validation error for ${key}:`, error);
+          newErrors[key] = error;
         }
-        const error = validateField(key, (value as string) || "");
-        if (error) newErrors[key] = error;
       }
     });
 
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length > 0) {
+      console.log("Form has validation errors:", newErrors);
       return;
     }
 
     if (onSubmit) {
-      onSubmit(formValues);
+      console.log("Submitting form to parent component...");
+      await onSubmit(formValues);
+      console.log("Form submission completed");
     }
   };
 
@@ -375,6 +332,7 @@ export function AgencyCreateForm({
               type="button"
               onClick={() => {
                 setFormValues({
+                  agencyId: "",
                   name: "",
                   email: "",
                   abn: "",
@@ -386,6 +344,7 @@ export function AgencyCreateForm({
                 });
                 setErrors({});
                 setTouched({
+                  agencyId: false,
                   name: false,
                   email: false,
                   abn: false,

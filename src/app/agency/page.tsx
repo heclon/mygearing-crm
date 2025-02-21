@@ -1,13 +1,16 @@
 "use client";
-
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
-import AgencyCreateForm from "./AgencyCreateForm";
-import { v4 as uuidv4 } from "uuid";
+import AgencyCreateForm, {
+  AgencyCreateFormInputValues,
+} from "./AgencyCreateForm";
 import { Amplify } from "aws-amplify";
 import outputs from "../../../amplify_outputs.json";
+import { v4 as uuidv4 } from "uuid";
+
+console.log("Amplify outputs for Agency:", outputs);
 Amplify.configure(outputs);
 
 const client = generateClient<Schema>();
@@ -16,40 +19,55 @@ const AgencyPage = () => {
   const [agencies, setAgencies] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  const fetchAgencies = async () => {
-    try {
-      client.models.Agency.observeQuery().subscribe({
-        next: (data: { items: any }) => setAgencies([...data.items]),
-      });
-      console.log("Fetched agencies:", agencies);
-    } catch (error) {
-      console.error("Error fetching agencies:", error);
-    }
-  };
+  function fetchAgencies() {
+    client.models.Agency.observeQuery().subscribe({
+      next: (data: { items: any }) => setAgencies([...data.items]),
+    });
+  }
+
+  React.useEffect(() => {
+    console.log("Agency page mounted, fetching agencies...");
+    fetchAgencies();
+  }, []);
 
   const handleCreateAgency = async (formData: {
     agencyId: string;
     name: string;
     email: string;
-    phone: string;
-    address: string;
     abn: string;
+    phone: string;
+    address?: string;
     parentAgencyId?: string;
-    agents: string[];
+    isBranch?: boolean;
+    accountId?: string;
+    logo?: string;
+    agents?: string[];
   }) => {
+    console.log("Creating agency with data:", formData);
     setIsLoading(true);
     try {
-      const agencyData = {
-        ...formData,
-        agencyId: uuidv4(), // Add UUID here
+      const agencyInput = {
+        agencyId: uuidv4(),
+        name: formData.name || "",
+        email: formData.email || "",
+        phone: formData.phone || "",
+        address: formData.address || "",
+        abn: formData.abn || "",
+        parentAgencyId: formData.parentAgencyId,
+        isBranch: formData.isBranch,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       };
-      const result = await client.models.Agency.create(agencyData);
+
+      const result = await client.models.Agency.create(agencyInput);
+      console.log("Agency creation result:", result);
 
       if (result.errors) {
-        console.error("Errors:", result.errors);
+        console.error("Errors creating agency:", result.errors);
         return;
       }
 
+      console.log("Agency created successfully, refreshing list...");
       await fetchAgencies();
     } catch (error) {
       console.error("Error creating agency:", error);
@@ -62,7 +80,7 @@ const AgencyPage = () => {
     <DefaultLayout>
       <AgencyCreateForm onSubmit={handleCreateAgency} isLoading={isLoading} />
 
-      {/* <div className="mt-8">
+      <div className="mt-8">
         <ul className="space-y-4">
           {agencies.map((agency) => (
             <li
@@ -78,12 +96,12 @@ const AgencyPage = () => {
               <button
                 onClick={async () => {
                   try {
+                    console.log("Deleting agency:", agency.agencyId);
                     await client.models.Agency.delete({
                       agencyId: agency.agencyId,
                     });
-                    setAgencies(
-                      agencies.filter((a) => a.agencyId !== agency.agencyId),
-                    );
+                    console.log("Agency deleted successfully");
+                    setAgencies(agencies.filter((a) => a.id !== agency.id));
                   } catch (error) {
                     console.error("Error deleting agency:", error);
                   }
@@ -95,7 +113,7 @@ const AgencyPage = () => {
             </li>
           ))}
         </ul>
-      </div> */}
+      </div>
     </DefaultLayout>
   );
 };
