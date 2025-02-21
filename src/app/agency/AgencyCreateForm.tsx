@@ -16,7 +16,8 @@ export declare type AgencyCreateFormInputValues = {
   phone?: string;
   address?: string;
   parentAgencyId?: string;
-  agents?: string[];
+  // agents?: string[];
+  isBranch: true;
 };
 
 interface AgencyCreateFormProps {
@@ -26,8 +27,8 @@ interface AgencyCreateFormProps {
 }
 
 const validateField = (fieldName: string, value: string | string[]) => {
-  // If the value is an array (for agents field), handle it differently
   if (Array.isArray(value)) {
+    3;
     switch (fieldName) {
       case "agents":
         return value.length === 0 ? "At least one agent is required" : "";
@@ -36,7 +37,10 @@ const validateField = (fieldName: string, value: string | string[]) => {
     }
   }
 
-  // Handle string values
+  if (typeof value === "boolean" && fieldName === "isBranch") {
+    return "";
+  }
+
   switch (fieldName) {
     case "name":
       return value.trim() === "" ? "Name is required" : "";
@@ -69,7 +73,8 @@ export function AgencyCreateForm({
     phone: "",
     address: "",
     parentAgencyId: "",
-    agents: [],
+    isBranch: true,
+    // agents: [],
   });
 
   const [agents, setAgents] = useState<Array<{ id: string; fullName: string }>>(
@@ -86,7 +91,8 @@ export function AgencyCreateForm({
     phone: false,
     address: false,
     parentAgencyId: false,
-    agents: false,
+    // agents: false,
+    isBranch: false,
   });
 
   useEffect(() => {
@@ -134,6 +140,15 @@ export function AgencyCreateForm({
     }));
   };
 
+  // Add this with the other handlers in your form component
+  const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, checked } = e.target;
+    setFormValues((prev) => ({
+      ...prev,
+      [name]: checked,
+    }));
+  };
+
   const handleMultiSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedOptions = Array.from(e.target.selectedOptions).map(
       (option) => option.value,
@@ -166,7 +181,8 @@ export function AgencyCreateForm({
       phone: true,
       address: true,
       parentAgencyId: true,
-      agents: true,
+      isBranch: true,
+      // agents: true,
     });
 
     const newErrors: Record<string, string> = {};
@@ -309,7 +325,7 @@ export function AgencyCreateForm({
               </select>
             </div>
 
-            <div>
+            {/* <div>
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                 Agents
               </label>
@@ -327,6 +343,21 @@ export function AgencyCreateForm({
                   </option>
                 ))}
               </select>
+            </div> */}
+
+            <div className="flex items-center">
+              <label className="flex cursor-pointer select-none items-center">
+                <input
+                  type="checkbox"
+                  name="isBranch"
+                  checked={formValues.isBranch}
+                  onChange={handleCheckboxChange}
+                  className="h-5 w-5 cursor-pointer rounded-md border-gray-300 bg-white checked:border-[#7C5DFA] checked:bg-[#7C5DFA] focus:ring-[#7C5DFA] dark:border-strokedark"
+                />
+                <span className="ml-2 text-sm font-medium text-black dark:text-white">
+                  Is Branch?
+                </span>
+              </label>
             </div>
           </div>
 
@@ -341,7 +372,8 @@ export function AgencyCreateForm({
                   phone: "",
                   address: "",
                   parentAgencyId: "",
-                  agents: [],
+                  isBranch: false,
+                  // agents: [],
                 });
                 setErrors({});
                 setTouched({
@@ -351,7 +383,8 @@ export function AgencyCreateForm({
                   phone: false,
                   address: false,
                   parentAgencyId: false,
-                  agents: false,
+                  isBranch: false,
+                  // agents: false,
                 });
               }}
               className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"

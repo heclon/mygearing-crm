@@ -145,7 +145,7 @@ const menuGroups = [
       {
         icon: <PermanentJobIcon size={24} color={"white"} />,
         label: "Agency",
-        route: "/agencies",
+        route: "/agency",
       },
       {
         icon: <WorkHistoryIcon size={24} color={"white"} />,
