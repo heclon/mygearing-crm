@@ -43,8 +43,8 @@ const AgencyPage = () => {
         abn: formData.abn || "",
         parentAgencyId: formData.parentAgencyId,
         isBranch: formData.isBranch,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+        // createdAt: new Date().toISOString(),
+        // updatedAt: new Date().toISOString(),
       };
 
       console.log("Attempting to create agency with input:", agencyInput);

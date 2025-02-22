@@ -276,6 +276,25 @@ export function AgencyCreateForm({
               )}
             </div>
 
+            <div>
+              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                ABN
+              </label>
+              <input
+                type="text"
+                name="abn"
+                value={formValues.abn}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                className={getInputClassName("abn")}
+              />
+              {touched.abn && errors && "abn" in errors && (
+                <span className="text-sm text-danger">
+                  {errors.abn as string}
+                </span>
+              )}
+            </div>
+
             {/* <div>
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                 Parent Agency
