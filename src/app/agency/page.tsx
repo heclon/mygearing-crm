@@ -7,6 +7,7 @@ import AgencyCreateForm, {
   AgencyCreateFormInputValues,
 } from "./AgencyCreateForm";
 import { Amplify } from "aws-amplify";
+import { Authenticator } from "@aws-amplify/ui-react";
 import outputs from "../../../amplify_outputs.json";
 import { v4 as uuidv4 } from "uuid";
 
@@ -76,44 +77,55 @@ const AgencyPage = () => {
   }, []);
 
   return (
-    <DefaultLayout>
-      <AgencyCreateForm onSubmit={handleCreateAgency} isLoading={isLoading} />
+    <>
+      <Authenticator className="auth-wrapper">
+        {({ signOut, user }) => (
+          <DefaultLayout user={user} signOut={signOut}>
+            <AgencyCreateForm
+              onSubmit={handleCreateAgency}
+              isLoading={isLoading}
+            />
 
-      <div className="mt-8">
-        <ul className="space-y-4">
-          {agencies.map((agency) => (
-            <li
-              key={agency.id}
-              className="flex items-center justify-between rounded bg-white p-4 shadow"
-            >
-              <div>
-                <h3 className="font-bold">{agency.name}</h3>
-                <p>{agency.email}</p>
-                <p>{agency.phone}</p>
-                <small>Address: {agency.address}</small>
-              </div>
-              <button
-                onClick={async () => {
-                  try {
-                    console.log("Deleting agency:", agency.agencyId);
-                    await client.models.Agency.delete({
-                      agencyId: agency.agencyId,
-                    });
-                    console.log("Agency deleted successfully");
-                    setAgencies(agencies.filter((a) => a.id !== agency.id));
-                  } catch (error) {
-                    console.error("Error deleting agency:", error);
-                  }
-                }}
-                className="rounded bg-red-500 px-4 py-2 text-white hover:bg-red-600"
-              >
-                Delete
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </DefaultLayout>
+            <div className="mt-8">
+              <ul className="space-y-4">
+                {agencies.map((agency) => (
+                  <li
+                    key={agency.id}
+                    className="flex items-center justify-between rounded bg-white p-4 shadow"
+                  >
+                    <div>
+                      <h3 className="font-bold">{agency.name}</h3>
+                      <p>{agency.email}</p>
+                      <p>{agency.phone}</p>
+                      <small>Address: {agency.address}</small>
+                    </div>
+                    <button
+                      onClick={async () => {
+                        try {
+                          console.log("Deleting agency:", agency.agencyId);
+                          await client.models.Agency.delete({
+                            agencyId: agency.agencyId,
+                          });
+                          console.log("Agency deleted successfully");
+                          setAgencies(
+                            agencies.filter((a) => a.id !== agency.id),
+                          );
+                        } catch (error) {
+                          console.error("Error deleting agency:", error);
+                        }
+                      }}
+                      className="rounded bg-red-500 px-4 py-2 text-white hover:bg-red-600"
+                    >
+                      Delete
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </DefaultLayout>
+        )}
+      </Authenticator>
+    </>
   );
 };
 

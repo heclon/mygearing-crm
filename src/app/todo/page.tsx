@@ -6,7 +6,9 @@ import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
 import TodoCreateForm from "./TodoCreateForm";
 import { Amplify } from "aws-amplify";
+import { Authenticator } from "@aws-amplify/ui-react";
 import outputs from "../../../amplify_outputs.json";
+
 Amplify.configure(outputs);
 
 const client = generateClient<Schema>();
@@ -45,9 +47,15 @@ const TodoPage = () => {
   };
 
   return (
-    <DefaultLayout>
-      <TodoCreateForm onSubmit={handleCreateTodo} />
-    </DefaultLayout>
+    <>
+      <Authenticator className="auth-wrapper">
+        {({ signOut, user }) => (
+          <DefaultLayout user={user} signOut={signOut}>
+            <TodoCreateForm onSubmit={handleCreateTodo} />
+          </DefaultLayout>
+        )}
+      </Authenticator>
+    </>
   );
 };
 
