@@ -4,6 +4,7 @@ import { Column, ColumnEditorOptions } from "primereact/column";
 import { InputText } from "primereact/inputtext";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
+import { SeverityType } from "@/components/Toast/Basic";
 
 const client = generateClient<Schema>();
 
@@ -17,7 +18,17 @@ interface Todo {
   updatedAt: string;
 }
 
-export default function TodoDataTable() {
+interface TodoDataTableProps {
+  setToastMessage: (message: string) => void;
+  setToastSeverity: (severity: SeverityType) => void;
+  setShowToast: (show: boolean) => void;
+}
+
+export default function TodoDataTable({
+  setToastMessage,
+  setToastSeverity,
+  setShowToast,
+}: TodoDataTableProps) {
   const [todos, setTodos] = useState<Todo[]>([]);
 
   useEffect(() => {
@@ -50,6 +61,7 @@ export default function TodoDataTable() {
       // Ensure we have the ID and required fields
       if (!newData.id) {
         console.error("Missing ID for todo update");
+
         return;
       }
 
@@ -74,6 +86,9 @@ export default function TodoDataTable() {
 
       if (errors) {
         console.error("Errors updating todo:", errors);
+        setToastMessage("Error updating Todo");
+        setToastSeverity(SeverityType.ERROR);
+        setShowToast(true);
         return;
       }
 
@@ -83,11 +98,16 @@ export default function TodoDataTable() {
       if (updatedTodo) {
         _todos[index] = updatedTodo as Todo;
         setTodos(_todos);
+        setToastMessage("Todo updated successfully!");
+        setToastSeverity(SeverityType.SUCCESS);
+        setShowToast(true);
         console.log("Local state updated with:", updatedTodo);
       }
     } catch (error) {
       console.error("Error in onRowEditComplete:", error);
-      // Optionally revert the local change if update failed
+      setToastMessage("Error updating Todo");
+      setToastSeverity(SeverityType.ERROR);
+      setShowToast(true);
       await loadTodos(); // Reload the original data
     }
   };

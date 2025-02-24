@@ -21,7 +21,7 @@ const TodoPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("Todo created successfully");
-
+  const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
   function listTodos() {
     client.models.Todo.observeQuery().subscribe({
       next: (data: { items: any }) => setTodos([...data.items]),
@@ -74,9 +74,12 @@ const TodoPage = () => {
                 item={toastMessage}
                 severity={SeverityType.SUCCESS}
                 summary="Success!"
-                show={showToast}
               />
-              <TodoDataTable />
+              <TodoDataTable
+                setToastMessage={setToastMessage}
+                setToastSeverity={setToastSeverity}
+                setShowToast={setShowToast}
+              />
             </PrimeReactProvider>
           </DefaultLayout>
         )}

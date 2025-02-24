@@ -12,24 +12,29 @@ interface BasicProps {
   item: string;
   severity: SeverityType;
   summary: string;
-  show?: boolean;
 }
 
-const Basic = ({ item, severity, summary, show = false }: BasicProps) => {
+const Basic = ({ item, severity, summary }: BasicProps) => {
   const toast = useRef<Toast>(null);
 
   useEffect(() => {
-    if (show && toast.current) {
+    if (item && toast.current) {
+      const capitalized = severity.charAt(0).toUpperCase() + severity.slice(1);
+
       toast.current.show({
         severity: severity,
-        summary: summary,
+        summary: capitalized,
         detail: item,
         life: 3000,
       });
     }
-  }, [show, item, severity, summary]);
+  }, [item, severity, summary]);
 
-  return <Toast ref={toast} />;
+  return (
+    <div className="card justify-content-center flex">
+      <Toast ref={toast} />
+    </div>
+  );
 };
 
 export default Basic;
