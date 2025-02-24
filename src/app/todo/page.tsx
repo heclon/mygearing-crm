@@ -38,7 +38,7 @@ const TodoPage = () => {
         return;
       }
 
-      // await listTodos();
+      await listTodos();
     } catch (error) {
       console.error("Error creating todo:", error);
     } finally {

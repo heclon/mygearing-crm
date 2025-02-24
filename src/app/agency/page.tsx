@@ -37,13 +37,17 @@ const AgencyPage = () => {
     try {
       const agencyInput = {
         agencyId: uuidv4(),
+        accountId: formData.accountId || "",
+        account: formData.account || {},
         name: formData.name || "",
         email: formData.email || "",
-        phone: formData.phone || "",
-        address: formData.address || "",
         abn: formData.abn || "",
-        parentAgencyId: formData.parentAgencyId,
-        isBranch: formData.isBranch,
+        phone: formData.phone || "",
+        logo: formData.logo || "",
+        address: formData.address || "",
+        isBranch: formData.isBranch || false,
+        parentAgencyId: formData.parentAgencyId || "",
+        agents: [],
         // createdAt: new Date().toISOString(),
         // updatedAt: new Date().toISOString(),
       };

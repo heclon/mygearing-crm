@@ -12,6 +12,7 @@ export declare type AgencyCreateFormInputValues = {
   parentAgencyId?: string;
   isBranch: boolean;
   accountId?: string;
+  account?: string;
   logo?: string;
   agents?: string[];
 };
