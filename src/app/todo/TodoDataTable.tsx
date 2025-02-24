@@ -37,15 +37,64 @@ export default function TodoDataTable() {
     }
   };
 
-  const onRowEditComplete = (e: DataTableRowEditCompleteEvent) => {
+  const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!todos) return;
 
     let _todos = [...todos];
     let { newData, index } = e;
 
-    _todos[index] = newData as Todo;
+    try {
+      console.log("Row edit complete event:", e);
+      console.log("New data to update:", newData);
 
-    setTodos(_todos);
+      // Ensure we have the ID and required fields
+      if (!newData.id) {
+        console.error("Missing ID for todo update");
+        return;
+      }
+
+      // Prepare the todo data for update with explicit typing
+      const todoToUpdate = {
+        id: newData.id,
+        name: newData.name,
+        content: newData.content,
+        account: newData.account,
+        user: newData.user,
+      };
+
+      console.log("Sending update request with data:", todoToUpdate);
+
+      const { data: updatedTodo, errors } = await client.models.Todo.update(
+        {
+          id: todoToUpdate.id,
+          name: todoToUpdate.name,
+          content: todoToUpdate.content,
+          account: todoToUpdate.account,
+          user: todoToUpdate.user,
+        },
+        {
+          authMode: "apiKey",
+        },
+      );
+
+      if (errors) {
+        console.error("Errors updating todo:", errors);
+        return;
+      }
+
+      console.log("Update response from server:", updatedTodo);
+
+      // Only update local state if DB update was successful
+      if (updatedTodo) {
+        _todos[index] = updatedTodo as Todo;
+        setTodos(_todos);
+        console.log("Local state updated with:", updatedTodo);
+      }
+    } catch (error) {
+      console.error("Error in onRowEditComplete:", error);
+      // Optionally revert the local change if update failed
+      await loadTodos(); // Reload the original data
+    }
   };
 
   const textEditor = (options: ColumnEditorOptions) => {
