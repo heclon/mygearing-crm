@@ -64,18 +64,13 @@ export default function TodoDataTable() {
 
       console.log("Sending update request with data:", todoToUpdate);
 
-      const { data: updatedTodo, errors } = await client.models.Todo.update(
-        {
-          id: todoToUpdate.id,
-          name: todoToUpdate.name,
-          content: todoToUpdate.content,
-          account: todoToUpdate.account,
-          user: todoToUpdate.user,
-        },
-        {
-          authMode: "apiKey",
-        },
-      );
+      const { data: updatedTodo, errors } = await client.models.Todo.update({
+        id: todoToUpdate.id,
+        name: todoToUpdate.name,
+        content: todoToUpdate.content,
+        account: todoToUpdate.account,
+        user: todoToUpdate.user,
+      });
 
       if (errors) {
         console.error("Errors updating todo:", errors);
