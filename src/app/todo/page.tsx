@@ -8,6 +8,10 @@ import TodoCreateForm from "./TodoCreateForm";
 import { Amplify } from "aws-amplify";
 import { Authenticator } from "@aws-amplify/ui-react";
 import outputs from "../../../amplify_outputs.json";
+import { PrimeReactProvider } from "primereact/api";
+import Tailwind from "primereact/passthrough/tailwind";
+import TodoDataTable from "./TodoDataTable";
+import { Toast } from "primereact/toast";
 
 Amplify.configure(outputs);
 
@@ -22,6 +26,11 @@ const TodoPage = () => {
       next: (data: { items: any }) => setTodos([...data.items]),
     });
   }
+
+  React.useEffect(() => {
+    console.log("Todo page mounted, fetching todos...");
+    listTodos();
+  }, []);
 
   const handleCreateTodo = async (formData: {
     name: string;
@@ -52,6 +61,10 @@ const TodoPage = () => {
         {({ signOut, user }) => (
           <DefaultLayout user={user} signOut={signOut}>
             <TodoCreateForm onSubmit={handleCreateTodo} />
+
+            <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
+              <TodoDataTable />
+            </PrimeReactProvider>
           </DefaultLayout>
         )}
       </Authenticator>

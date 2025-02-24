@@ -72,7 +72,7 @@ const AgencyPage = () => {
   };
 
   React.useEffect(() => {
-    console.log("AgencyPage mounted");
+    console.log("GearingReportPage mounted");
     fetchAgencies();
   }, []);
 
