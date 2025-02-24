@@ -10,8 +10,11 @@ import { Amplify } from "aws-amplify";
 import { Authenticator } from "@aws-amplify/ui-react";
 import outputs from "../../../amplify_outputs.json";
 import { v4 as uuidv4 } from "uuid";
+import { PrimeReactProvider } from "primereact/api";
+import Tailwind from "primereact/passthrough/tailwind";
+import Basic, { SeverityType } from "@/components/Toast/Basic";
+import AgencyDataTable from "./AgencyDataTable";
 
-console.log("Amplify outputs for Agency:", outputs);
 Amplify.configure(outputs);
 
 const client = generateClient<Schema>();
@@ -19,8 +22,11 @@ const client = generateClient<Schema>();
 const AgencyPage = () => {
   const [agencies, setAgencies] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
 
-  function fetchAgencies() {
+  function listAgencies() {
     client.models.Agency.observeQuery().subscribe({
       next: (data: { items: any }) => setAgencies([...data.items]),
     });
@@ -28,17 +34,16 @@ const AgencyPage = () => {
 
   React.useEffect(() => {
     console.log("Agency page mounted, fetching agencies...");
-    fetchAgencies();
+    listAgencies();
   }, []);
 
   const handleCreateAgency = async (formData: AgencyCreateFormInputValues) => {
-    console.log("Starting handleCreateAgency with formData:", formData);
     setIsLoading(true);
     try {
-      const agencyInput = {
+      const result = await client.models.Agency.create({
         agencyId: uuidv4(),
         accountId: formData.accountId || "",
-        account: formData.account || {},
+        // account: formData.account || {},
         name: formData.name || "",
         email: formData.email || "",
         abn: formData.abn || "",
@@ -47,38 +52,30 @@ const AgencyPage = () => {
         address: formData.address || "",
         isBranch: formData.isBranch || false,
         parentAgencyId: formData.parentAgencyId || "",
-        agents: [],
-        // createdAt: new Date().toISOString(),
-        // updatedAt: new Date().toISOString(),
-      };
-
-      console.log("Attempting to create agency with input:", agencyInput);
-      console.log("Client instance:", client);
-      console.log("Client models:", client.models);
-
-      const result = await client.models.Agency.create(agencyInput);
-
-      console.log("Create agency API response:", result);
+        // agents: [],
+      });
 
       if (result.errors) {
-        console.error("API returned errors:", result.errors);
+        console.error("Errors:", result.errors);
+        setToastMessage("Error creating Agency");
+        setToastSeverity(SeverityType.ERROR);
+        setShowToast(true);
         return;
       }
 
-      console.log("Agency created successfully, fetching updated list...");
-      await fetchAgencies();
+      await listAgencies();
+      setToastMessage("Agency created successfully!");
+      setToastSeverity(SeverityType.SUCCESS);
+      setShowToast(true);
     } catch (error) {
-      console.error("Error in handleCreateAgency:", error);
+      console.error("Error creating Agency: ", error);
+      setToastMessage("Error creating Agency");
+      setToastSeverity(SeverityType.ERROR);
+      setShowToast(true);
     } finally {
       setIsLoading(false);
-      console.log("handleCreateAgency completed");
     }
   };
-
-  React.useEffect(() => {
-    console.log("AgencyPage mounted");
-    fetchAgencies();
-  }, []);
 
   return (
     <>
@@ -90,42 +87,19 @@ const AgencyPage = () => {
               isLoading={isLoading}
             />
 
-            <div className="mt-8">
-              <ul className="space-y-4">
-                {agencies.map((agency) => (
-                  <li
-                    key={agency.id}
-                    className="flex items-center justify-between rounded bg-white p-4 shadow"
-                  >
-                    <div>
-                      <h3 className="font-bold">{agency.name}</h3>
-                      <p>{agency.email}</p>
-                      <p>{agency.phone}</p>
-                      <small>Address: {agency.address}</small>
-                    </div>
-                    <button
-                      onClick={async () => {
-                        try {
-                          console.log("Deleting agency:", agency.agencyId);
-                          await client.models.Agency.delete({
-                            agencyId: agency.agencyId,
-                          });
-                          console.log("Agency deleted successfully");
-                          setAgencies(
-                            agencies.filter((a) => a.id !== agency.id),
-                          );
-                        } catch (error) {
-                          console.error("Error deleting agency:", error);
-                        }
-                      }}
-                      className="rounded bg-red-500 px-4 py-2 text-white hover:bg-red-600"
-                    >
-                      Delete
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
+              <Basic
+                item={toastMessage}
+                severity={toastSeverity}
+                summary="Success!"
+              />
+              <AgencyDataTable
+                setToastMessage={setToastMessage}
+                setToastSeverity={setToastSeverity}
+                setShowToast={setShowToast}
+                agencies={agencies}
+              />
+            </PrimeReactProvider>
           </DefaultLayout>
         )}
       </Authenticator>
