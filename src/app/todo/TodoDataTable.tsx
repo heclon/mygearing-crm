@@ -47,7 +47,6 @@ export default function TodoDataTable({
       console.error("Error loading todos:", error);
     }
   };
-
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!todos) return;
 
@@ -55,17 +54,6 @@ export default function TodoDataTable({
     let { newData, index } = e;
 
     try {
-      console.log("Row edit complete event:", e);
-      console.log("New data to update:", newData);
-
-      // Ensure we have the ID and required fields
-      if (!newData.id) {
-        console.error("Missing ID for todo update");
-
-        return;
-      }
-
-      // Prepare the todo data for update with explicit typing
       const todoToUpdate = {
         id: newData.id,
         name: newData.name,
@@ -74,41 +62,31 @@ export default function TodoDataTable({
         user: newData.user,
       };
 
-      console.log("Sending update request with data:", todoToUpdate);
-
-      const { data: updatedTodo, errors } = await client.models.Todo.update({
-        id: todoToUpdate.id,
-        name: todoToUpdate.name,
-        content: todoToUpdate.content,
-        account: todoToUpdate.account,
-        user: todoToUpdate.user,
-      });
+      const { data: updatedTodo, errors } =
+        await client.models.Todo.update(todoToUpdate);
 
       if (errors) {
         console.error("Errors updating todo:", errors);
         setToastMessage("Error updating Todo");
         setToastSeverity(SeverityType.ERROR);
-        setShowToast(true);
+        setShowToast(false); // Reset first
+        setTimeout(() => setShowToast(true), 0); // Then show
         return;
       }
 
-      console.log("Update response from server:", updatedTodo);
-
-      // Only update local state if DB update was successful
-      if (updatedTodo) {
-        _todos[index] = updatedTodo as Todo;
-        setTodos(_todos);
-        setToastMessage("Todo updated successfully!");
-        setToastSeverity(SeverityType.SUCCESS);
-        setShowToast(true);
-        console.log("Local state updated with:", updatedTodo);
-      }
+      _todos[index] = updatedTodo as Todo;
+      setTodos(_todos);
+      setToastMessage("Todo updated successfully!");
+      setToastSeverity(SeverityType.SUCCESS);
+      setShowToast(false); // Reset first
+      setTimeout(() => setShowToast(true), 0); // Then show
     } catch (error) {
       console.error("Error in onRowEditComplete:", error);
       setToastMessage("Error updating Todo");
       setToastSeverity(SeverityType.ERROR);
-      setShowToast(true);
-      await loadTodos(); // Reload the original data
+      setShowToast(false); // Reset first
+      setTimeout(() => setShowToast(true), 0); // Then show
+      await loadTodos();
     }
   };
 
