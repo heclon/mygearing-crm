@@ -1,4 +1,4 @@
-import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
+import { type ClientSchema, a, defineData } from "@aws-amplify/backend";
 
 const schema = a.schema({
   Todo: a
@@ -8,190 +8,217 @@ const schema = a.schema({
       account: a.string(),
       user: a.string(),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
-
-  Blog: a
-    .model({
-      name: a.string().required(),
-      htmlContent: a.string(),
-      account: a.string(),
-      owner: a.string(),
-      posts: a.json(),
-    })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
-
-  Post: a
-    .model({
-      title: a.string().required(),
-      htmlContent: a.string(),
-      image: a.string(),
-      location: a.string(),
-      blog: a.string(),
-      comments: a.json(),
-    })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
-
-  Comment: a
-    .model({
-      post: a.string(),
-      postedBy: a.string(),
-      content: a.string().required(),
-    })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
+    .authorization((allow) => [allow.owner()]),
 
   Agency: a
     .model({
-      account: a.string(),
+      agencyId: a.id().required(),
+      accountId: a.id(),
+      account: a.belongsTo("Account", "accountId"),
       name: a.string().required(),
-      phone: a.string(),
       email: a.string().required(),
-      abn: a.string(),
+      abn: a.string().required(),
+      phone: a.string().required(),
       logo: a.string(),
       address: a.string(),
       isBranch: a.boolean(),
-      agencyID: a.string(),
-      agents: a.json(),
+      parentAgencyId: a.id(),
+      agents: a.hasMany("Agent", "agencyId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .identifier(["agencyId"])
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   Agent: a
     .model({
+      agentId: a.id().required(),
       fullName: a.string().required(),
       phone: a.string(),
       mobile: a.string(),
       email: a.string().required(),
-      assignments: a.json(),
-      agency: a.string(),
       photo: a.string(),
-      sales: a.json(),
-      leads: a.json(),
-      leases: a.json(),
+      sales: a.hasMany("Sale", "agentId"),
+      assignments: a.hasMany("Assignment", "agentId"),
+      leads: a.hasMany("Lead", "agentId"),
+      agencyId: a.id(),
+      agency: a.belongsTo("Agency", "agencyId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .identifier(["agentId"])
+    .authorization((allow) => [
+      allow.groups(["MANAGERS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   Sale: a
     .model({
+      saleId: a.id().required(),
       notes: a.string(),
       soldOnDate: a.date(),
       saleValue: a.float(),
-      agent: a.string(),
-      property: a.string().required(),
+      agentId: a.id(),
+      agent: a.belongsTo("Agent", "agentId"),
+      propertyId: a.id(),
+      property: a.belongsTo("Property", "propertyId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .identifier(["saleId"])
+    .authorization((allow) => [
+      allow.groups(["MANAGERS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   Developer: a
     .model({
+      developerId: a.id().required(),
       account: a.string(),
       name: a.string(),
       phone: a.string(),
       email: a.string(),
-      projects: a.json(),
+      projects: a.hasMany("Project", "developerId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .identifier(["developerId"])
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   Project: a
     .model({
+      projectId: a.id().required(),
       name: a.string().required(),
       address: a.string().required(),
-      developer: a.string().required(),
-      assignments: a.json(),
-      properties: a.json(),
+      developerId: a.id(),
+      developers: a.belongsTo("Developer", "developerId"),
+      assignments: a.hasMany("Assignment", "projectId"),
+      properties: a.hasMany("Property", "projectId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .identifier(["projectId"])
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   Assignment: a
     .model({
-      project: a.string().required(),
-      agent: a.string().required(),
+      assignmentId: a.id().required(),
+      projectId: a.id(),
+      project: a.belongsTo("Project", "projectId"),
+      agentId: a.id(),
+      agent: a.belongsTo("Agent", "agentId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .identifier(["assignmentId"])
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   Lender: a
     .model({
+      lenderId: a.id().required(),
       account: a.string(),
       name: a.string().required(),
-      abn: a.string().required(),
+      abn: a.string(),
+      email: a.string().required(),
       phone: a.string(),
-      email: a.string(),
       address: a.string(),
-      loans: a.json(),
+      loans: a.hasMany("Loan", "lenderId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .identifier(["lenderId"])
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
-  Person: a
+  Customer: a
     .model({
-      account: a.string(),
-      fullName: a.string(),
+      customerId: a.id().required(),
+      accountId: a.id(),
+      account: a.belongsTo("Account", "accountId"),
+      fullName: a.string().required(),
       abn: a.string(),
       phone: a.string(),
-      mobile: a.string(),
+      mobile: a.string().required(),
       email: a.string().required(),
-      legalEntity: a.string(),
-      investmentPlan: a.json(),
+      legalEntityId: a.id(),
+      legalEntity: a.belongsTo("LegalEntity", "legalEntityId"),
+      investmentPlan: a.hasOne("InvestmentPlan", "customerId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .identifier(["customerId"])
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   InvestmentPlan: a
     .model({
-      person: a.string(),
-      legalEntity: a.string(),
+      investmentPlanId: a.id().required(),
+      customerId: a.id(),
+      customer: a.belongsTo("Customer", "customerId"),
+      legalEntityId: a.id(),
+      legalEntity: a.belongsTo("LegalEntity", "legalEntityId"),
       notes: a.string(),
-      sops: a.json(),
-      properties: a.json(),
-      assets: a.json(),
+      sops: a.hasMany("Sop", "investmentPlanId"),
+      comments: a.hasMany("Comment", "investmentPlanId"),
+      propertyId: a.id(),
+      properties: a.belongsTo("Property", "propertyId"),
+      assets: a.hasMany("Asset", "investmentPlanId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .identifier(["investmentPlanId"])
+    .authorization((allow) => [
+      allow.groups(["MANAGERS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
+  Comment: a
+    .model({
+      commentId: a.id().required(),
+      post: a.string(),
+      content: a.string().required(),
+      investmentPlanId: a.id(),
+      investmentPlan: a.belongsTo("InvestmentPlan", "investmentPlanId"),
+    })
+    .identifier(["commentId"])
+    .authorization((allow) => [
+      allow.groups(["AGENTS"]).to(["create", "read", "update"]),
+      allow.groups(["MANAGERS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
+    ]),
   Sop: a
     .model({
+      sopId: a.id().required(),
       name: a.string().required(),
       abn: a.string().required(),
       status: a.string().required(),
       type: a.string().required(),
-      investmentPlan: a.string().required(),
+      investmentPlanId: a.id(),
+      investmentPlan: a.belongsTo("InvestmentPlan", "investmentPlanId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .identifier(["sopId"])
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   Lead: a
     .model({
+      leadId: a.id().required(),
       notes: a.string(),
-      agent: a.string().required(),
+      agentId: a.id(),
+      agent: a.belongsTo("Agent", "agentId"),
+      propertyId: a.id(),
+      property: a.belongsTo("Property", "propertyId"),
+      createdDate: a.date().required(),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .identifier(["leadId"])
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   LegalEntity: a
     .model({
-      account: a.string(),
+      legalEntityId: a.id().required(),
       name: a.string().required(),
       abn: a.string().required(),
       status: a.string().required(),
@@ -199,209 +226,276 @@ const schema = a.schema({
       phone: a.string(),
       mobile: a.string(),
       email: a.string(),
-      people: a.json(),
-      investmentPlans: a.json(),
+      customers: a.hasMany("Customer", "legalEntityId"),
+      accountId: a.id().required(),
+      account: a.belongsTo("Account", "accountId"),
+      investmentPlans: a.hasMany("InvestmentPlan", "legalEntityId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
-
-  Lease: a
-    .model({
-      notes: a.string(),
-      agent: a.string(),
-      documentURL: a.string(),
-      property: a.string(),
-      lengthInMonths: a.string().required(),
-      monthlyRent: a.float().required(),
-    })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .identifier(["legalEntityId"])
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   Property: a
     .model({
-      type: a.string().required(),
+      propertyId: a.id().required(),
+      type: a.enum(["House", "Apartment", "Commercial"]),
       address: a.string().required(),
       bedrooms: a.integer(),
       bathrooms: a.integer(),
+      parking: a.integer(),
       garage: a.integer(),
       balcony: a.boolean(),
       airCon: a.boolean(),
       openLiving: a.boolean(),
-      investmentPlan: a.string(),
-      project: a.string(),
-      lease: a.json(),
-      sale: a.json(),
-      propertyLoanInfo: a.json(),
-      propertyReports: a.json(),
       value: a.float(),
       sizeSquareMeters: a.integer(),
+      investmentPlan: a.hasMany("InvestmentPlan", "propertyId"),
+      projectId: a.id(),
+      project: a.belongsTo("Project", "projectId"),
+      sale: a.hasMany("Sale", "propertyId"),
+      leads: a.hasMany("Lead", "propertyId"),
+      propertyLoans: a.hasMany("PropertyLoan", "propertyId"),
+      propertyReports: a.hasMany("PropertyReport", "propertyId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .identifier(["propertyId"])
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   Asset: a
     .model({
+      assetId: a.id().required(),
       type: a.string().required(),
       description: a.string(),
       value: a.float().required(),
       notes: a.string(),
-      investmentPlan: a.string(),
+      investmentPlanId: a.id(),
+      investmentPlan: a.belongsTo("InvestmentPlan", "investmentPlanId"),
       percentageYearlyAppreciation: a.float(),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .identifier(["assetId"])
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   Brokerage: a
     .model({
+      brokerageId: a.id(),
       account: a.string(),
       name: a.string().required(),
       abn: a.string(),
       phone: a.string(),
       mobile: a.string(),
       email: a.string(),
-      brokers: a.json(),
+      brokers: a.hasMany("Broker", "brokerageId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   Broker: a
     .model({
+      brokerId: a.id(),
       name: a.string().required(),
       abn: a.string(),
       phone: a.string(),
       mobile: a.string(),
       email: a.string(),
-      brokerage: a.string().required(),
+      brokerageId: a.id(),
+      brokerage: a.belongsTo("Brokerage", "brokerageId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
+    ]),
+
+  PropertyLoan: a
+    .model({
+      propertyLoanId: a.id().required(),
+      propertyId: a.id(),
+      property: a.belongsTo("Property", "propertyId"),
+      loanId: a.id(),
+      loan: a.belongsTo("Loan", "loanId"),
+    })
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   Loan: a
     .model({
+      loanId: a.id().required(),
       value: a.float().required(),
       floatingInterestRate: a.float(),
       fixedInterestRate: a.float(),
-      monthlyRepayment: a.float().required(),
+      monthlyPayment: a.float().required(),
       years: a.float().required(),
       lmi: a.float(),
       type: a.string(),
-      lender: a.string(),
       fixedInterestRateExpiration: a.date(),
       cashInjection: a.float(),
-      loanRepayments: a.json(),
-      propertyLoanInfo: a.json(),
+      lenderId: a.id(),
+      lender: a.belongsTo("Lender", "lenderId"),
+      propertyLoans: a.hasMany("PropertyLoan", "loanId"),
+      loanRepayments: a.hasMany("LoanRepayment", "loanId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   LoanRepayment: a
     .model({
+      loanRepaymentId: a.id().required(),
       interestOnly: a.float().required(),
       principalPlusInterest: a.float().required(),
-      monthlyRepayment: a.float().required(),
-      loan: a.string().required(),
+      monthlyPayment: a.float().required(),
       interest: a.float().required(),
+      loanId: a.id(),
+      loan: a.belongsTo("Loan", "loanId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
-
-  PropertyLoanInfo: a
-    .model({
-      property: a.string(),
-      loan: a.string(),
-    })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   PropertyReport: a
     .model({
-      property: a.string().required(),
-      rentalIncomes: a.json(),
-      rentalExpenses: a.json(),
-      totalMonthlyRepayments: a.json(),
-      upfrontCosts: a.json(),
+      propertyReportId: a.id().required(),
+      propertyId: a.id(),
+      property: a.belongsTo("Property", "propertyId"),
+      rentalIncomes: a.hasMany("RentalIncome", "propertyReportId"),
+      rentalExpenses: a.hasMany("RentalExpense", "propertyReportId"),
+      totalMonthlyPayments: a.hasMany(
+        "TotalMonthlyPayment",
+        "propertyReportId",
+      ),
+      upfrontCosts: a.hasMany("UpfrontCost", "propertyReportId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
+    ]),
+
+  RentalIncome: a
+    .model({
+      rentalIncomeId: a.id().required(),
+      grossIncome: a.float(),
+      netIncome: a.float(),
+      fee: a.float(),
+      propertyReportId: a.id(),
+      propertyReport: a.belongsTo("PropertyReport", "propertyReportId"),
+    })
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
+    ]),
+
+  RentalExpense: a
+    .model({
+      rentalExpenseId: a.id().required(),
+      expense: a.string(),
+      amount: a.float(),
+      frequency: a.string(),
+      propertyReportId: a.id(),
+      propertyReport: a.belongsTo("PropertyReport", "propertyReportId"),
+    })
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
+    ]),
+
+  TotalMonthlyPayment: a
+    .model({
+      totalMonthlyPaymentId: a.id().required(),
+      interest: a.float(),
+      principal: a.float(),
+      total: a.float(),
+      propertyReportId: a.id(),
+      propertyReport: a.belongsTo("PropertyReport", "propertyReportId"),
+    })
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
+    ]),
+
+  UpfrontCost: a
+    .model({
+      upfrontCostId: a.id().required(),
+      deposit: a.float(),
+      stampDuty: a.float(),
+      conveyancing: a.float(),
+      engagementFee: a.float(),
+      strataReport: a.float(),
+      petsAndBuildingReport: a.float(),
+      adjustment: a.string(),
+      propertyReportId: a.id(),
+      propertyReport: a.belongsTo("PropertyReport", "propertyReportId"),
+    })
+    .authorization((allow) => [
+      allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
+      allow.groups(["ADMINS"]),
     ]),
 
   Account: a
     .model({
-      abn: a.string().required(),
+      accountId: a.id().required(),
+      abn: a.string(),
       name: a.string().required(),
-      email: a.string(),
+      email: a.string().required(),
       phone: a.string(),
       mobile: a.string(),
-      membershipPlan: a.string().required(),
-      users: a.json(),
-      lenders: a.json(),
-      brokerages: a.json(),
-      persons: a.json(),
-      legalEntities: a.json(),
-      developers: a.json(),
-      agencies: a.json(),
-      todos: a.json(),
-      blogs: a.json(),
-      paymentHistory: a.json(),
+      remainingCredits: a.integer(),
+      membershipId: a.id(),
+      membership: a.belongsTo("Membership", "membershipId"),
+      users: a.hasMany("User", "accountId"),
+      customers: a.hasMany("Customer", "accountId"),
+      legalEntities: a.hasMany("LegalEntity", "accountId"),
+      agencies: a.hasMany("Agency", "accountId"),
+      paymentHistory: a.hasMany("PaymentHistory", "accountId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
+    .authorization((allow) => [allow.groups(["ADMINS"])]),
 
   User: a
     .model({
+      userId: a.id().required(),
       name: a.string().required(),
       lastName: a.string().required(),
       email: a.string().required(),
       mobile: a.string(),
-      userProfile: a.string(),
-      account: a.string().required(),
-      userAccess: a.json(),
+      profilePicture: a.string(),
+      role: a.enum(["ADMINS", "MANAGERS", "AGENTS", "CUSTOMERS"]),
+      accountId: a.id(),
+      account: a.belongsTo("Account", "accountId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
+    .identifier(["userId"])
+    .authorization((allow) => [allow.groups(["ADMINS"])]),
 
   PaymentHistory: a
     .model({
+      paymentHistoryId: a.id().required(),
       date: a.date().required(),
       amount: a.float().required(),
       paid: a.boolean().required(),
-      account: a.string().required(),
+      accountId: a.id().required(),
+      account: a.belongsTo("Account", "accountId"),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
+    .authorization((allow) => [allow.groups(["ADMINS"])]),
 
-  MembershipPlan: a
+  Membership: a
     .model({
-      planName: a.string().required(),
-      paymentFrequency: a.string().required(),
+      membershipId: a.id().required(),
+      name: a.enum(["PRO", "TEAM", "BUSINESS"]),
       priceAUD: a.float().required(),
-      accounts: a.json(),
+      accounts: a.hasMany("Account", "membershipId"),
+      credits: a.integer(),
     })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
-
-  StaffUserAccess: a
-    .model({
-      user: a.string().required(),
-      tableName: a.string().required(),
-      hasAccess: a.boolean().required(),
-    })
-    .authorization((allow: { publicApiKey: () => any }) => [
-      allow.publicApiKey(),
-    ]),
+    .authorization((allow) => [allow.groups(["ADMINS"])]),
 });
 
 export type Schema = ClientSchema<typeof schema>;
@@ -409,9 +503,6 @@ export type Schema = ClientSchema<typeof schema>;
 export const data = defineData({
   schema,
   authorizationModes: {
-    defaultAuthorizationMode: 'apiKey',
-    apiKeyAuthorizationMode: {
-      expiresInDays: 30,
-    },
+    defaultAuthorizationMode: "userPool",
   },
 });
