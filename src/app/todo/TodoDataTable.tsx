@@ -47,6 +47,7 @@ export default function TodoDataTable({
       console.error("Error loading todos:", error);
     }
   };
+
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!todos) return;
 
@@ -62,6 +63,8 @@ export default function TodoDataTable({
         user: newData.user,
       };
 
+      console.log("Updating todo:", todoToUpdate);
+
       const { data: updatedTodo, errors } =
         await client.models.Todo.update(todoToUpdate);
 
@@ -74,18 +77,29 @@ export default function TodoDataTable({
         return;
       }
 
+      console.log("Todo updated successfully:", updatedTodo);
       _todos[index] = updatedTodo as Todo;
       setTodos(_todos);
-      setToastMessage("Todo updated successfully!");
-      setToastSeverity(SeverityType.SUCCESS);
-      setShowToast(false); // Reset first
-      setTimeout(() => setShowToast(true), 0); // Then show
+
+      // Reset toast state first
+      setShowToast(false);
+      setToastMessage("");
+
+      // Then set new toast values in next tick
+      setTimeout(() => {
+        setToastMessage("Todo updated successfully!");
+        setToastSeverity(SeverityType.SUCCESS);
+        setShowToast(true);
+      }, 100);
     } catch (error) {
       console.error("Error in onRowEditComplete:", error);
-      setToastMessage("Error updating Todo");
-      setToastSeverity(SeverityType.ERROR);
-      setShowToast(false); // Reset first
-      setTimeout(() => setShowToast(true), 0); // Then show
+      setShowToast(false);
+      setToastMessage("");
+      setTimeout(() => {
+        setToastMessage("Error updating Todo");
+        setToastSeverity(SeverityType.ERROR);
+        setShowToast(true);
+      }, 100);
       await loadTodos();
     }
   };
