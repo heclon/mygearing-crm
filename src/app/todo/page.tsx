@@ -62,6 +62,7 @@ const TodoPage = () => {
     }
   };
 
+  // ... existing code ...
   return (
     <>
       <Authenticator className="auth-wrapper">
@@ -72,13 +73,14 @@ const TodoPage = () => {
             <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
               <Basic
                 item={toastMessage}
-                severity={SeverityType.SUCCESS}
+                severity={toastSeverity} // Fix: Use the actual severity state
                 summary="Success!"
               />
               <TodoDataTable
                 setToastMessage={setToastMessage}
                 setToastSeverity={setToastSeverity}
                 setShowToast={setShowToast}
+                todos={todos} // Add this prop
               />
             </PrimeReactProvider>
           </DefaultLayout>

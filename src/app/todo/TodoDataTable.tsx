@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { InputText } from "primereact/inputtext";
@@ -22,36 +22,18 @@ interface TodoDataTableProps {
   setToastMessage: (message: string) => void;
   setToastSeverity: (severity: SeverityType) => void;
   setShowToast: (show: boolean) => void;
+  todos: Todo[];
 }
 
 export default function TodoDataTable({
   setToastMessage,
   setToastSeverity,
   setShowToast,
+  todos,
 }: TodoDataTableProps) {
-  const [todos, setTodos] = useState<Todo[]>([]);
-
-  useEffect(() => {
-    loadTodos();
-  }, []);
-
-  const loadTodos = async () => {
-    try {
-      const { data, errors } = await client.models.Todo.list();
-      if (errors) {
-        console.error("Error fetching todos:", errors);
-        return;
-      }
-      setTodos(data as Todo[]);
-    } catch (error) {
-      console.error("Error loading todos:", error);
-    }
-  };
-
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!todos) return;
 
-    let _todos = [...todos];
     let { newData, index } = e;
 
     try {
@@ -78,8 +60,6 @@ export default function TodoDataTable({
       }
 
       console.log("Todo updated successfully:", updatedTodo);
-      _todos[index] = updatedTodo as Todo;
-      setTodos(_todos);
 
       // Reset toast state first
       setShowToast(false);
@@ -100,7 +80,6 @@ export default function TodoDataTable({
         setToastSeverity(SeverityType.ERROR);
         setShowToast(true);
       }, 100);
-      await loadTodos();
     }
   };
 
@@ -152,16 +131,6 @@ export default function TodoDataTable({
           editor={(options) => textEditor(options)}
           style={{ width: "20%" }}
         ></Column>
-        {/* <Column
-          field="createdAt"
-          header="Created At"
-          style={{ width: "20%" }}
-        ></Column>
-        <Column
-          field="updatedAt"
-          header="Updated At"
-          style={{ width: "20%" }}
-        ></Column> */}
         <Column
           rowEditor
           headerStyle={{ width: "10%", minWidth: "8rem" }}
