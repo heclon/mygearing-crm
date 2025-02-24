@@ -26,6 +26,8 @@ interface Product {
 export default function RowEditingDemo() {
   const [products, setProducts] = useState<Product[] | undefined>();
   const [statuses] = useState<string[]>(["INSTOCK", "LOWSTOCK", "OUTOFSTOCK"]);
+  // const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  // const [metaKey, setMetaKey] = useState<boolean>(true);
 
   useEffect(() => {
     ProductService.getProductsMini().then((data: any) => setProducts(data));
@@ -119,13 +121,22 @@ export default function RowEditingDemo() {
   };
 
   return (
-    <div className="card p-fluid">
+    <div className="card p-fluid mt-4 rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+      <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
+        <h3 className="font-medium text-black dark:text-white">Todos</h3>
+      </div>
       <DataTable
         value={products}
         editMode="row"
         dataKey="id"
         onRowEditComplete={onRowEditComplete}
         tableStyle={{ minWidth: "50rem" }}
+        scrollable
+        scrollHeight="400px"
+        // selectionMode="single"
+        // selection={selectedProduct!}
+        // onSelectionChange={(e) => setSelectedProduct(e.value)}
+        // metaKeySelection={metaKey}
       >
         <Column
           field="code"
