@@ -1,10 +1,12 @@
-import { defineFunction } from "@aws-amplify/backend";
+import { defineFunction } from "@aws-amplify/backend-function";
 
 export const postConfirmation = defineFunction({
+  entry: "./handler.ts",
   name: "post-confirmation",
-  // optionally define an environment variable for your group name
-  environment: {
-    GROUP_NAME: "MANAGERS",
-  },
-  // resourceGroupName: "auth",
+  permissions: [
+    {
+      actions: ["cognito-idp:AdminAddUserToGroup"],
+      resources: ["*"],
+    },
+  ],
 });

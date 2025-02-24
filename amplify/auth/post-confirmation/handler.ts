@@ -1,20 +1,24 @@
-import type { PostConfirmationTriggerHandler } from "aws-lambda";
+import { PostConfirmationTriggerEvent } from "aws-lambda";
 import {
   CognitoIdentityProviderClient,
   AdminAddUserToGroupCommand,
 } from "@aws-sdk/client-cognito-identity-provider";
-import { env } from "$amplify/env/post-confirmation";
 
-const client = new CognitoIdentityProviderClient();
+const cognitoClient = new CognitoIdentityProviderClient({});
 
-// add user to group
-export const handler: PostConfirmationTriggerHandler = async (event) => {
-  const command = new AdminAddUserToGroupCommand({
-    GroupName: env.GROUP_NAME,
-    Username: event.userName,
-    UserPoolId: event.userPoolId,
-  });
-  const response = await client.send(command);
-  console.log("processed", response.$metadata.requestId);
-  return event;
+export const handler = async (event: PostConfirmationTriggerEvent) => {
+  try {
+    const groupParams = {
+      GroupName: "ADMINS", // or 'MANAGERS' depending on your needs
+      UserPoolId: event.userPoolId,
+      Username: event.userName,
+    };
+
+    await cognitoClient.send(new AdminAddUserToGroupCommand(groupParams));
+
+    return event;
+  } catch (error) {
+    console.error("Error adding user to group:", error);
+    throw error;
+  }
 };

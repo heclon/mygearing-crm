@@ -27,6 +27,7 @@ const schema = a.schema({
     })
     .identifier(["agencyId"])
     .authorization((allow) => [
+      allow.owner(),
       allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
       allow.groups(["ADMINS"]),
     ]),
