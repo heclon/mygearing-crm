@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
@@ -11,8 +11,7 @@ import outputs from "../../../amplify_outputs.json";
 import { PrimeReactProvider } from "primereact/api";
 import Tailwind from "primereact/passthrough/tailwind";
 import TodoDataTable from "./TodoDataTable";
-import { Toast } from "primereact/toast";
-
+import Basic, { SeverityType } from "@/components/Toast/Basic";
 Amplify.configure(outputs);
 
 const client = generateClient<Schema>();
@@ -20,6 +19,8 @@ const client = generateClient<Schema>();
 const TodoPage = () => {
   const [todos, setTodos] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("Todo created successfully");
 
   function listTodos() {
     client.models.Todo.observeQuery().subscribe({
@@ -44,12 +45,18 @@ const TodoPage = () => {
 
       if (result.errors) {
         console.error("Errors:", result.errors);
+        setToastMessage("Error creating Todo");
+        setShowToast(true);
         return;
       }
 
       await listTodos();
+      setToastMessage("Todo created successfully!");
+      setShowToast(true);
     } catch (error) {
-      console.error("Error creating todo:", error);
+      console.error("Error creating Todo: ", error);
+      setToastMessage("Error creating Todo");
+      setShowToast(true);
     } finally {
       setIsLoading(false);
     }
@@ -63,6 +70,12 @@ const TodoPage = () => {
             <TodoCreateForm onSubmit={handleCreateTodo} />
 
             <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
+              <Basic
+                item={toastMessage}
+                severity={SeverityType.SUCCESS}
+                summary="Todo created successfully"
+                show={showToast}
+              />
               <TodoDataTable />
             </PrimeReactProvider>
           </DefaultLayout>

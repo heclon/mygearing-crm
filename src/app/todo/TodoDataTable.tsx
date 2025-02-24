@@ -24,7 +24,7 @@ interface Product {
 }
 
 export default function RowEditingDemo() {
-  const [products, setProducts] = useState<Product[]>();
+  const [products, setProducts] = useState<Product[] | undefined>();
   const [statuses] = useState<string[]>(["INSTOCK", "LOWSTOCK", "OUTOFSTOCK"]);
 
   useEffect(() => {
@@ -48,6 +48,8 @@ export default function RowEditingDemo() {
   };
 
   const onRowEditComplete = (e: DataTableRowEditCompleteEvent) => {
+    if (!products) return;
+
     let _products = [...products];
     let { newData, index } = e;
 
