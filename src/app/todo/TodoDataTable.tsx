@@ -2,62 +2,50 @@ import React, { useEffect, useState } from "react";
 import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { InputText } from "primereact/inputtext";
-import {
-  InputNumber,
-  InputNumberValueChangeEvent,
-} from "primereact/inputnumber";
-import { Dropdown, DropdownChangeEvent } from "primereact/dropdown";
-import { Tag } from "primereact/tag";
-import { ProductService } from "./ProductService";
+import { generateClient } from "aws-amplify/api";
+import type { Schema } from "../../../amplify/data/resource";
 
-interface Product {
+const client = generateClient<Schema>();
+
+interface Todo {
   id: string;
-  code: string;
   name: string;
-  description: string;
-  image: string;
-  price: number;
-  category: string;
-  quantity: number;
-  inventoryStatus: string;
-  rating: number;
+  content: string;
+  account: string;
+  user: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
-export default function RowEditingDemo() {
-  const [products, setProducts] = useState<Product[] | undefined>();
-  const [statuses] = useState<string[]>(["INSTOCK", "LOWSTOCK", "OUTOFSTOCK"]);
-  // const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  // const [metaKey, setMetaKey] = useState<boolean>(true);
+export default function TodoDataTable() {
+  const [todos, setTodos] = useState<Todo[]>([]);
 
   useEffect(() => {
-    ProductService.getProductsMini().then((data: any) => setProducts(data));
+    loadTodos();
   }, []);
 
-  const getSeverity = (value: string) => {
-    switch (value) {
-      case "INSTOCK":
-        return "success";
-
-      case "LOWSTOCK":
-        return "warning";
-
-      case "OUTOFSTOCK":
-        return "danger";
-
-      default:
-        return null;
+  const loadTodos = async () => {
+    try {
+      const { data, errors } = await client.models.Todo.list();
+      if (errors) {
+        console.error("Error fetching todos:", errors);
+        return;
+      }
+      setTodos(data as Todo[]);
+    } catch (error) {
+      console.error("Error loading todos:", error);
     }
   };
 
   const onRowEditComplete = (e: DataTableRowEditCompleteEvent) => {
-    if (!products) return;
+    if (!todos) return;
 
-    let _products = [...products];
+    let _todos = [...todos];
     let { newData, index } = e;
 
-    _products[index] = newData as Product;
+    _todos[index] = newData as Todo;
 
-    setProducts(_products);
+    setTodos(_todos);
   };
 
   const textEditor = (options: ColumnEditorOptions) => {
@@ -72,78 +60,18 @@ export default function RowEditingDemo() {
     );
   };
 
-  const statusEditor = (options: ColumnEditorOptions) => {
-    return (
-      <Dropdown
-        value={options.value}
-        options={statuses}
-        onChange={(e: DropdownChangeEvent) => options.editorCallback!(e.value)}
-        placeholder="Select a Status"
-        itemTemplate={(option) => {
-          return <Tag value={option} severity={getSeverity(option)}></Tag>;
-        }}
-      />
-    );
-  };
-
-  const priceEditor = (options: ColumnEditorOptions) => {
-    return (
-      <InputNumber
-        value={options.value}
-        onValueChange={(e: InputNumberValueChangeEvent) =>
-          options.editorCallback!(e.value)
-        }
-        mode="currency"
-        currency="USD"
-        locale="en-US"
-      />
-    );
-  };
-
-  const statusBodyTemplate = (rowData: Product) => {
-    return (
-      <Tag
-        value={rowData.inventoryStatus}
-        severity={getSeverity(rowData.inventoryStatus)}
-      ></Tag>
-    );
-  };
-
-  const priceBodyTemplate = (rowData: Product) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-    }).format(rowData.price);
-  };
-
-  const allowEdit = (rowData: Product) => {
-    return rowData.name !== "Blue Band";
-  };
-
   return (
     <div className="card p-fluid mt-4 rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
         <h3 className="font-medium text-black dark:text-white">Todos</h3>
       </div>
       <DataTable
-        value={products}
+        value={todos}
         editMode="row"
         dataKey="id"
         onRowEditComplete={onRowEditComplete}
         tableStyle={{ minWidth: "50rem" }}
-        scrollable
-        scrollHeight="400px"
-        // selectionMode="single"
-        // selection={selectedProduct!}
-        // onSelectionChange={(e) => setSelectedProduct(e.value)}
-        // metaKeySelection={metaKey}
       >
-        <Column
-          field="code"
-          header="Code"
-          editor={(options) => textEditor(options)}
-          style={{ width: "20%" }}
-        ></Column>
         <Column
           field="name"
           header="Name"
@@ -151,21 +79,35 @@ export default function RowEditingDemo() {
           style={{ width: "20%" }}
         ></Column>
         <Column
-          field="inventoryStatus"
-          header="Status"
-          body={statusBodyTemplate}
-          editor={(options) => statusEditor(options)}
+          field="content"
+          header="Content"
+          editor={(options) => textEditor(options)}
           style={{ width: "20%" }}
         ></Column>
         <Column
-          field="price"
-          header="Price"
-          body={priceBodyTemplate}
-          editor={(options) => priceEditor(options)}
+          field="account"
+          header="Account"
+          editor={(options) => textEditor(options)}
           style={{ width: "20%" }}
         ></Column>
         <Column
-          rowEditor={allowEdit}
+          field="user"
+          header="User"
+          editor={(options) => textEditor(options)}
+          style={{ width: "20%" }}
+        ></Column>
+        {/* <Column
+          field="createdAt"
+          header="Created At"
+          style={{ width: "20%" }}
+        ></Column>
+        <Column
+          field="updatedAt"
+          header="Updated At"
+          style={{ width: "20%" }}
+        ></Column> */}
+        <Column
+          rowEditor
           headerStyle={{ width: "10%", minWidth: "8rem" }}
           bodyStyle={{ textAlign: "center" }}
         ></Column>

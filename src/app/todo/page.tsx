@@ -73,7 +73,7 @@ const TodoPage = () => {
               <Basic
                 item={toastMessage}
                 severity={SeverityType.SUCCESS}
-                summary="Todo created successfully"
+                summary="Success!"
                 show={showToast}
               />
               <TodoDataTable />
