@@ -42,21 +42,6 @@ const InvestorProfilePage = () => {
   ) => {
     setIsLoading(true);
     try {
-      // First create the Account
-      const accountId = uuidv4();
-      const accountResult = await client.models.Account.create({
-        accountId,
-        name: formData.accountName || "",
-        email: formData.accountEmail || "",
-        phone: formData.accountPhone || "",
-        mobile: formData.accountMobile || "",
-        abn: formData.abn || "",
-      });
-
-      if (accountResult.errors) {
-        throw new Error("Error creating Account");
-      }
-
       // Then create the User
       const userResult = await client.models.User.create({
         userId: uuidv4(),
@@ -65,7 +50,6 @@ const InvestorProfilePage = () => {
         email: formData.email || "",
         mobile: formData.mobile || "",
         role: formData.role || "CUSTOMERS",
-        accountId: accountId,
       });
 
       if (userResult.errors) {

@@ -13,13 +13,6 @@ export interface InvestorProfileCreateFormInputValues {
   profilePicture?: string;
   role?: "ADMINISTRATORS" | "MANAGERS" | "AGENTS" | "CUSTOMERS";
   accountId?: string;
-  // Account fields
-  accountName?: string;
-  accountEmail?: string;
-  accountPhone?: string;
-  accountMobile?: string;
-  abn?: string;
-  remainingCredits?: number;
 }
 
 interface InvestorProfileCreateFormProps {
@@ -44,10 +37,6 @@ const validateField = (fieldName: string, value: any) => {
       return !value ? "Email is required" : "";
     case "role":
       return !value ? "Role is required" : "";
-    case "accountName":
-      return !value ? "Account Name is required" : "";
-    case "accountEmail":
-      return !value ? "Account Email is required" : "";
     default:
       return "";
   }
@@ -64,11 +53,6 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
       email: "",
       mobile: "",
       role: "CUSTOMERS",
-      accountName: "",
-      accountEmail: "",
-      accountPhone: "",
-      accountMobile: "",
-      abn: "",
     });
 
   const [loading, setLoading] = useState<boolean>(false);
@@ -79,11 +63,6 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
     email: false,
     mobile: false,
     role: false,
-    accountName: false,
-    accountEmail: false,
-    accountPhone: false,
-    accountMobile: false,
-    abn: false,
   });
 
   const formRef = useRef<HTMLFormElement>(null);
@@ -96,11 +75,6 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
       email: true,
       mobile: true,
       role: true,
-      accountName: true,
-      accountEmail: true,
-      accountPhone: true,
-      accountMobile: true,
-      abn: true,
     });
 
     const newErrors: Record<string, string> = {};
@@ -129,11 +103,6 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
         email: "",
         mobile: "",
         role: "CUSTOMERS",
-        accountName: "",
-        accountEmail: "",
-        accountPhone: "",
-        accountMobile: "",
-        abn: "",
       });
       setTouched({
         name: false,
@@ -141,11 +110,6 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
         email: false,
         mobile: false,
         role: false,
-        accountName: false,
-        accountEmail: false,
-        accountPhone: false,
-        accountMobile: false,
-        abn: false,
       });
       setErrors({});
       formRef.current?.reset();
@@ -268,111 +232,6 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                 className={getInputClassName("mobile")}
               />
             </div>
-
-            <div>
-              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Role
-              </label>
-              <Dropdown
-                id="role"
-                value={formValues.role}
-                options={roleTypes}
-                onChange={(e) => {
-                  setFormValues({ ...formValues, role: e.value });
-                  setErrors({
-                    ...errors,
-                    role: validateField("role", e.value),
-                  });
-                }}
-                onBlur={() => handleBlur("role")}
-                placeholder="Select Role"
-              />
-              {touched.role && errors.role && (
-                <span className="text-sm text-danger">{errors.role}</span>
-              )}
-            </div>
-
-            <div>
-              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Account Name
-              </label>
-              <InputText
-                id="accountName"
-                value={formValues.accountName}
-                onChange={(e) => {
-                  setFormValues({ ...formValues, accountName: e.target.value });
-                  setErrors({
-                    ...errors,
-                    accountName: validateField("accountName", e.target.value),
-                  });
-                }}
-                onBlur={() => handleBlur("accountName")}
-                className={getInputClassName("accountName")}
-              />
-              {touched.accountName && errors.accountName && (
-                <span className="text-sm text-danger">
-                  {errors.accountName}
-                </span>
-              )}
-            </div>
-
-            <div>
-              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Account Email
-              </label>
-              <InputText
-                id="accountEmail"
-                value={formValues.accountEmail}
-                onChange={(e) => {
-                  setFormValues({
-                    ...formValues,
-                    accountEmail: e.target.value,
-                  });
-                  setErrors({
-                    ...errors,
-                    accountEmail: validateField("accountEmail", e.target.value),
-                  });
-                }}
-                onBlur={() => handleBlur("accountEmail")}
-                className={getInputClassName("accountEmail")}
-              />
-              {touched.accountEmail && errors.accountEmail && (
-                <span className="text-sm text-danger">
-                  {errors.accountEmail}
-                </span>
-              )}
-            </div>
-
-            <div>
-              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Account Phone
-              </label>
-              <InputText
-                id="accountPhone"
-                value={formValues.accountPhone}
-                onChange={(e) => {
-                  setFormValues({
-                    ...formValues,
-                    accountPhone: e.target.value,
-                  });
-                }}
-                className={getInputClassName("accountPhone")}
-              />
-            </div>
-
-            <div>
-              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                ABN
-              </label>
-              <InputText
-                id="abn"
-                value={formValues.abn}
-                onChange={(e) => {
-                  setFormValues({ ...formValues, abn: e.target.value });
-                }}
-                className={getInputClassName("abn")}
-              />
-            </div>
           </div>
 
           <div className="flex justify-end gap-4.5">
@@ -385,11 +244,6 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                   email: "",
                   mobile: "",
                   role: "CUSTOMERS",
-                  accountName: "",
-                  accountEmail: "",
-                  accountPhone: "",
-                  accountMobile: "",
-                  abn: "",
                 })
               }
               className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"
