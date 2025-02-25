@@ -42,8 +42,7 @@ const AgencyPage = () => {
     try {
       const result = await client.models.Agency.create({
         agencyId: uuidv4(),
-        accountId: formData.accountId || "",
-        // account: formData.account || {},
+        accountId: user?.userId || uuidv4(),
         name: formData.name || "",
         email: formData.email || "",
         abn: formData.abn || "",
@@ -52,7 +51,6 @@ const AgencyPage = () => {
         address: formData.address || "",
         isBranch: formData.isBranch || false,
         parentAgencyId: formData.parentAgencyId || "",
-        // agents: [],
       });
 
       if (result.errors) {
