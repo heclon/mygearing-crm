@@ -42,7 +42,7 @@ const AgencyPage = () => {
     try {
       const result = await client.models.Agency.create({
         agencyId: uuidv4(),
-        accountId: user?.userId || uuidv4(),
+        accountId: formData?.accountId || "",
         name: formData.name || "",
         email: formData.email || "",
         abn: formData.abn || "",
