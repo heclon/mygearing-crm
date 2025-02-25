@@ -263,7 +263,8 @@ export function AgencyCreateForm({
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                 Address
               </label>
-              <textarea
+              <input
+                type="text"
                 name="address"
                 value={formValues.address}
                 onChange={handleChange}

@@ -32,7 +32,7 @@ export default function MembershipUpdateForm(props) {
     credits: "",
   };
   const [membershipId, setMembershipId] = React.useState(
-    initialValues.membershipId
+    initialValues.membershipId,
   );
   const [name, setName] = React.useState(initialValues.name);
   const [priceAUD, setPriceAUD] = React.useState(initialValues.priceAUD);
@@ -74,7 +74,7 @@ export default function MembershipUpdateForm(props) {
   const runValidationTasks = async (
     fieldName,
     currentValue,
-    getDisplayValue
+    getDisplayValue,
   ) => {
     const value =
       currentValue && getDisplayValue
@@ -107,16 +107,16 @@ export default function MembershipUpdateForm(props) {
             if (Array.isArray(modelFields[fieldName])) {
               promises.push(
                 ...modelFields[fieldName].map((item) =>
-                  runValidationTasks(fieldName, item)
-                )
+                  runValidationTasks(fieldName, item),
+                ),
               );
               return promises;
             }
             promises.push(
-              runValidationTasks(fieldName, modelFields[fieldName])
+              runValidationTasks(fieldName, modelFields[fieldName]),
             );
             return promises;
-          }, [])
+          }, []),
         );
         if (validationResponses.some((r) => r.hasError)) {
           return;
@@ -207,13 +207,13 @@ export default function MembershipUpdateForm(props) {
         {...getOverrideProps(overrides, "name")}
       >
         <option
-          children="Pro"
-          value="PRO"
+          children="Investor"
+          value="INVESTOR"
           {...getOverrideProps(overrides, "nameoption0")}
         ></option>
         <option
-          children="Team"
-          value="TEAM"
+          children="Agency"
+          value="AGENCY"
           {...getOverrideProps(overrides, "nameoption1")}
         ></option>
         <option

@@ -20,7 +20,7 @@ export const auth = defineAuth({
     },
   },
 
-  groups: ["ADMINS", "MANAGERS", "AGENTS", "CUSTOMERS"],
+  groups: ["ADMINISTRATORS", "MANAGERS", "AGENTS", "CUSTOMERS"],
   triggers: {
     postConfirmation,
   },

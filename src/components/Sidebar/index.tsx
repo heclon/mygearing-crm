@@ -18,6 +18,7 @@ import {
   DiscoverCircleIcon,
   AccountSetting01Icon,
   SaleTag01Icon,
+  UserAccountIcon,
 } from "hugeicons-react";
 
 interface SidebarProps {
@@ -363,6 +364,11 @@ const menuGroups = [
         ),
         label: "Settings",
         route: "/settings",
+      },
+      {
+        icon: <UserAccountIcon size={24} color={"white"} />,
+        label: "Membership",
+        route: "/membership",
       },
       {
         icon: (

@@ -9,7 +9,7 @@ const cognitoClient = new CognitoIdentityProviderClient({});
 export const handler = async (event: PostConfirmationTriggerEvent) => {
   try {
     const groupParams = {
-      GroupName: "ADMINS", // or 'MANAGERS' depending on your needs
+      GroupName: "ADMINISTRATORS", // or 'MANAGERS' depending on your needs
       UserPoolId: event.userPoolId,
       Username: event.userName,
     };
