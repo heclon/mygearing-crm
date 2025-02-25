@@ -13,7 +13,7 @@ const schema = a.schema({
   Agency: a
     .model({
       agencyId: a.id().required(),
-      accountId: a.id().required(),
+      accountId: a.id(),
       account: a.belongsTo("Account", "accountId"),
       name: a.string().required(),
       email: a.string().required(),
