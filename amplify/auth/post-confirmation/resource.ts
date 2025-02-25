@@ -4,6 +4,6 @@ export const postConfirmation = defineFunction({
   name: "post-confirmation",
   // optionally define an environment variable for your group name
   environment: {
-    GROUP_NAME: "EVERYONE",
+    GROUP_NAME: "MANAGERS",
   },
 });
