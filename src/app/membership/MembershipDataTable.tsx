@@ -24,6 +24,7 @@ const MembershipDataTable: React.FC<MembershipDataTableProps> = ({
       </div>
       <DataTable
         value={memberships}
+        dataKey="membershipId"
         className="w-full"
         stripedRows
         paginator

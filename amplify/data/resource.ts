@@ -285,7 +285,7 @@ const schema = a.schema({
 
   Brokerage: a
     .model({
-      brokerageId: a.id(),
+      brokerageId: a.id().required(),
       account: a.string(),
       name: a.string().required(),
       abn: a.string(),
@@ -294,6 +294,7 @@ const schema = a.schema({
       email: a.string(),
       brokers: a.hasMany("Broker", "brokerageId"),
     })
+    .identifier(["brokerageId"])
     .authorization((allow) => [
       allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
       allow.groups(["ADMINISTRATORS"]),
@@ -301,7 +302,7 @@ const schema = a.schema({
 
   Broker: a
     .model({
-      brokerId: a.id(),
+      brokerId: a.id().required(),
       name: a.string().required(),
       abn: a.string(),
       phone: a.string(),
@@ -310,6 +311,7 @@ const schema = a.schema({
       brokerageId: a.id(),
       brokerage: a.belongsTo("Brokerage", "brokerageId"),
     })
+    .identifier(["brokerId"])
     .authorization((allow) => [
       allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
       allow.groups(["ADMINISTRATORS"]),
@@ -323,6 +325,7 @@ const schema = a.schema({
       loanId: a.id(),
       loan: a.belongsTo("Loan", "loanId"),
     })
+    .identifier(["propertyLoanId"])
     .authorization((allow) => [
       allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
       allow.groups(["ADMINISTRATORS"]),
@@ -345,6 +348,7 @@ const schema = a.schema({
       propertyLoans: a.hasMany("PropertyLoan", "loanId"),
       loanRepayments: a.hasMany("LoanRepayment", "loanId"),
     })
+    .identifier(["loanId"])
     .authorization((allow) => [
       allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
       allow.groups(["ADMINISTRATORS"]),
@@ -360,6 +364,7 @@ const schema = a.schema({
       loanId: a.id(),
       loan: a.belongsTo("Loan", "loanId"),
     })
+    .identifier(["loanRepaymentId"])
     .authorization((allow) => [
       allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
       allow.groups(["ADMINISTRATORS"]),
@@ -378,6 +383,7 @@ const schema = a.schema({
       ),
       upfrontCosts: a.hasMany("UpfrontCost", "propertyReportId"),
     })
+    .identifier(["propertyReportId"])
     .authorization((allow) => [
       allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
       allow.groups(["ADMINISTRATORS"]),
@@ -392,6 +398,7 @@ const schema = a.schema({
       propertyReportId: a.id(),
       propertyReport: a.belongsTo("PropertyReport", "propertyReportId"),
     })
+    .identifier(["rentalIncomeId"])
     .authorization((allow) => [
       allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
       allow.groups(["ADMINISTRATORS"]),
@@ -406,6 +413,7 @@ const schema = a.schema({
       propertyReportId: a.id(),
       propertyReport: a.belongsTo("PropertyReport", "propertyReportId"),
     })
+    .identifier(["rentalExpenseId"])
     .authorization((allow) => [
       allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
       allow.groups(["ADMINISTRATORS"]),
@@ -420,6 +428,7 @@ const schema = a.schema({
       propertyReportId: a.id(),
       propertyReport: a.belongsTo("PropertyReport", "propertyReportId"),
     })
+    .identifier(["totalMonthlyPaymentId"])
     .authorization((allow) => [
       allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
       allow.groups(["ADMINISTRATORS"]),
@@ -438,6 +447,7 @@ const schema = a.schema({
       propertyReportId: a.id(),
       propertyReport: a.belongsTo("PropertyReport", "propertyReportId"),
     })
+    .identifier(["upfrontCostId"])
     .authorization((allow) => [
       allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
       allow.groups(["ADMINISTRATORS"]),
@@ -460,6 +470,7 @@ const schema = a.schema({
       agencies: a.hasMany("Agency", "accountId"),
       paymentHistory: a.hasMany("PaymentHistory", "accountId"),
     })
+    .identifier(["accountId"])
     .authorization((allow) => [allow.groups(["ADMINISTRATORS"])]),
 
   User: a
@@ -486,6 +497,7 @@ const schema = a.schema({
       accountId: a.id().required(),
       account: a.belongsTo("Account", "accountId"),
     })
+    .identifier(["paymentHistoryId"])
     .authorization((allow) => [allow.groups(["ADMINISTRATORS"])]),
 
   Membership: a
@@ -496,6 +508,7 @@ const schema = a.schema({
       accounts: a.hasMany("Account", "membershipId"),
       credits: a.integer(),
     })
+    .identifier(["membershipId"])
     .authorization((allow) => [allow.groups(["ADMINISTRATORS"])]),
 });
 

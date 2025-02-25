@@ -25,7 +25,6 @@ export const createAccount = /* GraphQL */ `mutation CreateAccount(
       __typename
     }
     email
-    id
     legalEntities {
       nextToken
       __typename
@@ -33,7 +32,6 @@ export const createAccount = /* GraphQL */ `mutation CreateAccount(
     membership {
       createdAt
       credits
-      id
       membershipId
       name
       priceAUD
@@ -72,7 +70,6 @@ export const createAgency = /* GraphQL */ `mutation CreateAgency(
       accountId
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -93,6 +90,7 @@ export const createAgency = /* GraphQL */ `mutation CreateAgency(
     isBranch
     logo
     name
+    owner
     parentAgencyId
     phone
     updatedAt
@@ -118,6 +116,7 @@ export const createAgent = /* GraphQL */ `mutation CreateAgent(
       isBranch
       logo
       name
+      owner
       parentAgencyId
       phone
       updatedAt
@@ -233,7 +232,6 @@ export const createBroker = /* GraphQL */ `mutation CreateBroker(
       brokerageId
       createdAt
       email
-      id
       mobile
       name
       phone
@@ -243,7 +241,6 @@ export const createBroker = /* GraphQL */ `mutation CreateBroker(
     brokerageId
     createdAt
     email
-    id
     mobile
     name
     phone
@@ -269,7 +266,6 @@ export const createBrokerage = /* GraphQL */ `mutation CreateBrokerage(
     }
     createdAt
     email
-    id
     mobile
     name
     phone
@@ -320,7 +316,6 @@ export const createCustomer = /* GraphQL */ `mutation CreateCustomer(
       accountId
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -528,7 +523,6 @@ export const createLegalEntity = /* GraphQL */ `mutation CreateLegalEntity(
       accountId
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -597,7 +591,6 @@ export const createLoan = /* GraphQL */ `mutation CreateLoan(
     fixedInterestRate
     fixedInterestRateExpiration
     floatingInterestRate
-    id
     lender {
       abn
       account
@@ -639,7 +632,6 @@ export const createLoanRepayment = /* GraphQL */ `mutation CreateLoanRepayment(
 ) {
   createLoanRepayment(condition: $condition, input: $input) {
     createdAt
-    id
     interest
     interestOnly
     loan {
@@ -648,7 +640,6 @@ export const createLoanRepayment = /* GraphQL */ `mutation CreateLoanRepayment(
       fixedInterestRate
       fixedInterestRateExpiration
       floatingInterestRate
-      id
       lenderId
       lmi
       loanId
@@ -682,7 +673,6 @@ export const createMembership = /* GraphQL */ `mutation CreateMembership(
     }
     createdAt
     credits
-    id
     membershipId
     name
     priceAUD
@@ -704,7 +694,6 @@ export const createPaymentHistory = /* GraphQL */ `mutation CreatePaymentHistory
       accountId
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -717,7 +706,6 @@ export const createPaymentHistory = /* GraphQL */ `mutation CreatePaymentHistory
     amount
     createdAt
     date
-    id
     paid
     paymentHistoryId
     updatedAt
@@ -826,14 +814,12 @@ export const createPropertyLoan = /* GraphQL */ `mutation CreatePropertyLoan(
 ) {
   createPropertyLoan(condition: $condition, input: $input) {
     createdAt
-    id
     loan {
       cashInjection
       createdAt
       fixedInterestRate
       fixedInterestRateExpiration
       floatingInterestRate
-      id
       lenderId
       lmi
       loanId
@@ -879,7 +865,6 @@ export const createPropertyReport = /* GraphQL */ `mutation CreatePropertyReport
 ) {
   createPropertyReport(condition: $condition, input: $input) {
     createdAt
-    id
     property {
       address
       airCon
@@ -933,10 +918,8 @@ export const createRentalExpense = /* GraphQL */ `mutation CreateRentalExpense(
     createdAt
     expense
     frequency
-    id
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -960,11 +943,9 @@ export const createRentalIncome = /* GraphQL */ `mutation CreateRentalIncome(
     createdAt
     fee
     grossIncome
-    id
     netIncome
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -1086,12 +1067,10 @@ export const createTotalMonthlyPayment = /* GraphQL */ `mutation CreateTotalMont
 ) {
   createTotalMonthlyPayment(condition: $condition, input: $input) {
     createdAt
-    id
     interest
     principal
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -1118,11 +1097,9 @@ export const createUpfrontCost = /* GraphQL */ `mutation CreateUpfrontCost(
     createdAt
     deposit
     engagementFee
-    id
     petsAndBuildingReport
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -1150,7 +1127,6 @@ export const createUser = /* GraphQL */ `mutation CreateUser(
       accountId
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -1193,7 +1169,6 @@ export const deleteAccount = /* GraphQL */ `mutation DeleteAccount(
       __typename
     }
     email
-    id
     legalEntities {
       nextToken
       __typename
@@ -1201,7 +1176,6 @@ export const deleteAccount = /* GraphQL */ `mutation DeleteAccount(
     membership {
       createdAt
       credits
-      id
       membershipId
       name
       priceAUD
@@ -1240,7 +1214,6 @@ export const deleteAgency = /* GraphQL */ `mutation DeleteAgency(
       accountId
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -1261,6 +1234,7 @@ export const deleteAgency = /* GraphQL */ `mutation DeleteAgency(
     isBranch
     logo
     name
+    owner
     parentAgencyId
     phone
     updatedAt
@@ -1286,6 +1260,7 @@ export const deleteAgent = /* GraphQL */ `mutation DeleteAgent(
       isBranch
       logo
       name
+      owner
       parentAgencyId
       phone
       updatedAt
@@ -1401,7 +1376,6 @@ export const deleteBroker = /* GraphQL */ `mutation DeleteBroker(
       brokerageId
       createdAt
       email
-      id
       mobile
       name
       phone
@@ -1411,7 +1385,6 @@ export const deleteBroker = /* GraphQL */ `mutation DeleteBroker(
     brokerageId
     createdAt
     email
-    id
     mobile
     name
     phone
@@ -1437,7 +1410,6 @@ export const deleteBrokerage = /* GraphQL */ `mutation DeleteBrokerage(
     }
     createdAt
     email
-    id
     mobile
     name
     phone
@@ -1488,7 +1460,6 @@ export const deleteCustomer = /* GraphQL */ `mutation DeleteCustomer(
       accountId
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -1696,7 +1667,6 @@ export const deleteLegalEntity = /* GraphQL */ `mutation DeleteLegalEntity(
       accountId
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -1765,7 +1735,6 @@ export const deleteLoan = /* GraphQL */ `mutation DeleteLoan(
     fixedInterestRate
     fixedInterestRateExpiration
     floatingInterestRate
-    id
     lender {
       abn
       account
@@ -1807,7 +1776,6 @@ export const deleteLoanRepayment = /* GraphQL */ `mutation DeleteLoanRepayment(
 ) {
   deleteLoanRepayment(condition: $condition, input: $input) {
     createdAt
-    id
     interest
     interestOnly
     loan {
@@ -1816,7 +1784,6 @@ export const deleteLoanRepayment = /* GraphQL */ `mutation DeleteLoanRepayment(
       fixedInterestRate
       fixedInterestRateExpiration
       floatingInterestRate
-      id
       lenderId
       lmi
       loanId
@@ -1850,7 +1817,6 @@ export const deleteMembership = /* GraphQL */ `mutation DeleteMembership(
     }
     createdAt
     credits
-    id
     membershipId
     name
     priceAUD
@@ -1872,7 +1838,6 @@ export const deletePaymentHistory = /* GraphQL */ `mutation DeletePaymentHistory
       accountId
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -1885,7 +1850,6 @@ export const deletePaymentHistory = /* GraphQL */ `mutation DeletePaymentHistory
     amount
     createdAt
     date
-    id
     paid
     paymentHistoryId
     updatedAt
@@ -1994,14 +1958,12 @@ export const deletePropertyLoan = /* GraphQL */ `mutation DeletePropertyLoan(
 ) {
   deletePropertyLoan(condition: $condition, input: $input) {
     createdAt
-    id
     loan {
       cashInjection
       createdAt
       fixedInterestRate
       fixedInterestRateExpiration
       floatingInterestRate
-      id
       lenderId
       lmi
       loanId
@@ -2047,7 +2009,6 @@ export const deletePropertyReport = /* GraphQL */ `mutation DeletePropertyReport
 ) {
   deletePropertyReport(condition: $condition, input: $input) {
     createdAt
-    id
     property {
       address
       airCon
@@ -2101,10 +2062,8 @@ export const deleteRentalExpense = /* GraphQL */ `mutation DeleteRentalExpense(
     createdAt
     expense
     frequency
-    id
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -2128,11 +2087,9 @@ export const deleteRentalIncome = /* GraphQL */ `mutation DeleteRentalIncome(
     createdAt
     fee
     grossIncome
-    id
     netIncome
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -2254,12 +2211,10 @@ export const deleteTotalMonthlyPayment = /* GraphQL */ `mutation DeleteTotalMont
 ) {
   deleteTotalMonthlyPayment(condition: $condition, input: $input) {
     createdAt
-    id
     interest
     principal
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -2286,11 +2241,9 @@ export const deleteUpfrontCost = /* GraphQL */ `mutation DeleteUpfrontCost(
     createdAt
     deposit
     engagementFee
-    id
     petsAndBuildingReport
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -2318,7 +2271,6 @@ export const deleteUser = /* GraphQL */ `mutation DeleteUser(
       accountId
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -2361,7 +2313,6 @@ export const updateAccount = /* GraphQL */ `mutation UpdateAccount(
       __typename
     }
     email
-    id
     legalEntities {
       nextToken
       __typename
@@ -2369,7 +2320,6 @@ export const updateAccount = /* GraphQL */ `mutation UpdateAccount(
     membership {
       createdAt
       credits
-      id
       membershipId
       name
       priceAUD
@@ -2408,7 +2358,6 @@ export const updateAgency = /* GraphQL */ `mutation UpdateAgency(
       accountId
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -2429,6 +2378,7 @@ export const updateAgency = /* GraphQL */ `mutation UpdateAgency(
     isBranch
     logo
     name
+    owner
     parentAgencyId
     phone
     updatedAt
@@ -2454,6 +2404,7 @@ export const updateAgent = /* GraphQL */ `mutation UpdateAgent(
       isBranch
       logo
       name
+      owner
       parentAgencyId
       phone
       updatedAt
@@ -2569,7 +2520,6 @@ export const updateBroker = /* GraphQL */ `mutation UpdateBroker(
       brokerageId
       createdAt
       email
-      id
       mobile
       name
       phone
@@ -2579,7 +2529,6 @@ export const updateBroker = /* GraphQL */ `mutation UpdateBroker(
     brokerageId
     createdAt
     email
-    id
     mobile
     name
     phone
@@ -2605,7 +2554,6 @@ export const updateBrokerage = /* GraphQL */ `mutation UpdateBrokerage(
     }
     createdAt
     email
-    id
     mobile
     name
     phone
@@ -2656,7 +2604,6 @@ export const updateCustomer = /* GraphQL */ `mutation UpdateCustomer(
       accountId
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -2864,7 +2811,6 @@ export const updateLegalEntity = /* GraphQL */ `mutation UpdateLegalEntity(
       accountId
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -2933,7 +2879,6 @@ export const updateLoan = /* GraphQL */ `mutation UpdateLoan(
     fixedInterestRate
     fixedInterestRateExpiration
     floatingInterestRate
-    id
     lender {
       abn
       account
@@ -2975,7 +2920,6 @@ export const updateLoanRepayment = /* GraphQL */ `mutation UpdateLoanRepayment(
 ) {
   updateLoanRepayment(condition: $condition, input: $input) {
     createdAt
-    id
     interest
     interestOnly
     loan {
@@ -2984,7 +2928,6 @@ export const updateLoanRepayment = /* GraphQL */ `mutation UpdateLoanRepayment(
       fixedInterestRate
       fixedInterestRateExpiration
       floatingInterestRate
-      id
       lenderId
       lmi
       loanId
@@ -3018,7 +2961,6 @@ export const updateMembership = /* GraphQL */ `mutation UpdateMembership(
     }
     createdAt
     credits
-    id
     membershipId
     name
     priceAUD
@@ -3040,7 +2982,6 @@ export const updatePaymentHistory = /* GraphQL */ `mutation UpdatePaymentHistory
       accountId
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -3053,7 +2994,6 @@ export const updatePaymentHistory = /* GraphQL */ `mutation UpdatePaymentHistory
     amount
     createdAt
     date
-    id
     paid
     paymentHistoryId
     updatedAt
@@ -3162,14 +3102,12 @@ export const updatePropertyLoan = /* GraphQL */ `mutation UpdatePropertyLoan(
 ) {
   updatePropertyLoan(condition: $condition, input: $input) {
     createdAt
-    id
     loan {
       cashInjection
       createdAt
       fixedInterestRate
       fixedInterestRateExpiration
       floatingInterestRate
-      id
       lenderId
       lmi
       loanId
@@ -3215,7 +3153,6 @@ export const updatePropertyReport = /* GraphQL */ `mutation UpdatePropertyReport
 ) {
   updatePropertyReport(condition: $condition, input: $input) {
     createdAt
-    id
     property {
       address
       airCon
@@ -3269,10 +3206,8 @@ export const updateRentalExpense = /* GraphQL */ `mutation UpdateRentalExpense(
     createdAt
     expense
     frequency
-    id
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -3296,11 +3231,9 @@ export const updateRentalIncome = /* GraphQL */ `mutation UpdateRentalIncome(
     createdAt
     fee
     grossIncome
-    id
     netIncome
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -3422,12 +3355,10 @@ export const updateTotalMonthlyPayment = /* GraphQL */ `mutation UpdateTotalMont
 ) {
   updateTotalMonthlyPayment(condition: $condition, input: $input) {
     createdAt
-    id
     interest
     principal
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -3454,11 +3385,9 @@ export const updateUpfrontCost = /* GraphQL */ `mutation UpdateUpfrontCost(
     createdAt
     deposit
     engagementFee
-    id
     petsAndBuildingReport
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -3486,7 +3415,6 @@ export const updateUser = /* GraphQL */ `mutation UpdateUser(
       accountId
       createdAt
       email
-      id
       membershipId
       mobile
       name
