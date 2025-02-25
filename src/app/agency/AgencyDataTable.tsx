@@ -10,7 +10,6 @@ import { SeverityType } from "@/components/Toast/Basic";
 const client = generateClient<Schema>();
 
 interface Agency {
-  id: string;
   agencyId: string;
   name: string;
   email: string;

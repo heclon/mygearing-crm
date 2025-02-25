@@ -103,7 +103,12 @@ export default function TodoDataTable({
       <DataTable
         value={todos}
         editMode="row"
+        className="w-full"
         dataKey="id"
+        stripedRows
+        paginator
+        rows={10}
+        rowsPerPageOptions={[5, 10, 25, 50]}
         onRowEditComplete={onRowEditComplete}
         tableStyle={{ minWidth: "50rem" }}
       >
