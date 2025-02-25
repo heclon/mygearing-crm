@@ -1,8 +1,9 @@
 "use client";
 import React from "react";
 import { DataTable } from "primereact/datatable";
-import { Column } from "primereact/column";
+import { Column, ColumnEditorOptions } from "primereact/column";
 import { SeverityType } from "@/components/Toast/Basic";
+import { InputText } from "primereact/inputtext";
 
 interface MembershipDataTableProps {
   memberships: any[];
@@ -11,6 +12,17 @@ interface MembershipDataTableProps {
   setShowToast: (show: boolean) => void;
 }
 
+const textEditor = (options: ColumnEditorOptions) => {
+  return (
+    <InputText
+      type="text"
+      value={options.value}
+      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+        options.editorCallback!(e.target.value)
+      }
+    />
+  );
+};
 const MembershipDataTable: React.FC<MembershipDataTableProps> = ({
   memberships,
   setToastMessage,
@@ -32,15 +44,36 @@ const MembershipDataTable: React.FC<MembershipDataTableProps> = ({
         rowsPerPageOptions={[5, 10, 25, 50]}
         tableStyle={{ minWidth: "50rem" }}
       >
-        <Column field="membershipId" header="ID" sortable></Column>
-        <Column field="name" header="Type" sortable></Column>
+        <Column
+          field="membershipId"
+          header="ID"
+          sortable
+          editor={(options) => textEditor(options)}
+        ></Column>
+        <Column
+          field="name"
+          header="Type"
+          sortable
+          editor={(options) => textEditor(options)}
+        ></Column>
         <Column
           field="priceAUD"
           header="Price (AUD)"
           sortable
           body={(rowData) => `$${rowData.priceAUD?.toFixed(2)}`}
+          editor={(options) => textEditor(options)}
         ></Column>
-        <Column field="credits" header="Credits" sortable></Column>
+        <Column
+          field="credits"
+          header="Credits"
+          sortable
+          editor={(options) => textEditor(options)}
+        ></Column>
+        <Column
+          rowEditor
+          headerStyle={{ width: "10%", minWidth: "8rem" }}
+          bodyStyle={{ textAlign: "center" }}
+        ></Column>
       </DataTable>
     </div>
   );
