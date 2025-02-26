@@ -159,28 +159,24 @@ export default function InvestorProfileDataTable({
         <Column
           field="fullName"
           header="Full Name"
-          filter
           sortable
           editor={(options) => textEditor(options)}
         ></Column>
         <Column
           field="abn"
           header="ABN"
-          filter
           sortable
           editor={(options) => textEditor(options)}
         ></Column>
         <Column
           field="email"
           header="Email"
-          filter
           sortable
           editor={(options) => textEditor(options)}
         ></Column>
         <Column
           field="mobile"
           header="Mobile"
-          filter
           sortable
           editor={(options) => textEditor(options)}
         ></Column>
