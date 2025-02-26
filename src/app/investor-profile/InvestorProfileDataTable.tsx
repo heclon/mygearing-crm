@@ -6,7 +6,7 @@ import { SeverityType } from "@/components/Toast/Basic";
 import { InputText } from "primereact/inputtext";
 
 interface InvestorProfileDataTableProps {
-  users: any[];
+  customers: any[];
   setToastMessage: (message: string) => void;
   setToastSeverity: (severity: SeverityType) => void;
   setShowToast: (show: boolean) => void;
@@ -25,7 +25,7 @@ const textEditor = (options: ColumnEditorOptions) => {
 };
 
 const InvestorProfileDataTable: React.FC<InvestorProfileDataTableProps> = ({
-  users,
+  customers,
   setToastMessage,
   setToastSeverity,
   setShowToast,
@@ -38,8 +38,8 @@ const InvestorProfileDataTable: React.FC<InvestorProfileDataTableProps> = ({
         </h3>
       </div>
       <DataTable
-        value={users}
-        dataKey="userId"
+        value={customers}
+        dataKey="customerId"
         className="w-full"
         stripedRows
         paginator
@@ -48,14 +48,14 @@ const InvestorProfileDataTable: React.FC<InvestorProfileDataTableProps> = ({
         tableStyle={{ minWidth: "50rem" }}
       >
         <Column
-          field="name"
-          header="First Name"
+          field="fullName"
+          header="Full Name"
           sortable
           editor={(options) => textEditor(options)}
         ></Column>
         <Column
-          field="lastName"
-          header="Last Name"
+          field="abn"
+          header="ABN"
           sortable
           editor={(options) => textEditor(options)}
         ></Column>
@@ -71,18 +71,13 @@ const InvestorProfileDataTable: React.FC<InvestorProfileDataTableProps> = ({
           sortable
           editor={(options) => textEditor(options)}
         ></Column>
-        <Column
-          field="role"
-          header="Role"
-          sortable
-          editor={(options) => textEditor(options)}
-        ></Column>
-        <Column
+
+        {/* <Column
           field="account.name"
           header="Account Name"
           sortable
           editor={(options) => textEditor(options)}
-        ></Column>
+        ></Column> */}
         <Column
           rowEditor
           headerStyle={{ width: "10%", minWidth: "8rem" }}

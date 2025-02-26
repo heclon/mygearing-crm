@@ -5,13 +5,11 @@ import { InputText } from "primereact/inputtext";
 import { Dropdown } from "primereact/dropdown";
 
 export interface InvestorProfileCreateFormInputValues {
-  userId?: string;
-  name?: string;
-  lastName?: string;
-  email?: string;
-  mobile?: string;
-  profilePicture?: string;
-  role?: "ADMINISTRATORS" | "MANAGERS" | "AGENTS" | "CUSTOMERS";
+  customerId?: string;
+  fullName: string;
+  abn?: string;
+  email: string;
+  mobile: string;
   accountId?: string;
 }
 
@@ -20,23 +18,15 @@ interface InvestorProfileCreateFormProps {
   isLoading?: boolean;
 }
 
-const roleTypes = [
-  { label: "Administrator", value: "ADMINISTRATORS" },
-  { label: "Manager", value: "MANAGERS" },
-  { label: "Agent", value: "AGENTS" },
-  { label: "Customer", value: "CUSTOMERS" },
-];
-
 const validateField = (fieldName: string, value: any) => {
   switch (fieldName) {
-    case "name":
-      return !value ? "First Name is required" : "";
-    case "lastName":
-      return !value ? "Last Name is required" : "";
+    case "fullName":
+      return !value ? "Full name is required" : "";
     case "email":
       return !value ? "Email is required" : "";
-    case "role":
-      return !value ? "Role is required" : "";
+    case "mobile":
+      return !value ? "Mobile is required" : "";
+
     default:
       return "";
   }
@@ -48,21 +38,19 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
 }) => {
   const [formValues, setFormValues] =
     useState<InvestorProfileCreateFormInputValues>({
-      name: "",
-      lastName: "",
-      email: "",
+      fullName: "",
+      abn: "",
       mobile: "",
-      role: "CUSTOMERS",
+      email: "",
     });
 
   const [loading, setLoading] = useState<boolean>(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState({
-    name: false,
-    lastName: false,
+    fullName: false,
+    abn: false,
     email: false,
     mobile: false,
-    role: false,
   });
 
   const formRef = useRef<HTMLFormElement>(null);
@@ -70,11 +58,10 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setTouched({
-      name: true,
-      lastName: true,
+      fullName: true,
+      abn: true,
       email: true,
       mobile: true,
-      role: true,
     });
 
     const newErrors: Record<string, string> = {};
@@ -98,18 +85,16 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
     try {
       await onSubmit(formValues);
       setFormValues({
-        name: "",
-        lastName: "",
+        fullName: "",
+        abn: "",
         email: "",
         mobile: "",
-        role: "CUSTOMERS",
       });
       setTouched({
-        name: false,
-        lastName: false,
+        fullName: false,
+        abn: false,
         email: false,
         mobile: false,
-        role: false,
       });
       setErrors({});
       formRef.current?.reset();
@@ -155,13 +140,13 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
           <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2">
             <div>
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                First Name
+                Full Name
               </label>
               <InputText
-                id="name"
-                value={formValues.name}
+                id="fullName"
+                value={formValues.fullName}
                 onChange={(e) => {
-                  setFormValues({ ...formValues, name: e.target.value });
+                  setFormValues({ ...formValues, fullName: e.target.value });
                   setErrors({
                     ...errors,
                     name: validateField("name", e.target.value),
@@ -170,29 +155,29 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                 onBlur={() => handleBlur("name")}
                 className={getInputClassName("name")}
               />
-              {touched.name && errors.name && (
+              {touched.fullName && errors.name && (
                 <span className="text-sm text-danger">{errors.name}</span>
               )}
             </div>
 
             <div>
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Last Name
+                ABN
               </label>
               <InputText
-                id="lastName"
-                value={formValues.lastName}
+                id="abn"
+                value={formValues.abn}
                 onChange={(e) => {
-                  setFormValues({ ...formValues, lastName: e.target.value });
+                  setFormValues({ ...formValues, abn: e.target.value });
                   setErrors({
                     ...errors,
-                    lastName: validateField("lastName", e.target.value),
+                    abn: validateField("abn", e.target.value),
                   });
                 }}
-                onBlur={() => handleBlur("lastName")}
-                className={getInputClassName("lastName")}
+                onBlur={() => handleBlur("abn")}
+                className={getInputClassName("abn")}
               />
-              {touched.lastName && errors.lastName && (
+              {touched.abn && errors.abn && (
                 <span className="text-sm text-danger">{errors.lastName}</span>
               )}
             </div>
@@ -239,11 +224,10 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
               type="button"
               onClick={() =>
                 setFormValues({
-                  name: "",
-                  lastName: "",
+                  fullName: "",
+                  abn: "",
                   email: "",
                   mobile: "",
-                  role: "CUSTOMERS",
                 })
               }
               className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"

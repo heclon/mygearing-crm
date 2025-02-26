@@ -20,21 +20,21 @@ Amplify.configure(outputs);
 const client = generateClient<Schema>();
 
 const InvestorProfilePage = () => {
-  const [users, setUsers] = useState<any[]>([]);
+  const [customers, setCustomers] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
 
-  function listUsers() {
-    client.models.User.observeQuery().subscribe({
-      next: (data: { items: any }) => setUsers([...data.items]),
+  function listCustomers() {
+    client.models.Customer.observeQuery().subscribe({
+      next: (data: { items: any }) => setCustomers([...data.items]),
     });
   }
 
   React.useEffect(() => {
-    console.log("Investor Profile page mounted, fetching users...");
-    listUsers();
+    console.log("Investor Profile page mounted, fetching customers...");
+    listCustomers();
   }, []);
 
   const handleCreateInvestorProfile = async (
@@ -42,21 +42,20 @@ const InvestorProfilePage = () => {
   ) => {
     setIsLoading(true);
     try {
-      // Then create the User
-      const userResult = await client.models.User.create({
-        userId: uuidv4(),
-        name: formData.name || "",
-        lastName: formData.lastName || "",
+      // Then create the Customer
+      const customerResult = await client.models.Customer.create({
+        customerId: uuidv4(),
+        fullName: formData.fullName || "",
+        abn: formData.abn || "",
         email: formData.email || "",
         mobile: formData.mobile || "",
-        role: formData.role || "CUSTOMERS",
       });
 
-      if (userResult.errors) {
-        throw new Error("Error creating User");
+      if (customerResult.errors) {
+        throw new Error("Error creating Customer");
       }
 
-      await listUsers();
+      await listCustomers();
       setToastMessage("Investor Profile created successfully!");
       setToastSeverity(SeverityType.SUCCESS);
       setShowToast(true);
@@ -89,7 +88,7 @@ const InvestorProfilePage = () => {
                 setToastMessage={setToastMessage}
                 setToastSeverity={setToastSeverity}
                 setShowToast={setShowToast}
-                users={users}
+                customers={customers}
               />
             </PrimeReactProvider>
           </DefaultLayout>
