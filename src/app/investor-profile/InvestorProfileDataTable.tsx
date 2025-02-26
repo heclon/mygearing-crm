@@ -1,12 +1,14 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { SeverityType } from "@/components/Toast/Basic";
 import { InputText } from "primereact/inputtext";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
-
+import { FilterMatchMode } from "primereact/api";
+import { IconField } from "primereact/iconfield";
+import { InputIcon } from "primereact/inputicon";
 const client = generateClient<Schema>();
 
 interface Customer {
@@ -30,6 +32,15 @@ export default function InvestorProfileDataTable({
   setToastSeverity,
   setShowToast,
 }: InvestorProfileDataTableProps) {
+  const [filters, setFilters] = useState({
+    global: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    fullName: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
+    abn: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
+    email: { value: null, matchMode: FilterMatchMode.EQUALS },
+    mobile: { value: null, matchMode: FilterMatchMode.EQUALS },
+  });
+  const [globalFilterValue, setGlobalFilterValue] = useState("");
+
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!customers) return;
 
@@ -94,6 +105,32 @@ export default function InvestorProfileDataTable({
     );
   };
 
+  const onGlobalFilterChange = (e: { target: { value: any } }) => {
+    const value = e.target.value;
+    let _filters = { ...filters };
+
+    _filters["global"].value = value;
+
+    setFilters(_filters);
+    setGlobalFilterValue(value);
+  };
+
+  const renderHeader = () => {
+    return (
+      <div className="justify-content-end flex">
+        <IconField iconPosition="left">
+          <InputIcon className="pi pi-search" />
+          <InputText
+            value={globalFilterValue}
+            onChange={onGlobalFilterChange}
+            placeholder="Keyword Search"
+          />
+        </IconField>
+      </div>
+    );
+  };
+  const header = renderHeader();
+
   return (
     <div className="card p-fluid mt-4 rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
@@ -105,8 +142,14 @@ export default function InvestorProfileDataTable({
         value={customers}
         dataKey="customerId"
         editMode="row"
-        className="w-full"
+        filters={filters}
+        globalFilterFields={["fullName", "abn", "email", "mobile"]}
+        emptyMessage="No investor profiles found."
+        filterDisplay="row"
+        header={header}
+        removableSort
         stripedRows
+        className="w-full"
         paginator
         rows={10}
         rowsPerPageOptions={[5, 10, 25, 50]}
@@ -116,24 +159,28 @@ export default function InvestorProfileDataTable({
         <Column
           field="fullName"
           header="Full Name"
+          filter
           sortable
           editor={(options) => textEditor(options)}
         ></Column>
         <Column
           field="abn"
           header="ABN"
+          filter
           sortable
           editor={(options) => textEditor(options)}
         ></Column>
         <Column
           field="email"
           header="Email"
+          filter
           sortable
           editor={(options) => textEditor(options)}
         ></Column>
         <Column
           field="mobile"
           header="Mobile"
+          filter
           sortable
           editor={(options) => textEditor(options)}
         ></Column>
