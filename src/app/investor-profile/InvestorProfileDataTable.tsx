@@ -1,35 +1,99 @@
 "use client";
 import React from "react";
-import { DataTable } from "primereact/datatable";
+import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { SeverityType } from "@/components/Toast/Basic";
 import { InputText } from "primereact/inputtext";
+import { generateClient } from "aws-amplify/api";
+import type { Schema } from "../../../amplify/data/resource";
+
+const client = generateClient<Schema>();
+
+interface Customer {
+  customerId: string;
+  fullName: string;
+  abn: string;
+  mobile: string;
+  email: string;
+}
 
 interface InvestorProfileDataTableProps {
-  customers: any[];
+  customers: Customer[];
   setToastMessage: (message: string) => void;
   setToastSeverity: (severity: SeverityType) => void;
   setShowToast: (show: boolean) => void;
 }
 
-const textEditor = (options: ColumnEditorOptions) => {
-  return (
-    <InputText
-      type="text"
-      value={options.value}
-      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-        options.editorCallback!(e.target.value)
-      }
-    />
-  );
-};
-
-const InvestorProfileDataTable: React.FC<InvestorProfileDataTableProps> = ({
+export default function InvestorProfileDataTable({
   customers,
   setToastMessage,
   setToastSeverity,
   setShowToast,
-}) => {
+}: InvestorProfileDataTableProps) {
+  const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
+    if (!customers) return;
+
+    let { newData, index } = e;
+
+    try {
+      const investorProfileToUpdate = {
+        customerId: newData.customerId,
+        fullName: newData.fullName,
+        abn: newData.abn,
+        mobile: newData.mobile,
+        email: newData.email,
+      };
+
+      console.log("Updating Investor Profile:", investorProfileToUpdate);
+
+      const { data: updatedCustomer, errors } =
+        await client.models.Customer.update(investorProfileToUpdate);
+
+      if (errors) {
+        console.error("Errors updating customer:", errors);
+        setToastMessage("Error updating Customer");
+        setToastSeverity(SeverityType.ERROR);
+        setShowToast(false); // Reset first
+        setTimeout(() => setShowToast(true), 0); // Then show
+        return;
+      }
+
+      console.log("Investor Profile updated successfully:", updatedCustomer);
+
+      // Reset toast state first
+      setShowToast(false);
+      setToastMessage("");
+
+      // Then set new toast values in next tick
+      setTimeout(() => {
+        setToastMessage("Todo updated successfully!");
+        setToastSeverity(SeverityType.SUCCESS);
+        setShowToast(true);
+      }, 100);
+    } catch (error) {
+      console.error("Error in onRowEditComplete:", error);
+      setShowToast(false);
+      setToastMessage("");
+      setTimeout(() => {
+        setToastMessage("Error updating Customer");
+        setToastSeverity(SeverityType.ERROR);
+        setShowToast(true);
+      }, 100);
+    }
+  };
+
+  const textEditor = (options: ColumnEditorOptions) => {
+    return (
+      <InputText
+        type="text"
+        value={options.value}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+          options.editorCallback!(e.target.value)
+        }
+      />
+    );
+  };
+
   return (
     <div className="card p-fluid mt-4 rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
@@ -40,11 +104,13 @@ const InvestorProfileDataTable: React.FC<InvestorProfileDataTableProps> = ({
       <DataTable
         value={customers}
         dataKey="customerId"
+        editMode="row"
         className="w-full"
         stripedRows
         paginator
         rows={10}
         rowsPerPageOptions={[5, 10, 25, 50]}
+        onRowEditComplete={onRowEditComplete}
         tableStyle={{ minWidth: "50rem" }}
       >
         <Column
@@ -71,13 +137,6 @@ const InvestorProfileDataTable: React.FC<InvestorProfileDataTableProps> = ({
           sortable
           editor={(options) => textEditor(options)}
         ></Column>
-
-        {/* <Column
-          field="account.name"
-          header="Account Name"
-          sortable
-          editor={(options) => textEditor(options)}
-        ></Column> */}
         <Column
           rowEditor
           headerStyle={{ width: "10%", minWidth: "8rem" }}
@@ -86,6 +145,4 @@ const InvestorProfileDataTable: React.FC<InvestorProfileDataTableProps> = ({
       </DataTable>
     </div>
   );
-};
-
-export default InvestorProfileDataTable;
+}

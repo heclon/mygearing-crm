@@ -26,10 +26,10 @@ interface TodoDataTableProps {
 }
 
 export default function TodoDataTable({
+  todos,
   setToastMessage,
   setToastSeverity,
   setShowToast,
-  todos,
 }: TodoDataTableProps) {
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!todos) return;
@@ -102,9 +102,9 @@ export default function TodoDataTable({
       </div>
       <DataTable
         value={todos}
+        dataKey="id"
         editMode="row"
         className="w-full"
-        dataKey="id"
         stripedRows
         paginator
         rows={10}
