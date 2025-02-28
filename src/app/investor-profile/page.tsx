@@ -89,6 +89,7 @@ const InvestorProfilePage = () => {
                 setToastSeverity={setToastSeverity}
                 setShowToast={setShowToast}
                 customers={customers}
+                loading={isLoading}
               />
             </PrimeReactProvider>
           </DefaultLayout>

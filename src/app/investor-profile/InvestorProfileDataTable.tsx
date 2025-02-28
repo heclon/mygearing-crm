@@ -9,6 +9,8 @@ import type { Schema } from "../../../amplify/data/resource";
 import { FilterMatchMode } from "primereact/api";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
+import Loader from "@/components/common/Loader";
+
 const client = generateClient<Schema>();
 
 interface Customer {
@@ -21,6 +23,7 @@ interface Customer {
 
 interface InvestorProfileDataTableProps {
   customers: Customer[];
+  loading: boolean;
   setToastMessage: (message: string) => void;
   setToastSeverity: (severity: SeverityType) => void;
   setShowToast: (show: boolean) => void;
@@ -28,6 +31,7 @@ interface InvestorProfileDataTableProps {
 
 export default function InvestorProfileDataTable({
   customers,
+  loading,
   setToastMessage,
   setToastSeverity,
   setShowToast,
@@ -77,7 +81,7 @@ export default function InvestorProfileDataTable({
 
       // Then set new toast values in next tick
       setTimeout(() => {
-        setToastMessage("Todo updated successfully!");
+        setToastMessage("Investor Profile updated successfully!");
         setToastSeverity(SeverityType.SUCCESS);
         setShowToast(true);
       }, 100);
@@ -130,62 +134,70 @@ export default function InvestorProfileDataTable({
     );
   };
   const header = renderHeader();
-
   return (
-    <div className="card p-fluid mt-4 rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+    <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
         <h3 className="font-medium text-black dark:text-white">
-          Investor Profiles
+          Investor Profile Management
         </h3>
       </div>
-      <DataTable
-        value={customers}
-        dataKey="customerId"
-        editMode="row"
-        filters={filters}
-        globalFilterFields={["fullName", "abn", "email", "mobile"]}
-        emptyMessage="No investor profiles found."
-        filterDisplay="row"
-        header={header}
-        removableSort
-        stripedRows
-        className="w-full"
-        paginator
-        rows={10}
-        rowsPerPageOptions={[5, 10, 25, 50]}
-        onRowEditComplete={onRowEditComplete}
-        tableStyle={{ minWidth: "50rem" }}
-      >
-        <Column
-          field="fullName"
-          header="Full Name"
-          sortable
-          editor={(options) => textEditor(options)}
-        ></Column>
-        <Column
-          field="abn"
-          header="ABN"
-          sortable
-          editor={(options) => textEditor(options)}
-        ></Column>
-        <Column
-          field="email"
-          header="Email"
-          sortable
-          editor={(options) => textEditor(options)}
-        ></Column>
-        <Column
-          field="mobile"
-          header="Mobile"
-          sortable
-          editor={(options) => textEditor(options)}
-        ></Column>
-        <Column
-          rowEditor
-          headerStyle={{ width: "10%", minWidth: "8rem" }}
-          bodyStyle={{ textAlign: "center" }}
-        ></Column>
-      </DataTable>
+      <div className="p-4">
+        {loading ? (
+          <div className="flex h-80 items-center justify-center">
+            <Loader />
+          </div>
+        ) : (
+          <DataTable
+            value={customers}
+            dataKey="customerId"
+            editMode="row"
+            filters={filters}
+            globalFilterFields={["fullName", "abn", "email", "mobile"]}
+            emptyMessage="No investor profiles found."
+            filterDisplay="row"
+            header={header}
+            removableSort
+            stripedRows
+            showGridlines
+            className="w-full"
+            paginator
+            rows={10}
+            rowsPerPageOptions={[5, 10, 25, 50]}
+            onRowEditComplete={onRowEditComplete}
+            tableStyle={{ minWidth: "50rem" }}
+          >
+            <Column
+              field="fullName"
+              header="Full Name"
+              sortable
+              editor={(options) => textEditor(options)}
+            ></Column>
+            <Column
+              field="abn"
+              header="ABN"
+              sortable
+              editor={(options) => textEditor(options)}
+            ></Column>
+            <Column
+              field="email"
+              header="Email"
+              sortable
+              editor={(options) => textEditor(options)}
+            ></Column>
+            <Column
+              field="mobile"
+              header="Mobile"
+              sortable
+              editor={(options) => textEditor(options)}
+            ></Column>
+            <Column
+              rowEditor
+              headerStyle={{ width: "10%", minWidth: "8rem" }}
+              bodyStyle={{ textAlign: "center" }}
+            ></Column>
+          </DataTable>
+        )}
+      </div>
     </div>
   );
 }

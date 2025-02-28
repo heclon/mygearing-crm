@@ -124,7 +124,7 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
 
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
-      <div className="border-b border-stroke px-6.5 py-3 dark:border-strokedark">
+      <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
         <h3 className="font-medium text-black dark:text-white">
           Investor Profile Registration Form
         </h3>
