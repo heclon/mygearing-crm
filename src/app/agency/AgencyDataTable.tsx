@@ -1,13 +1,10 @@
-import React from "react";
-import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
-import { Column, ColumnEditorOptions } from "primereact/column";
+"use client";
+import React, { useState } from "react";
+import { DataTable } from "primereact/datatable";
+import { Column } from "primereact/column";
+import { Button } from "primereact/button";
+import { FilterMatchMode } from "primereact/api";
 import { InputText } from "primereact/inputtext";
-import { Checkbox } from "primereact/checkbox";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
-import { SeverityType } from "@/components/Toast/Basic";
-
-const client = generateClient<Schema>();
 
 interface Agency {
   agencyId: string;
@@ -15,156 +12,110 @@ interface Agency {
   email: string;
   abn: string;
   phone: string;
-  address: string;
+  address?: string;
   isBranch: boolean;
-  parentAgencyId?: string;
 }
 
 interface AgencyDataTableProps {
-  setToastMessage: (message: string) => void;
-  setToastSeverity: (severity: SeverityType) => void;
-  setShowToast: (show: boolean) => void;
-  agencies: Agency[];
+  data: Agency[];
+  onEdit?: (agency: Agency) => void;
+  onDelete?: (agency: Agency) => void;
 }
 
-export default function AgencyDataTable({
-  setToastMessage,
-  setToastSeverity,
-  setShowToast,
-  agencies,
-}: AgencyDataTableProps) {
-  const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
-    if (!agencies) return;
+const AgencyDataTable: React.FC<AgencyDataTableProps> = ({
+  data,
+  onEdit,
+  onDelete,
+}) => {
+  const [filters, setFilters] = useState({
+    global: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    name: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
+    email: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
+    abn: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
+  });
+  const [globalFilterValue, setGlobalFilterValue] = useState("");
 
-    let { newData } = e;
+  const onGlobalFilterChange = (e: { target: { value: any } }) => {
+    const value = e.target.value;
+    let _filters = { ...filters };
 
-    try {
-      const agencyToUpdate = {
-        agencyId: newData.agencyId,
-        name: newData.name,
-        email: newData.email,
-        abn: newData.abn,
-        phone: newData.phone,
-        address: newData.address,
-        isBranch: newData.isBranch,
-        parentAgencyId: newData.parentAgencyId,
-      };
+    _filters["global"].value = value;
 
-      console.log("Updating agency:", agencyToUpdate);
-
-      const { errors } = await client.models.Agency.update(agencyToUpdate);
-
-      if (errors) {
-        console.error("Errors updating agency:", errors);
-        setToastMessage("Error updating Agency");
-        setToastSeverity(SeverityType.ERROR);
-        setShowToast(false);
-        setTimeout(() => setShowToast(true), 0);
-        return;
-      }
-
-      // Reset toast state first
-      setShowToast(false);
-      setToastMessage("");
-
-      // Then set new toast values in next tick
-      setTimeout(() => {
-        setToastMessage("Agency updated successfully!");
-        setToastSeverity(SeverityType.SUCCESS);
-        setShowToast(true);
-      }, 100);
-    } catch (error) {
-      console.error("Error in onRowEditComplete:", error);
-      setShowToast(false);
-      setToastMessage("");
-      setTimeout(() => {
-        setToastMessage("Error updating Agency");
-        setToastSeverity(SeverityType.ERROR);
-        setShowToast(true);
-      }, 100);
-    }
+    setFilters(_filters);
+    setGlobalFilterValue(value);
   };
 
-  const textEditor = (options: ColumnEditorOptions) => {
+  const renderHeader = () => {
     return (
-      <InputText
-        type="text"
-        value={options.value}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-          options.editorCallback!(e.target.value)
-        }
-      />
+      <div className="flex justify-between">
+        <span className="p-input-icon-left">
+          <i className="pi pi-search" />
+          <InputText
+            value={globalFilterValue}
+            onChange={onGlobalFilterChange}
+            placeholder="Search"
+            className="p-2"
+          />
+        </span>
+      </div>
     );
   };
 
-  const booleanEditor = (options: ColumnEditorOptions) => {
+  const actionBodyTemplate = (rowData: Agency) => {
     return (
-      <Checkbox
-        checked={options.value}
-        onChange={(e) => options.editorCallback!(e.checked)}
-      />
+      <div className="flex gap-2">
+        <Button
+          icon="pi pi-pencil"
+          rounded
+          outlined
+          className="mr-2"
+          onClick={() => onEdit && onEdit(rowData)}
+        />
+        <Button
+          icon="pi pi-trash"
+          rounded
+          outlined
+          severity="danger"
+          onClick={() => onDelete && onDelete(rowData)}
+        />
+      </div>
     );
   };
 
-  const booleanTemplate = (rowData: Agency) => {
-    return <Checkbox checked={rowData.isBranch} disabled />;
-  };
+  const header = renderHeader();
 
   return (
-    <div className="card p-fluid mt-4 rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
-      <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
-        <h3 className="font-medium text-black dark:text-white">Agencies</h3>
-      </div>
+    <div className="card">
       <DataTable
-        value={agencies}
-        editMode="row"
+        value={data}
+        paginator
+        rows={10}
         dataKey="agencyId"
-        onRowEditComplete={onRowEditComplete}
-        tableStyle={{ minWidth: "50rem" }}
+        filters={filters}
+        filterDisplay="menu"
+        loading={false}
+        globalFilterFields={["name", "email", "abn"]}
+        header={header}
+        emptyMessage="No agencies found."
       >
-        <Column
-          field="name"
-          header="Name"
-          editor={(options) => textEditor(options)}
-          style={{ width: "15%" }}
-        ></Column>
-        <Column
-          field="email"
-          header="Email"
-          editor={(options) => textEditor(options)}
-          style={{ width: "15%" }}
-        ></Column>
-        <Column
-          field="phone"
-          header="Phone"
-          editor={(options) => textEditor(options)}
-          style={{ width: "15%" }}
-        ></Column>
-        <Column
-          field="abn"
-          header="ABN"
-          editor={(options) => textEditor(options)}
-          style={{ width: "15%" }}
-        ></Column>
-        <Column
-          field="address"
-          header="Address"
-          editor={(options) => textEditor(options)}
-          style={{ width: "20%" }}
-        ></Column>
+        <Column field="name" header="Name" sortable />
+        <Column field="email" header="Email" sortable />
+        <Column field="abn" header="ABN" sortable />
+        <Column field="phone" header="Phone" sortable />
         <Column
           field="isBranch"
-          header="Is Branch?"
-          body={booleanTemplate}
-          editor={(options) => booleanEditor(options)}
-          style={{ width: "10%" }}
-        ></Column>
+          header="Branch Office"
+          body={(rowData) => (rowData.isBranch ? "Yes" : "No")}
+          sortable
+        />
         <Column
-          rowEditor
-          headerStyle={{ width: "10%", minWidth: "8rem" }}
-          bodyStyle={{ textAlign: "center" }}
-        ></Column>
+          body={actionBodyTemplate}
+          exportable={false}
+          style={{ minWidth: "12rem" }}
+        />
       </DataTable>
     </div>
   );
-}
+};
+
+export default AgencyDataTable;
