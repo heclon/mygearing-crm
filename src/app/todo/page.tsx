@@ -71,11 +71,13 @@ const TodoPage = () => {
             <TodoCreateForm onSubmit={handleCreateTodo} />
 
             <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
-              <Basic
-                item={toastMessage}
-                severity={toastSeverity} // Fix: Use the actual severity state
-                summary="Success!"
-              />
+              {showToast && (
+                <Basic
+                  item={toastMessage}
+                  severity={toastSeverity}
+                  summary="Success!"
+                />
+              )}
               <TodoDataTable
                 setToastMessage={setToastMessage}
                 setToastSeverity={setToastSeverity}

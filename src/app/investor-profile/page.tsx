@@ -75,22 +75,26 @@ const InvestorProfilePage = () => {
         {({ signOut, user }) => (
           <DefaultLayout user={user} signOut={signOut}>
             <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
-              <InvestorProfileCreateForm
-                onSubmit={handleCreateInvestorProfile}
-                isLoading={isLoading}
-              />
-              <Basic
-                item={toastMessage}
-                severity={toastSeverity}
-                summary="Success!"
-              />
-              <InvestorProfileDataTable
-                setToastMessage={setToastMessage}
-                setToastSeverity={setToastSeverity}
-                setShowToast={setShowToast}
-                customers={customers}
-                loading={isLoading}
-              />
+              {showToast && (
+                <Basic
+                  item={toastMessage}
+                  severity={toastSeverity}
+                  summary="Success!"
+                />
+              )}
+              <div className="flex flex-col gap-4">
+                <InvestorProfileCreateForm
+                  onSubmit={handleCreateInvestorProfile}
+                  isLoading={isLoading}
+                />
+                <InvestorProfileDataTable
+                  customers={customers}
+                  loading={isLoading}
+                  setToastMessage={setToastMessage}
+                  setToastSeverity={setToastSeverity}
+                  setShowToast={setShowToast}
+                />
+              </div>
             </PrimeReactProvider>
           </DefaultLayout>
         )}

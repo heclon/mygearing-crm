@@ -81,11 +81,13 @@ const MembershipPage = () => {
                 onSubmit={handleCreateMembership}
                 isLoading={isLoading}
               />
-              <Basic
-                item={toastMessage}
-                severity={toastSeverity}
-                summary="Success!"
-              />
+              {showToast && (
+                <Basic
+                  item={toastMessage}
+                  severity={toastSeverity}
+                  summary="Success!"
+                />
+              )}
               <MembershipDataTable
                 setToastMessage={setToastMessage}
                 setToastSeverity={setToastSeverity}

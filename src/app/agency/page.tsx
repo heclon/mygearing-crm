@@ -85,13 +85,14 @@ const AgencyPage = () => {
         {({ signOut, user }) => (
           <DefaultLayout user={user} signOut={signOut}>
             <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
-              <Toast ref={toast} />
-              <Basic
-                item={toastMessage}
-                severity={toastSeverity}
-                summary="Success!"
-              />
-              <div className="flex flex-col gap-10">
+              {showToast && (
+                <Basic
+                  item={toastMessage}
+                  severity={toastSeverity}
+                  summary="Success!"
+                />
+              )}
+              <div className="flex flex-col gap-4">
                 <AgencyCreateForm
                   onSubmit={handleCreateAgency}
                   isLoading={isLoading}

@@ -143,9 +143,7 @@ export default function InvestorProfileDataTable({
       </div>
       <div className="p-4">
         {loading ? (
-          <div className="flex h-80 items-center justify-center">
-            <Loader />
-          </div>
+          <Loader />
         ) : (
           <DataTable
             value={customers}
