@@ -1,11 +1,16 @@
 "use client";
 import React, { useState } from "react";
-import { DataTable } from "primereact/datatable";
-import { Column } from "primereact/column";
-import { Button } from "primereact/button";
+import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
+import { Column, ColumnEditorOptions } from "primereact/column";
 import { FilterMatchMode } from "primereact/api";
 import { InputText } from "primereact/inputtext";
-
+import { generateClient } from "aws-amplify/api";
+import type { Schema } from "../../../amplify/data/resource";
+import { SeverityType } from "@/components/Toast/Basic";
+import { IconField } from "primereact/iconfield";
+import { InputIcon } from "primereact/inputicon";
+import Loader from "@/components/common/Loader";
+const client = generateClient<Schema>();
 interface Agency {
   agencyId: string;
   name: string;
@@ -17,15 +22,19 @@ interface Agency {
 }
 
 interface AgencyDataTableProps {
-  data: Agency[];
-  onEdit?: (agency: Agency) => void;
-  onDelete?: (agency: Agency) => void;
+  agencies: Agency[];
+  loading: boolean;
+  setToastMessage: (message: string) => void;
+  setToastSeverity: (severity: SeverityType) => void;
+  setShowToast: (show: boolean) => void;
 }
 
 const AgencyDataTable: React.FC<AgencyDataTableProps> = ({
-  data,
-  onEdit,
-  onDelete,
+  agencies,
+  loading,
+  setToastMessage,
+  setToastSeverity,
+  setShowToast,
 }) => {
   const [filters, setFilters] = useState({
     global: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -47,73 +56,162 @@ const AgencyDataTable: React.FC<AgencyDataTableProps> = ({
 
   const renderHeader = () => {
     return (
-      <div className="flex justify-between">
-        <span className="p-input-icon-left">
-          <i className="pi pi-search" />
+      <div className="justify-content-end flex">
+        <IconField iconPosition="left">
+          <InputIcon className="pi pi-search" />
           <InputText
             value={globalFilterValue}
             onChange={onGlobalFilterChange}
-            placeholder="Search"
-            className="p-2"
+            placeholder="Keyword Search"
           />
-        </span>
+        </IconField>
       </div>
     );
   };
 
-  const actionBodyTemplate = (rowData: Agency) => {
+  const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
+    if (!agencies) return;
+
+    let { newData, index } = e;
+
+    try {
+      const agencyToUpdate = {
+        agencyId: newData.agencyId,
+        name: newData.name,
+        email: newData.email,
+        abn: newData.abn,
+        phone: newData.phone,
+        address: newData.address,
+        isBranch: newData.isBranch,
+      };
+
+      console.log("Updating Agency:", agencyToUpdate);
+
+      const { data: updatedAgency, errors } =
+        await client.models.Agency.update(agencyToUpdate);
+
+      if (errors) {
+        console.error("Errors updating customer:", errors);
+        setToastMessage("Error updating Customer");
+        setToastSeverity(SeverityType.ERROR);
+        setShowToast(false); // Reset first
+        setTimeout(() => setShowToast(true), 0); // Then show
+        return;
+      }
+
+      console.log("Agency updated successfully:", updatedAgency);
+
+      // Reset toast state first
+      setShowToast(false);
+      setToastMessage("");
+
+      // Then set new toast values in next tick
+      setTimeout(() => {
+        setToastMessage("Agency updated successfully!");
+        setToastSeverity(SeverityType.SUCCESS);
+        setShowToast(true);
+      }, 100);
+    } catch (error) {
+      console.error("Error in onRowEditComplete:", error);
+      setShowToast(false);
+      setToastMessage("");
+      setTimeout(() => {
+        setToastMessage("Error updating Customer");
+        setToastSeverity(SeverityType.ERROR);
+        setShowToast(true);
+      }, 100);
+    }
+  };
+
+  const textEditor = (options: ColumnEditorOptions) => {
     return (
-      <div className="flex gap-2">
-        <Button
-          icon="pi pi-pencil"
-          rounded
-          outlined
-          className="mr-2"
-          onClick={() => onEdit && onEdit(rowData)}
-        />
-        <Button
-          icon="pi pi-trash"
-          rounded
-          outlined
-          severity="danger"
-          onClick={() => onDelete && onDelete(rowData)}
-        />
-      </div>
+      <InputText
+        type="text"
+        value={options.value}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+          options.editorCallback!(e.target.value)
+        }
+      />
     );
   };
-
   const header = renderHeader();
-
   return (
-    <div className="card">
-      <DataTable
-        value={data}
-        paginator
-        rows={10}
-        dataKey="agencyId"
-        filters={filters}
-        filterDisplay="menu"
-        loading={false}
-        globalFilterFields={["name", "email", "abn"]}
-        header={header}
-        emptyMessage="No agencies found."
-      >
-        <Column field="name" header="Name" sortable />
-        <Column field="email" header="Email" sortable />
-        <Column field="abn" header="ABN" sortable />
-        <Column field="phone" header="Phone" sortable />
-        <Column
-          field="isBranch"
-          header="Branch Office"
-          body={(rowData) => (rowData.isBranch ? "Yes" : "No")}
-          sortable
-        />
-        <Column
-          body={actionBodyTemplate}
-          exportable={false}
-          style={{ minWidth: "12rem" }}
-        />
-      </DataTable>
+    <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+      <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
+        <h3 className="font-medium text-black dark:text-white">
+          Agency Management
+        </h3>
+      </div>
+      <div className="p-4">
+        {loading ? (
+          <div className="flex h-80 items-center justify-center">
+            <Loader />
+          </div>
+        ) : (
+          <DataTable
+            value={agencies}
+            dataKey="agencyId"
+            editMode="row"
+            filters={filters}
+            globalFilterFields={["name", "email", "abn", "phone"]}
+            emptyMessage="No agencies found."
+            filterDisplay="row"
+            header={header}
+            removableSort
+            stripedRows
+            showGridlines
+            className="w-full"
+            paginator
+            rows={10}
+            rowsPerPageOptions={[5, 10, 25, 50]}
+            loading={loading}
+            onRowEditComplete={onRowEditComplete}
+            tableStyle={{ minWidth: "50rem" }}
+          >
+            <Column
+              field="name"
+              header="Name"
+              sortable
+              style={{ width: "20%" }}
+              editor={(options) => textEditor(options)}
+            />
+            <Column
+              field="email"
+              header="Email"
+              sortable
+              style={{ width: "20%" }}
+              editor={(options) => textEditor(options)}
+            />
+            <Column
+              field="abn"
+              header="ABN"
+              sortable
+              style={{ width: "15%" }}
+              editor={(options) => textEditor(options)}
+            />
+            <Column
+              field="phone"
+              header="Phone"
+              sortable
+              style={{ width: "15%" }}
+              editor={(options) => textEditor(options)}
+            />
+            <Column
+              field="isBranch"
+              header="Branch Office"
+              body={(rowData) => (rowData.isBranch ? "Yes" : "No")}
+              sortable
+              style={{ width: "15%" }}
+              editor={(options) => textEditor(options)}
+            />
+            <Column
+              rowEditor
+              headerStyle={{ width: "10%", minWidth: "8rem" }}
+              bodyStyle={{ textAlign: "center" }}
+            ></Column>
+          </DataTable>
+        )}
+      </div>
     </div>
   );
 };

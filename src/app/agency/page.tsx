@@ -8,12 +8,11 @@ import { Amplify } from "aws-amplify";
 import { Authenticator } from "@aws-amplify/ui-react";
 import outputs from "../../../amplify_outputs.json";
 import { v4 as uuidv4 } from "uuid";
+import { Toast } from "primereact/toast";
+import AgencyDataTable from "./AgencyDataTable";
 import { PrimeReactProvider } from "primereact/api";
 import Tailwind from "primereact/passthrough/tailwind";
 import Basic, { SeverityType } from "@/components/Toast/Basic";
-import AgencyDataTable from "./AgencyDataTable";
-import Breadcrumb from "@/components/Breadcrumbs/Breadcrumb";
-import { Toast } from "primereact/toast";
 
 Amplify.configure(outputs);
 
@@ -25,7 +24,7 @@ const AgencyPage = () => {
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
-  const toastRef = useRef<Toast>(null);
+  const toast = useRef<Toast>(null);
 
   function listAgencies() {
     client.models.Agency.observeQuery().subscribe({
@@ -43,7 +42,7 @@ const AgencyPage = () => {
     try {
       const result = await client.models.Agency.create({
         agencyId: uuidv4(),
-        accountId: formData?.accountId || "",
+        accountId: formData?.accountId || "777",
         name: formData.name || "",
         email: formData.email || "",
         abn: formData.abn || "",
@@ -59,12 +58,6 @@ const AgencyPage = () => {
         setToastMessage("Error creating Agency");
         setToastSeverity(SeverityType.ERROR);
         setShowToast(true);
-        toastRef.current?.show({
-          severity: "error",
-          summary: "Error",
-          detail: "Error creating Agency",
-          life: 3000,
-        });
         return;
       }
 
@@ -72,23 +65,11 @@ const AgencyPage = () => {
       setToastMessage("Agency created successfully!");
       setToastSeverity(SeverityType.SUCCESS);
       setShowToast(true);
-      toastRef.current?.show({
-        severity: "success",
-        summary: "Success",
-        detail: "Agency created successfully!",
-        life: 3000,
-      });
     } catch (error) {
       console.error("Error creating Agency: ", error);
       setToastMessage("Error creating Agency");
       setToastSeverity(SeverityType.ERROR);
       setShowToast(true);
-      toastRef.current?.show({
-        severity: "error",
-        summary: "Error",
-        detail: "Error creating Agency",
-        life: 3000,
-      });
     } finally {
       setIsLoading(false);
     }
@@ -98,54 +79,32 @@ const AgencyPage = () => {
     console.log("Edit agency:", agency);
   };
 
-  const handleDelete = async (agency: any) => {
-    try {
-      // Add API call here
-      // await deleteAgency(agency.agencyId);
-
-      toastRef.current?.show({
-        severity: "success",
-        summary: "Success",
-        detail: "Agency deleted successfully",
-        life: 3000,
-      });
-
-      // Refresh agencies list
-      await listAgencies();
-    } catch (error) {
-      console.error("Error deleting agency:", error);
-      toastRef.current?.show({
-        severity: "error",
-        summary: "Error",
-        detail: "Failed to delete agency",
-        life: 3000,
-      });
-    }
-  };
-
   return (
     <>
       <Authenticator className="auth-wrapper">
         {({ signOut, user }) => (
           <DefaultLayout user={user} signOut={signOut}>
-            <div className="mx-auto max-w-270">
-              <Breadcrumb pageName="Agency" />
-              <Toast ref={toastRef} />
-
-              <div className="grid grid-cols-1 gap-9 sm:grid-cols-1">
-                <div className="flex flex-col gap-9">
-                  <AgencyCreateForm
-                    onSubmit={handleCreateAgency}
-                    isLoading={isLoading}
-                  />
-                  <AgencyDataTable
-                    data={agencies}
-                    onEdit={handleEdit}
-                    onDelete={handleDelete}
-                  />
-                </div>
+            <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
+              <Toast ref={toast} />
+              <Basic
+                item={toastMessage}
+                severity={toastSeverity}
+                summary="Success!"
+              />
+              <div className="flex flex-col gap-10">
+                <AgencyCreateForm
+                  onSubmit={handleCreateAgency}
+                  isLoading={isLoading}
+                />
+                <AgencyDataTable
+                  agencies={agencies}
+                  loading={isLoading}
+                  setToastMessage={setToastMessage}
+                  setToastSeverity={setToastSeverity}
+                  setShowToast={setShowToast}
+                />
               </div>
-            </div>
+            </PrimeReactProvider>
           </DefaultLayout>
         )}
       </Authenticator>

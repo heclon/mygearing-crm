@@ -2,7 +2,6 @@
 import React, { useState, useRef } from "react";
 import Loader from "@/components/common/Loader";
 import { InputText } from "primereact/inputtext";
-import { InputTextarea } from "primereact/inputtextarea";
 import { Checkbox } from "primereact/checkbox";
 
 export interface AgencyCreateFormInputValues {
@@ -44,6 +43,7 @@ const AgencyCreateForm: React.FC<AgencyCreateFormProps> = ({
   isLoading,
 }) => {
   const [formValues, setFormValues] = useState<AgencyCreateFormInputValues>({
+    agencyId: "",
     name: "",
     email: "",
     abn: "",
@@ -136,7 +136,7 @@ const AgencyCreateForm: React.FC<AgencyCreateFormProps> = ({
 
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
-      <div className="border-b border-stroke px-6.5 py-3 dark:border-strokedark">
+      <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
         <h3 className="font-medium text-black dark:text-white">
           Agency Registration Form
         </h3>
@@ -238,12 +238,11 @@ const AgencyCreateForm: React.FC<AgencyCreateFormProps> = ({
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                 Address
               </label>
-              <InputTextarea
+              <InputText
                 value={formValues.address}
                 onChange={(e) => {
                   setFormValues({ ...formValues, address: e.target.value });
                 }}
-                rows={3}
                 className={getInputClassName("address")}
               />
             </div>
