@@ -44,6 +44,7 @@ export const getAccount = /* GraphQL */ `query GetAccount($accountId: ID!) {
     }
     phone
     remainingCredits
+    type
     updatedAt
     users {
       nextToken
@@ -69,6 +70,7 @@ export const getAgency = /* GraphQL */ `query GetAgency($agencyId: ID!) {
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -282,6 +284,7 @@ export const getCustomer = /* GraphQL */ `query GetCustomer($customerId: ID!) {
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -395,6 +398,7 @@ export const getInvestmentPlan = /* GraphQL */ `query GetInvestmentPlan($investm
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -445,6 +449,7 @@ export const getLead = /* GraphQL */ `query GetLead($leadId: ID!) {
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -474,6 +479,7 @@ export const getLegalEntity = /* GraphQL */ `query GetLegalEntity($legalEntityId
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -624,6 +630,7 @@ export const getPaymentHistory = /* GraphQL */ `query GetPaymentHistory($payment
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -683,6 +690,7 @@ export const getProperty = /* GraphQL */ `query GetProperty($propertyId: ID!) {
     bedrooms
     createdAt
     garage
+    garden
     investmentPlan {
       nextToken
       __typename
@@ -755,6 +763,7 @@ export const getPropertyLoan = /* GraphQL */ `query GetPropertyLoan($propertyLoa
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -786,6 +795,7 @@ export const getPropertyReport = /* GraphQL */ `query GetPropertyReport($propert
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -893,6 +903,7 @@ export const getSale = /* GraphQL */ `query GetSale($saleId: ID!) {
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1012,6 +1023,7 @@ export const getUser = /* GraphQL */ `query GetUser($userId: ID!) {
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -1053,6 +1065,7 @@ export const listAccounts = /* GraphQL */ `query ListAccounts(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -1681,6 +1694,7 @@ export const listProperties = /* GraphQL */ `query ListProperties(
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId

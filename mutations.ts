@@ -47,6 +47,7 @@ export const createAccount = /* GraphQL */ `mutation CreateAccount(
     }
     phone
     remainingCredits
+    type
     updatedAt
     users {
       nextToken
@@ -75,6 +76,7 @@ export const createAgency = /* GraphQL */ `mutation CreateAgency(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -321,6 +323,7 @@ export const createCustomer = /* GraphQL */ `mutation CreateCustomer(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -440,6 +443,7 @@ export const createInvestmentPlan = /* GraphQL */ `mutation CreateInvestmentPlan
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -493,6 +497,7 @@ export const createLead = /* GraphQL */ `mutation CreateLead(
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -528,6 +533,7 @@ export const createLegalEntity = /* GraphQL */ `mutation CreateLegalEntity(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -699,6 +705,7 @@ export const createPaymentHistory = /* GraphQL */ `mutation CreatePaymentHistory
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -764,6 +771,7 @@ export const createProperty = /* GraphQL */ `mutation CreateProperty(
     bedrooms
     createdAt
     garage
+    garden
     investmentPlan {
       nextToken
       __typename
@@ -839,6 +847,7 @@ export const createPropertyLoan = /* GraphQL */ `mutation CreatePropertyLoan(
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -873,6 +882,7 @@ export const createPropertyReport = /* GraphQL */ `mutation CreatePropertyReport
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -989,6 +999,7 @@ export const createSale = /* GraphQL */ `mutation CreateSale(
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1132,6 +1143,7 @@ export const createUser = /* GraphQL */ `mutation CreateUser(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -1191,6 +1203,7 @@ export const deleteAccount = /* GraphQL */ `mutation DeleteAccount(
     }
     phone
     remainingCredits
+    type
     updatedAt
     users {
       nextToken
@@ -1219,6 +1232,7 @@ export const deleteAgency = /* GraphQL */ `mutation DeleteAgency(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -1465,6 +1479,7 @@ export const deleteCustomer = /* GraphQL */ `mutation DeleteCustomer(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -1584,6 +1599,7 @@ export const deleteInvestmentPlan = /* GraphQL */ `mutation DeleteInvestmentPlan
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1637,6 +1653,7 @@ export const deleteLead = /* GraphQL */ `mutation DeleteLead(
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1672,6 +1689,7 @@ export const deleteLegalEntity = /* GraphQL */ `mutation DeleteLegalEntity(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -1843,6 +1861,7 @@ export const deletePaymentHistory = /* GraphQL */ `mutation DeletePaymentHistory
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -1908,6 +1927,7 @@ export const deleteProperty = /* GraphQL */ `mutation DeleteProperty(
     bedrooms
     createdAt
     garage
+    garden
     investmentPlan {
       nextToken
       __typename
@@ -1983,6 +2003,7 @@ export const deletePropertyLoan = /* GraphQL */ `mutation DeletePropertyLoan(
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2017,6 +2038,7 @@ export const deletePropertyReport = /* GraphQL */ `mutation DeletePropertyReport
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2133,6 +2155,7 @@ export const deleteSale = /* GraphQL */ `mutation DeleteSale(
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2276,6 +2299,7 @@ export const deleteUser = /* GraphQL */ `mutation DeleteUser(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -2335,6 +2359,7 @@ export const updateAccount = /* GraphQL */ `mutation UpdateAccount(
     }
     phone
     remainingCredits
+    type
     updatedAt
     users {
       nextToken
@@ -2363,6 +2388,7 @@ export const updateAgency = /* GraphQL */ `mutation UpdateAgency(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -2609,6 +2635,7 @@ export const updateCustomer = /* GraphQL */ `mutation UpdateCustomer(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -2728,6 +2755,7 @@ export const updateInvestmentPlan = /* GraphQL */ `mutation UpdateInvestmentPlan
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2781,6 +2809,7 @@ export const updateLead = /* GraphQL */ `mutation UpdateLead(
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2816,6 +2845,7 @@ export const updateLegalEntity = /* GraphQL */ `mutation UpdateLegalEntity(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -2987,6 +3017,7 @@ export const updatePaymentHistory = /* GraphQL */ `mutation UpdatePaymentHistory
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -3052,6 +3083,7 @@ export const updateProperty = /* GraphQL */ `mutation UpdateProperty(
     bedrooms
     createdAt
     garage
+    garden
     investmentPlan {
       nextToken
       __typename
@@ -3127,6 +3159,7 @@ export const updatePropertyLoan = /* GraphQL */ `mutation UpdatePropertyLoan(
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -3161,6 +3194,7 @@ export const updatePropertyReport = /* GraphQL */ `mutation UpdatePropertyReport
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -3277,6 +3311,7 @@ export const updateSale = /* GraphQL */ `mutation UpdateSale(
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -3420,6 +3455,7 @@ export const updateUser = /* GraphQL */ `mutation UpdateUser(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }

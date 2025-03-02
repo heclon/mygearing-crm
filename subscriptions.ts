@@ -44,6 +44,7 @@ export const onCreateAccount = /* GraphQL */ `subscription OnCreateAccount($filt
     }
     phone
     remainingCredits
+    type
     updatedAt
     users {
       nextToken
@@ -72,6 +73,7 @@ export const onCreateAgency = /* GraphQL */ `subscription OnCreateAgency(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -299,6 +301,7 @@ export const onCreateCustomer = /* GraphQL */ `subscription OnCreateCustomer($fi
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -414,6 +417,7 @@ export const onCreateInvestmentPlan = /* GraphQL */ `subscription OnCreateInvest
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -464,6 +468,7 @@ export const onCreateLead = /* GraphQL */ `subscription OnCreateLead($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -498,6 +503,7 @@ export const onCreateLegalEntity = /* GraphQL */ `subscription OnCreateLegalEnti
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -660,6 +666,7 @@ export const onCreatePaymentHistory = /* GraphQL */ `subscription OnCreatePaymen
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -719,6 +726,7 @@ export const onCreateProperty = /* GraphQL */ `subscription OnCreateProperty($fi
     bedrooms
     createdAt
     garage
+    garden
     investmentPlan {
       nextToken
       __typename
@@ -793,6 +801,7 @@ export const onCreatePropertyLoan = /* GraphQL */ `subscription OnCreateProperty
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -826,6 +835,7 @@ export const onCreatePropertyReport = /* GraphQL */ `subscription OnCreateProper
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -937,6 +947,7 @@ export const onCreateSale = /* GraphQL */ `subscription OnCreateSale($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1072,6 +1083,7 @@ export const onCreateUser = /* GraphQL */ `subscription OnCreateUser($filter: Mo
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -1128,6 +1140,7 @@ export const onDeleteAccount = /* GraphQL */ `subscription OnDeleteAccount($filt
     }
     phone
     remainingCredits
+    type
     updatedAt
     users {
       nextToken
@@ -1156,6 +1169,7 @@ export const onDeleteAgency = /* GraphQL */ `subscription OnDeleteAgency(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -1383,6 +1397,7 @@ export const onDeleteCustomer = /* GraphQL */ `subscription OnDeleteCustomer($fi
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -1498,6 +1513,7 @@ export const onDeleteInvestmentPlan = /* GraphQL */ `subscription OnDeleteInvest
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1548,6 +1564,7 @@ export const onDeleteLead = /* GraphQL */ `subscription OnDeleteLead($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1582,6 +1599,7 @@ export const onDeleteLegalEntity = /* GraphQL */ `subscription OnDeleteLegalEnti
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -1744,6 +1762,7 @@ export const onDeletePaymentHistory = /* GraphQL */ `subscription OnDeletePaymen
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -1803,6 +1822,7 @@ export const onDeleteProperty = /* GraphQL */ `subscription OnDeleteProperty($fi
     bedrooms
     createdAt
     garage
+    garden
     investmentPlan {
       nextToken
       __typename
@@ -1877,6 +1897,7 @@ export const onDeletePropertyLoan = /* GraphQL */ `subscription OnDeleteProperty
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1910,6 +1931,7 @@ export const onDeletePropertyReport = /* GraphQL */ `subscription OnDeleteProper
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2021,6 +2043,7 @@ export const onDeleteSale = /* GraphQL */ `subscription OnDeleteSale($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2156,6 +2179,7 @@ export const onDeleteUser = /* GraphQL */ `subscription OnDeleteUser($filter: Mo
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -2212,6 +2236,7 @@ export const onUpdateAccount = /* GraphQL */ `subscription OnUpdateAccount($filt
     }
     phone
     remainingCredits
+    type
     updatedAt
     users {
       nextToken
@@ -2240,6 +2265,7 @@ export const onUpdateAgency = /* GraphQL */ `subscription OnUpdateAgency(
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -2467,6 +2493,7 @@ export const onUpdateCustomer = /* GraphQL */ `subscription OnUpdateCustomer($fi
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -2582,6 +2609,7 @@ export const onUpdateInvestmentPlan = /* GraphQL */ `subscription OnUpdateInvest
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2632,6 +2660,7 @@ export const onUpdateLead = /* GraphQL */ `subscription OnUpdateLead($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2666,6 +2695,7 @@ export const onUpdateLegalEntity = /* GraphQL */ `subscription OnUpdateLegalEnti
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -2828,6 +2858,7 @@ export const onUpdatePaymentHistory = /* GraphQL */ `subscription OnUpdatePaymen
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }
@@ -2887,6 +2918,7 @@ export const onUpdateProperty = /* GraphQL */ `subscription OnUpdateProperty($fi
     bedrooms
     createdAt
     garage
+    garden
     investmentPlan {
       nextToken
       __typename
@@ -2961,6 +2993,7 @@ export const onUpdatePropertyLoan = /* GraphQL */ `subscription OnUpdateProperty
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2994,6 +3027,7 @@ export const onUpdatePropertyReport = /* GraphQL */ `subscription OnUpdateProper
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -3105,6 +3139,7 @@ export const onUpdateSale = /* GraphQL */ `subscription OnUpdateSale($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -3240,6 +3275,7 @@ export const onUpdateUser = /* GraphQL */ `subscription OnUpdateUser($filter: Mo
       name
       phone
       remainingCredits
+      type
       updatedAt
       __typename
     }

@@ -367,6 +367,12 @@ const menuGroups = [
       },
       {
         icon: <UserAccountIcon size={24} color={"white"} />,
+        label: "Account",
+        route: "/account",
+      },
+
+      {
+        icon: <UserAccountIcon size={24} color={"white"} />,
         label: "Membership",
         route: "/membership",
       },

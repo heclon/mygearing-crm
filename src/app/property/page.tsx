@@ -59,7 +59,11 @@ const PropertyPage = () => {
   ) => {
     if (toastRef.current) {
       toastRef.current.show({
-        severity: severity.toLowerCase(),
+        severity: severity.toLowerCase() as
+          | "success"
+          | "info"
+          | "warn"
+          | "error",
         summary: summary,
         detail: detail,
         life: 3000,

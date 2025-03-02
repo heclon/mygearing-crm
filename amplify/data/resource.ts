@@ -462,6 +462,7 @@ const schema = a.schema({
       email: a.string().required(),
       phone: a.string(),
       mobile: a.string(),
+      type: a.enum(["INDIVIDUAL", "COMPANY", "TRUST", "SMSF"]),
       remainingCredits: a.integer(),
       membershipId: a.id(),
       membership: a.belongsTo("Membership", "membershipId"),
