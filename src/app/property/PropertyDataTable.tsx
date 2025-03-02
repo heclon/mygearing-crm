@@ -32,17 +32,13 @@ interface Property {
 interface PropertyDataTableProps {
   properties: Property[];
   loading: boolean;
-  setToastMessage: (message: string) => void;
-  setToastSeverity: (severity: SeverityType) => void;
-  setShowToast: (show: boolean) => void;
+  showToast: (severity: SeverityType, summary: string, detail: string) => void;
 }
 
 const PropertyDataTable: React.FC<PropertyDataTableProps> = ({
   properties,
   loading,
-  setToastMessage,
-  setToastSeverity,
-  setShowToast,
+  showToast,
 }) => {
   const [filters, setFilters] = useState({
     global: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -82,32 +78,20 @@ const PropertyDataTable: React.FC<PropertyDataTableProps> = ({
 
       if (errors) {
         console.error("Errors updating property:", errors);
-        setToastMessage("Error updating Property");
-        setToastSeverity(SeverityType.ERROR);
-        setShowToast(false);
-        setTimeout(() => setShowToast(true), 0);
+        showToast(SeverityType.ERROR, "Error", "Error updating Property");
         return;
       }
 
       console.log("Property updated successfully:", updatedProperty);
 
-      setShowToast(false);
-      setToastMessage("");
-
-      setTimeout(() => {
-        setToastMessage("Property updated successfully!");
-        setToastSeverity(SeverityType.SUCCESS);
-        setShowToast(true);
-      }, 100);
+      showToast(
+        SeverityType.SUCCESS,
+        "Success",
+        "Property updated successfully!",
+      );
     } catch (error) {
       console.error("Error in onRowEditComplete:", error);
-      setShowToast(false);
-      setToastMessage("");
-      setTimeout(() => {
-        setToastMessage("Error updating Property");
-        setToastSeverity(SeverityType.ERROR);
-        setShowToast(true);
-      }, 100);
+      showToast(SeverityType.ERROR, "Error", "Error updating Property");
     }
   };
 
