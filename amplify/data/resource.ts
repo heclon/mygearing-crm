@@ -249,6 +249,7 @@ const schema = a.schema({
       garage: a.integer(),
       balcony: a.boolean(),
       airCon: a.boolean(),
+      garden: a.boolean(),
       openLiving: a.boolean(),
       value: a.float(),
       sizeSquareMeters: a.integer(),

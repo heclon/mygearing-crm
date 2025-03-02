@@ -75,7 +75,7 @@ const menuGroups = [
       {
         icon: <Home05Icon size={24} color={"white"} />,
         label: "Property details",
-        route: "/property-details",
+        route: "/property",
       },
       {
         icon: <DiscoverCircleIcon size={24} color={"white"} />,

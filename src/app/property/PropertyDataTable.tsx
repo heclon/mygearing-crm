@@ -1,0 +1,251 @@
+"use client";
+import React, { useState } from "react";
+import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
+import { Column, ColumnEditorOptions } from "primereact/column";
+import { FilterMatchMode } from "primereact/api";
+import { InputText } from "primereact/inputtext";
+import { generateClient } from "aws-amplify/api";
+import type { Schema } from "../../../amplify/data/resource";
+import { SeverityType } from "@/components/Toast/Basic";
+import { IconField } from "primereact/iconfield";
+import { InputIcon } from "primereact/inputicon";
+import Loader from "@/components/common/Loader";
+
+const client = generateClient<Schema>();
+
+interface Property {
+  propertyId: string;
+  type: "House" | "Apartment" | "Commercial";
+  address: string;
+  bedrooms?: number;
+  bathrooms?: number;
+  parking?: number;
+  garage?: number;
+  balcony: boolean;
+  airCon: boolean;
+  openLiving: boolean;
+  value?: number;
+  sizeSquareMeters?: number;
+  projectId?: string;
+}
+
+interface PropertyDataTableProps {
+  properties: Property[];
+  loading: boolean;
+  setToastMessage: (message: string) => void;
+  setToastSeverity: (severity: SeverityType) => void;
+  setShowToast: (show: boolean) => void;
+}
+
+const PropertyDataTable: React.FC<PropertyDataTableProps> = ({
+  properties,
+  loading,
+  setToastMessage,
+  setToastSeverity,
+  setShowToast,
+}) => {
+  const [filters, setFilters] = useState({
+    global: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    title: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
+    address: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
+    propertyType: { value: null, matchMode: FilterMatchMode.EQUALS },
+    status: { value: null, matchMode: FilterMatchMode.EQUALS },
+  });
+  const [globalFilterValue, setGlobalFilterValue] = useState("");
+
+  const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
+    if (!properties) return;
+
+    let { newData, index } = e;
+
+    try {
+      const propertyToUpdate = {
+        propertyId: newData.propertyId,
+        type: newData.type,
+        address: newData.address,
+        bedrooms: newData.bedrooms,
+        bathrooms: newData.bathrooms,
+        parking: newData.parking,
+        garage: newData.garage,
+        balcony: newData.balcony,
+        airCon: newData.airCon,
+        openLiving: newData.openLiving,
+        value: newData.value,
+        sizeSquareMeters: newData.sizeSquareMeters,
+        projectId: newData.projectId,
+      };
+
+      console.log("Updating Property:", propertyToUpdate);
+
+      const { data: updatedProperty, errors } =
+        await client.models.Property.update(propertyToUpdate);
+
+      if (errors) {
+        console.error("Errors updating property:", errors);
+        setToastMessage("Error updating Property");
+        setToastSeverity(SeverityType.ERROR);
+        setShowToast(false);
+        setTimeout(() => setShowToast(true), 0);
+        return;
+      }
+
+      console.log("Property updated successfully:", updatedProperty);
+
+      setShowToast(false);
+      setToastMessage("");
+
+      setTimeout(() => {
+        setToastMessage("Property updated successfully!");
+        setToastSeverity(SeverityType.SUCCESS);
+        setShowToast(true);
+      }, 100);
+    } catch (error) {
+      console.error("Error in onRowEditComplete:", error);
+      setShowToast(false);
+      setToastMessage("");
+      setTimeout(() => {
+        setToastMessage("Error updating Property");
+        setToastSeverity(SeverityType.ERROR);
+        setShowToast(true);
+      }, 100);
+    }
+  };
+
+  const textEditor = (options: ColumnEditorOptions) => {
+    return (
+      <InputText
+        type="text"
+        value={options.value}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+          options.editorCallback!(e.target.value)
+        }
+      />
+    );
+  };
+
+  const onGlobalFilterChange = (e: { target: { value: any } }) => {
+    const value = e.target.value;
+    let _filters = { ...filters };
+
+    _filters["global"].value = value;
+
+    setFilters(_filters);
+    setGlobalFilterValue(value);
+  };
+
+  const renderHeader = () => {
+    return (
+      <div className="justify-content-end flex">
+        <IconField iconPosition="left">
+          <InputIcon className="pi pi-search" />
+          <InputText
+            value={globalFilterValue}
+            onChange={onGlobalFilterChange}
+            placeholder="Keyword Search"
+          />
+        </IconField>
+      </div>
+    );
+  };
+
+  const formatCurrency = (value: number) => {
+    return value.toLocaleString("en-AU", {
+      style: "currency",
+      currency: "AUD",
+    });
+  };
+
+  const priceBodyTemplate = (rowData: Property) => {
+    return formatCurrency(rowData.value || 0);
+  };
+
+  const header = renderHeader();
+
+  return (
+    <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+      <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
+        <h3 className="font-medium text-black dark:text-white">
+          Property Management
+        </h3>
+      </div>
+      <div className="p-4">
+        {loading ? (
+          <div className="flex h-80 items-center justify-center">
+            <Loader />
+          </div>
+        ) : (
+          <DataTable
+            value={properties}
+            dataKey="propertyId"
+            editMode="row"
+            filters={filters}
+            globalFilterFields={[
+              "type",
+              "address",
+              "value",
+              "bedrooms",
+              "bathrooms",
+            ]}
+            emptyMessage="No properties found."
+            filterDisplay="row"
+            header={header}
+            removableSort
+            stripedRows
+            showGridlines
+            className="w-full"
+            paginator
+            rows={10}
+            rowsPerPageOptions={[5, 10, 25, 50]}
+            onRowEditComplete={onRowEditComplete}
+            tableStyle={{ minWidth: "50rem" }}
+          >
+            <Column
+              field="type"
+              header="Type"
+              sortable
+              editor={(options) => textEditor(options)}
+            ></Column>
+            <Column
+              field="address"
+              header="Address"
+              sortable
+              editor={(options) => textEditor(options)}
+            ></Column>
+            <Column
+              field="value"
+              header="Value"
+              sortable
+              body={priceBodyTemplate}
+              editor={(options) => textEditor(options)}
+            ></Column>
+            <Column
+              field="bedrooms"
+              header="Beds"
+              sortable
+              editor={(options) => textEditor(options)}
+            ></Column>
+            <Column
+              field="bathrooms"
+              header="Baths"
+              sortable
+              editor={(options) => textEditor(options)}
+            ></Column>
+            <Column
+              field="sizeSquareMeters"
+              header="Size (m²)"
+              sortable
+              editor={(options) => textEditor(options)}
+            ></Column>
+            <Column
+              rowEditor
+              headerStyle={{ width: "10%", minWidth: "8rem" }}
+              bodyStyle={{ textAlign: "center" }}
+            ></Column>
+          </DataTable>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default PropertyDataTable;

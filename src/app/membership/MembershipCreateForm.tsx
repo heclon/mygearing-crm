@@ -135,7 +135,7 @@ const MembershipCreateForm: React.FC<MembershipCreateFormProps> = ({
           className="flex flex-col gap-5.5 p-6.5"
           onSubmit={handleSubmit}
         >
-          <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-3">
             <div>
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                 Type
@@ -178,7 +178,6 @@ const MembershipCreateForm: React.FC<MembershipCreateFormProps> = ({
                 mode="currency"
                 currency="AUD"
                 locale="en-AU"
-                // className={getInputClassName("priceAUD")}
               />
               {touched.priceAUD && errors.priceAUD && (
                 <span className="text-sm text-danger">{errors.priceAUD}</span>
@@ -200,7 +199,6 @@ const MembershipCreateForm: React.FC<MembershipCreateFormProps> = ({
                   });
                 }}
                 onBlur={() => handleBlur("credits")}
-                // className={getInputClassName("credits")}
               />
               {touched.credits && errors.credits && (
                 <span className="text-sm text-danger">{errors.credits}</span>
