@@ -11,9 +11,6 @@ export interface DeveloperCreateFormInputValues {
   phone: string;
   email: string;
   website?: string;
-  foundedYear?: number;
-  active: boolean;
-  logoUrl?: string;
 }
 
 interface DeveloperCreateFormProps {
@@ -33,13 +30,6 @@ const validateField = (fieldName: string, value: any) => {
           : "";
     case "phone":
       return !value ? "Phone is required" : "";
-    case "foundedYear":
-      if (!value) return "";
-      const year = parseInt(value);
-      const currentYear = new Date().getFullYear();
-      return isNaN(year) || year < 1800 || year > currentYear
-        ? `Year must be between 1800 and ${currentYear}`
-        : "";
     default:
       return "";
   }
@@ -56,9 +46,6 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
     phone: "",
     email: "",
     website: "",
-    foundedYear: undefined,
-    active: true,
-    logoUrl: "",
   });
 
   const [loading, setLoading] = useState<boolean>(false);
@@ -118,9 +105,6 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
         phone: "",
         email: "",
         website: "",
-        foundedYear: undefined,
-        active: true,
-        logoUrl: "",
       });
       setTouched({
         name: false,
@@ -241,36 +225,6 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
             </div>
           </div>
 
-          <div className="mb-4.5">
-            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-              Logo URL
-            </label>
-            <InputText
-              value={formValues.logoUrl}
-              onChange={(e) => {
-                setFormValues({ ...formValues, logoUrl: e.target.value });
-              }}
-              className={getInputClassName("logoUrl")}
-            />
-          </div>
-
-          <div className="mb-6 flex items-center">
-            <label className="flex cursor-pointer select-none items-center">
-              <div className="relative">
-                <Checkbox
-                  checked={formValues.active}
-                  onChange={(e) =>
-                    setFormValues({
-                      ...formValues,
-                      active: e.checked || false,
-                    })
-                  }
-                />
-              </div>
-              <span className="ml-2">Active Developer</span>
-            </label>
-          </div>
-
           <div className="flex justify-end gap-4.5">
             <button
               type="button"
@@ -279,11 +233,7 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
                   name: "",
                   email: "",
                   phone: "",
-                  description: "",
                   website: "",
-                  foundedYear: undefined,
-                  active: true,
-                  logoUrl: "",
                 })
               }
               className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"

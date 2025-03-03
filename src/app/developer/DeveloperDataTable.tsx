@@ -20,9 +20,6 @@ interface Developer {
   phone: string;
   email: string;
   website?: string;
-  foundedYear?: number;
-  active: boolean;
-  logoUrl?: string;
 }
 
 interface DeveloperDataTableProps {
@@ -184,18 +181,6 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
               header="Website"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
-            <Column
-              field="foundedYear"
-              header="Founded"
-              sortable
-              editor={(options) => textEditor(options)}
-            ></Column>
-            <Column
-              field="active"
-              header="Active"
-              body={activeBodyTemplate}
-              sortable
             ></Column>
             <Column
               rowEditor
