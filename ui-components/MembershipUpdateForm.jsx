@@ -15,7 +15,7 @@ import { updateMembership } from "./graphql/mutations";
 const client = generateClient();
 export default function MembershipUpdateForm(props) {
   const {
-    id: idProp,
+    membershipId: membershipIdProp,
     membership: membershipModelProp,
     onSuccess,
     onError,
@@ -52,18 +52,18 @@ export default function MembershipUpdateForm(props) {
     React.useState(membershipModelProp);
   React.useEffect(() => {
     const queryData = async () => {
-      const record = idProp
+      const record = membershipIdProp
         ? (
             await client.graphql({
               query: getMembership.replaceAll("__typename", ""),
-              variables: { id: idProp },
+              variables: { membershipId: membershipIdProp },
             })
           )?.data?.getMembership
         : membershipModelProp;
       setMembershipRecord(record);
     };
     queryData();
-  }, [idProp, membershipModelProp]);
+  }, [membershipIdProp, membershipModelProp]);
   React.useEffect(resetStateValues, [membershipRecord]);
   const validations = {
     membershipId: [{ type: "Required" }],
@@ -134,7 +134,7 @@ export default function MembershipUpdateForm(props) {
             query: updateMembership.replaceAll("__typename", ""),
             variables: {
               input: {
-                id: membershipRecord.id,
+                membershipId: membershipRecord.membershipId,
                 ...modelFields,
               },
             },
@@ -155,7 +155,7 @@ export default function MembershipUpdateForm(props) {
       <TextField
         label="Membership id"
         isRequired={true}
-        isReadOnly={false}
+        isReadOnly={true}
         value={membershipId}
         onChange={(e) => {
           let { value } = e.target;
@@ -207,13 +207,13 @@ export default function MembershipUpdateForm(props) {
         {...getOverrideProps(overrides, "name")}
       >
         <option
-          children="Pro"
-          value="PRO"
+          children="Investor"
+          value="INVESTOR"
           {...getOverrideProps(overrides, "nameoption0")}
         ></option>
         <option
-          children="Team"
-          value="TEAM"
+          children="Agency"
+          value="AGENCY"
           {...getOverrideProps(overrides, "nameoption1")}
         ></option>
         <option
@@ -295,7 +295,7 @@ export default function MembershipUpdateForm(props) {
             event.preventDefault();
             resetStateValues();
           }}
-          isDisabled={!(idProp || membershipModelProp)}
+          isDisabled={!(membershipIdProp || membershipModelProp)}
           {...getOverrideProps(overrides, "ResetButton")}
         ></Button>
         <Flex
@@ -307,7 +307,7 @@ export default function MembershipUpdateForm(props) {
             type="submit"
             variation="primary"
             isDisabled={
-              !(idProp || membershipModelProp) ||
+              !(membershipIdProp || membershipModelProp) ||
               Object.values(errors).some((e) => e?.hasError)
             }
             {...getOverrideProps(overrides, "SubmitButton")}

@@ -35,24 +35,23 @@ const AgencyPage = () => {
     console.log("Starting handleCreateAgency with formData:", formData);
     setIsLoading(true);
     try {
-      const agencyInput = {
+      const result = await client.models.Agency.create({
         agencyId: uuidv4(),
+        accountId: formData?.accountId || "",
         name: formData.name || "",
+        accountType: formData.accountType as
+          | "INDIVIDUAL"
+          | "COMPANY"
+          | "TRUST"
+          | "SMSF",
         email: formData.email || "",
-        phone: formData.phone || "",
-        address: formData.address || "",
         abn: formData.abn || "",
-        parentAgencyId: formData.parentAgencyId || "",
+        phone: formData.phone || "",
+        logo: formData.logo || "",
+        address: formData.address || "",
         isBranch: formData.isBranch || false,
-        // createdAt: new Date().toISOString(),
-        // updatedAt: new Date().toISOString(),
-      };
-
-      console.log("Attempting to create agency with input:", agencyInput);
-      console.log("Client instance:", client);
-      console.log("Client models:", client.models);
-
-      const result = await client.models.Agency.create(agencyInput);
+        parentAgencyId: formData.parentAgencyId || "",
+      });
 
       console.log("Create agency API response:", result);
 

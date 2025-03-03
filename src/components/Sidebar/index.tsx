@@ -18,6 +18,7 @@ import {
   DiscoverCircleIcon,
   AccountSetting01Icon,
   SaleTag01Icon,
+  UserAccountIcon,
 } from "hugeicons-react";
 
 interface SidebarProps {
@@ -74,7 +75,7 @@ const menuGroups = [
       {
         icon: <Home05Icon size={24} color={"white"} />,
         label: "Property details",
-        route: "/property-details",
+        route: "/property",
       },
       {
         icon: <DiscoverCircleIcon size={24} color={"white"} />,
@@ -149,23 +150,23 @@ const menuGroups = [
       },
       {
         icon: <WorkHistoryIcon size={24} color={"white"} />,
-        label: "Agents",
-        route: "agents",
+        label: "Agent",
+        route: "/agent",
       },
       {
         icon: <WorkHistoryIcon size={24} color={"white"} />,
-        label: "Todos",
-        route: "todo",
+        label: "Todo",
+        route: "/todo",
       },
       {
         icon: <AccountSetting01Icon size={24} color={"white"} />,
-        label: "Developers",
-        route: "/developers",
+        label: "Developer",
+        route: "/developer",
       },
       {
         icon: <SaleTag01Icon size={24} color={"white"} />,
-        label: "Projects",
-        route: "/projects",
+        label: "Project",
+        route: "/project",
       },
     ],
   },
@@ -363,6 +364,17 @@ const menuGroups = [
         ),
         label: "Settings",
         route: "/settings",
+      },
+      {
+        icon: <UserAccountIcon size={24} color={"white"} />,
+        label: "Account",
+        route: "/account",
+      },
+
+      {
+        icon: <UserAccountIcon size={24} color={"white"} />,
+        label: "Membership",
+        route: "/membership",
       },
       {
         icon: (

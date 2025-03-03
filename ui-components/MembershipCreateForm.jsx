@@ -187,13 +187,13 @@ export default function MembershipCreateForm(props) {
         {...getOverrideProps(overrides, "name")}
       >
         <option
-          children="Pro"
-          value="PRO"
+          children="Investor"
+          value="INVESTOR"
           {...getOverrideProps(overrides, "nameoption0")}
         ></option>
         <option
-          children="Team"
-          value="TEAM"
+          children="Agency"
+          value="AGENCY"
           {...getOverrideProps(overrides, "nameoption1")}
         ></option>
         <option

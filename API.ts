@@ -6,11 +6,11 @@ export type Account = {
   __typename: "Account",
   abn?: string | null,
   accountId: string,
+  accountType?: AccountAccountType | null,
   agencies?: ModelAgencyConnection | null,
   createdAt: string,
   customers?: ModelCustomerConnection | null,
   email: string,
-  id: string,
   legalEntities?: ModelLegalEntityConnection | null,
   membership?: Membership | null,
   membershipId?: string | null,
@@ -22,6 +22,14 @@ export type Account = {
   updatedAt: string,
   users?: ModelUserConnection | null,
 };
+
+export enum AccountAccountType {
+  COMPANY = "COMPANY",
+  INDIVIDUAL = "INDIVIDUAL",
+  SMSF = "SMSF",
+  TRUST = "TRUST",
+}
+
 
 export type ModelAgencyConnection = {
   __typename: "ModelAgencyConnection",
@@ -42,6 +50,7 @@ export type Agency = {
   isBranch?: boolean | null,
   logo?: string | null,
   name: string,
+  owner?: string | null,
   parentAgencyId?: string | null,
   phone: string,
   updatedAt: string,
@@ -133,6 +142,7 @@ export type Property = {
   bedrooms?: number | null,
   createdAt: string,
   garage?: number | null,
+  garden?: boolean | null,
   investmentPlan?: ModelInvestmentPlanConnection | null,
   leads?: ModelLeadConnection | null,
   openLiving?: boolean | null,
@@ -217,11 +227,11 @@ export type Customer = {
   createdAt: string,
   customerId: string,
   email: string,
-  fullName?: string | null,
+  fullName: string,
   investmentPlan?: InvestmentPlan | null,
   legalEntity?: LegalEntity | null,
   legalEntityId?: string | null,
-  mobile?: string | null,
+  mobile: string,
   phone?: string | null,
   updatedAt: string,
 };
@@ -297,7 +307,6 @@ export type ModelPropertyLoanConnection = {
 export type PropertyLoan = {
   __typename: "PropertyLoan",
   createdAt: string,
-  id: string,
   loan?: Loan | null,
   loanId?: string | null,
   property?: Property | null,
@@ -313,7 +322,6 @@ export type Loan = {
   fixedInterestRate?: number | null,
   fixedInterestRateExpiration?: string | null,
   floatingInterestRate?: number | null,
-  id: string,
   lender?: Lender | null,
   lenderId?: string | null,
   lmi?: number | null,
@@ -356,7 +364,6 @@ export type ModelLoanRepaymentConnection = {
 export type LoanRepayment = {
   __typename: "LoanRepayment",
   createdAt: string,
-  id: string,
   interest: number,
   interestOnly: number,
   loan?: Loan | null,
@@ -376,7 +383,6 @@ export type ModelPropertyReportConnection = {
 export type PropertyReport = {
   __typename: "PropertyReport",
   createdAt: string,
-  id: string,
   property?: Property | null,
   propertyId?: string | null,
   propertyReportId: string,
@@ -399,7 +405,6 @@ export type RentalExpense = {
   createdAt: string,
   expense?: string | null,
   frequency?: string | null,
-  id: string,
   propertyReport?: PropertyReport | null,
   propertyReportId?: string | null,
   rentalExpenseId: string,
@@ -417,7 +422,6 @@ export type RentalIncome = {
   createdAt: string,
   fee?: number | null,
   grossIncome?: number | null,
-  id: string,
   netIncome?: number | null,
   propertyReport?: PropertyReport | null,
   propertyReportId?: string | null,
@@ -434,7 +438,6 @@ export type ModelTotalMonthlyPaymentConnection = {
 export type TotalMonthlyPayment = {
   __typename: "TotalMonthlyPayment",
   createdAt: string,
-  id: string,
   interest?: number | null,
   principal?: number | null,
   propertyReport?: PropertyReport | null,
@@ -457,7 +460,6 @@ export type UpfrontCost = {
   createdAt: string,
   deposit?: number | null,
   engagementFee?: number | null,
-  id: string,
   petsAndBuildingReport?: number | null,
   propertyReport?: PropertyReport | null,
   propertyReportId?: string | null,
@@ -505,7 +507,6 @@ export type Membership = {
   accounts?: ModelAccountConnection | null,
   createdAt: string,
   credits?: number | null,
-  id: string,
   membershipId: string,
   name?: MembershipName | null,
   priceAUD: number,
@@ -519,9 +520,9 @@ export type ModelAccountConnection = {
 };
 
 export enum MembershipName {
+  AGENCY = "AGENCY",
   BUSINESS = "BUSINESS",
-  PRO = "PRO",
-  TEAM = "TEAM",
+  INVESTOR = "INVESTOR",
 }
 
 
@@ -538,7 +539,6 @@ export type PaymentHistory = {
   amount: number,
   createdAt: string,
   date: string,
-  id: string,
   paid: boolean,
   paymentHistoryId: string,
   updatedAt: string,
@@ -566,21 +566,21 @@ export type User = {
 };
 
 export enum UserRole {
-  ADMIN = "ADMIN",
-  CUSTOMER = "CUSTOMER",
-  MANAGER = "MANAGER",
+  ADMINISTRATORS = "ADMINISTRATORS",
+  AGENTS = "AGENTS",
+  CUSTOMERS = "CUSTOMERS",
+  MANAGERS = "MANAGERS",
 }
 
 
 export type Broker = {
   __typename: "Broker",
   abn?: string | null,
-  brokerId?: string | null,
+  brokerId: string,
   brokerage?: Brokerage | null,
   brokerageId?: string | null,
   createdAt: string,
   email?: string | null,
-  id: string,
   mobile?: string | null,
   name: string,
   phone?: string | null,
@@ -591,11 +591,10 @@ export type Brokerage = {
   __typename: "Brokerage",
   abn?: string | null,
   account?: string | null,
-  brokerageId?: string | null,
+  brokerageId: string,
   brokers?: ModelBrokerConnection | null,
   createdAt: string,
   email?: string | null,
-  id: string,
   mobile?: string | null,
   name: string,
   phone?: string | null,
@@ -623,6 +622,7 @@ export type Todo = {
 export type ModelAccountFilterInput = {
   abn?: ModelStringInput | null,
   accountId?: ModelIDInput | null,
+  accountType?: ModelAccountAccountTypeInput | null,
   and?: Array< ModelAccountFilterInput | null > | null,
   createdAt?: ModelStringInput | null,
   email?: ModelStringInput | null,
@@ -693,6 +693,11 @@ export type ModelIDInput = {
   size?: ModelSizeInput | null,
 };
 
+export type ModelAccountAccountTypeInput = {
+  eq?: AccountAccountType | null,
+  ne?: AccountAccountType | null,
+};
+
 export type ModelIntInput = {
   attributeExists?: boolean | null,
   attributeType?: ModelAttributeTypes | null,
@@ -704,6 +709,12 @@ export type ModelIntInput = {
   lt?: number | null,
   ne?: number | null,
 };
+
+export enum ModelSortDirection {
+  ASC = "ASC",
+  DESC = "DESC",
+}
+
 
 export type ModelAgencyFilterInput = {
   abn?: ModelStringInput | null,
@@ -719,6 +730,7 @@ export type ModelAgencyFilterInput = {
   name?: ModelStringInput | null,
   not?: ModelAgencyFilterInput | null,
   or?: Array< ModelAgencyFilterInput | null > | null,
+  owner?: ModelStringInput | null,
   parentAgencyId?: ModelIDInput | null,
   phone?: ModelStringInput | null,
   updatedAt?: ModelStringInput | null,
@@ -730,12 +742,6 @@ export type ModelBooleanInput = {
   eq?: boolean | null,
   ne?: boolean | null,
 };
-
-export enum ModelSortDirection {
-  ASC = "ASC",
-  DESC = "DESC",
-}
-
 
 export type ModelAgentFilterInput = {
   agencyId?: ModelIDInput | null,
@@ -1044,6 +1050,7 @@ export type ModelPropertyFilterInput = {
   bedrooms?: ModelIntInput | null,
   createdAt?: ModelStringInput | null,
   garage?: ModelIntInput | null,
+  garden?: ModelBooleanInput | null,
   id?: ModelIDInput | null,
   not?: ModelPropertyFilterInput | null,
   openLiving?: ModelBooleanInput | null,
@@ -1219,7 +1226,7 @@ export type ModelUserRoleInput = {
 
 export type ModelAccountConditionInput = {
   abn?: ModelStringInput | null,
-  accountId?: ModelIDInput | null,
+  accountType?: ModelAccountAccountTypeInput | null,
   and?: Array< ModelAccountConditionInput | null > | null,
   createdAt?: ModelStringInput | null,
   email?: ModelStringInput | null,
@@ -1236,8 +1243,8 @@ export type ModelAccountConditionInput = {
 export type CreateAccountInput = {
   abn?: string | null,
   accountId: string,
+  accountType?: AccountAccountType | null,
   email: string,
-  id?: string | null,
   membershipId?: string | null,
   mobile?: string | null,
   name: string,
@@ -1257,6 +1264,7 @@ export type ModelAgencyConditionInput = {
   name?: ModelStringInput | null,
   not?: ModelAgencyConditionInput | null,
   or?: Array< ModelAgencyConditionInput | null > | null,
+  owner?: ModelStringInput | null,
   parentAgencyId?: ModelIDInput | null,
   phone?: ModelStringInput | null,
   updatedAt?: ModelStringInput | null,
@@ -1342,7 +1350,6 @@ export type CreateAssignmentInput = {
 export type ModelBrokerConditionInput = {
   abn?: ModelStringInput | null,
   and?: Array< ModelBrokerConditionInput | null > | null,
-  brokerId?: ModelIDInput | null,
   brokerageId?: ModelIDInput | null,
   createdAt?: ModelStringInput | null,
   email?: ModelStringInput | null,
@@ -1356,10 +1363,9 @@ export type ModelBrokerConditionInput = {
 
 export type CreateBrokerInput = {
   abn?: string | null,
-  brokerId?: string | null,
+  brokerId: string,
   brokerageId?: string | null,
   email?: string | null,
-  id?: string | null,
   mobile?: string | null,
   name: string,
   phone?: string | null,
@@ -1369,7 +1375,6 @@ export type ModelBrokerageConditionInput = {
   abn?: ModelStringInput | null,
   account?: ModelStringInput | null,
   and?: Array< ModelBrokerageConditionInput | null > | null,
-  brokerageId?: ModelIDInput | null,
   createdAt?: ModelStringInput | null,
   email?: ModelStringInput | null,
   mobile?: ModelStringInput | null,
@@ -1383,9 +1388,8 @@ export type ModelBrokerageConditionInput = {
 export type CreateBrokerageInput = {
   abn?: string | null,
   account?: string | null,
-  brokerageId?: string | null,
+  brokerageId: string,
   email?: string | null,
-  id?: string | null,
   mobile?: string | null,
   name: string,
   phone?: string | null,
@@ -1429,9 +1433,9 @@ export type CreateCustomerInput = {
   accountId?: string | null,
   customerId: string,
   email: string,
-  fullName?: string | null,
+  fullName: string,
   legalEntityId?: string | null,
-  mobile?: string | null,
+  mobile: string,
   phone?: string | null,
 };
 
@@ -1556,7 +1560,6 @@ export type ModelLoanConditionInput = {
   floatingInterestRate?: ModelFloatInput | null,
   lenderId?: ModelIDInput | null,
   lmi?: ModelFloatInput | null,
-  loanId?: ModelIDInput | null,
   monthlyPayment?: ModelFloatInput | null,
   not?: ModelLoanConditionInput | null,
   or?: Array< ModelLoanConditionInput | null > | null,
@@ -1571,7 +1574,6 @@ export type CreateLoanInput = {
   fixedInterestRate?: number | null,
   fixedInterestRateExpiration?: string | null,
   floatingInterestRate?: number | null,
-  id?: string | null,
   lenderId?: string | null,
   lmi?: number | null,
   loanId: string,
@@ -1587,7 +1589,6 @@ export type ModelLoanRepaymentConditionInput = {
   interest?: ModelFloatInput | null,
   interestOnly?: ModelFloatInput | null,
   loanId?: ModelIDInput | null,
-  loanRepaymentId?: ModelIDInput | null,
   monthlyPayment?: ModelFloatInput | null,
   not?: ModelLoanRepaymentConditionInput | null,
   or?: Array< ModelLoanRepaymentConditionInput | null > | null,
@@ -1596,7 +1597,6 @@ export type ModelLoanRepaymentConditionInput = {
 };
 
 export type CreateLoanRepaymentInput = {
-  id?: string | null,
   interest: number,
   interestOnly: number,
   loanId?: string | null,
@@ -1609,7 +1609,6 @@ export type ModelMembershipConditionInput = {
   and?: Array< ModelMembershipConditionInput | null > | null,
   createdAt?: ModelStringInput | null,
   credits?: ModelIntInput | null,
-  membershipId?: ModelIDInput | null,
   name?: ModelMembershipNameInput | null,
   not?: ModelMembershipConditionInput | null,
   or?: Array< ModelMembershipConditionInput | null > | null,
@@ -1619,7 +1618,6 @@ export type ModelMembershipConditionInput = {
 
 export type CreateMembershipInput = {
   credits?: number | null,
-  id?: string | null,
   membershipId: string,
   name?: MembershipName | null,
   priceAUD: number,
@@ -1634,7 +1632,6 @@ export type ModelPaymentHistoryConditionInput = {
   not?: ModelPaymentHistoryConditionInput | null,
   or?: Array< ModelPaymentHistoryConditionInput | null > | null,
   paid?: ModelBooleanInput | null,
-  paymentHistoryId?: ModelIDInput | null,
   updatedAt?: ModelStringInput | null,
 };
 
@@ -1642,7 +1639,6 @@ export type CreatePaymentHistoryInput = {
   accountId: string,
   amount: number,
   date: string,
-  id?: string | null,
   paid: boolean,
   paymentHistoryId: string,
 };
@@ -1674,6 +1670,7 @@ export type ModelPropertyConditionInput = {
   bedrooms?: ModelIntInput | null,
   createdAt?: ModelStringInput | null,
   garage?: ModelIntInput | null,
+  garden?: ModelBooleanInput | null,
   not?: ModelPropertyConditionInput | null,
   openLiving?: ModelBooleanInput | null,
   or?: Array< ModelPropertyConditionInput | null > | null,
@@ -1692,6 +1689,7 @@ export type CreatePropertyInput = {
   bathrooms?: number | null,
   bedrooms?: number | null,
   garage?: number | null,
+  garden?: boolean | null,
   openLiving?: boolean | null,
   parking?: number | null,
   projectId?: string | null,
@@ -1708,12 +1706,10 @@ export type ModelPropertyLoanConditionInput = {
   not?: ModelPropertyLoanConditionInput | null,
   or?: Array< ModelPropertyLoanConditionInput | null > | null,
   propertyId?: ModelIDInput | null,
-  propertyLoanId?: ModelIDInput | null,
   updatedAt?: ModelStringInput | null,
 };
 
 export type CreatePropertyLoanInput = {
-  id?: string | null,
   loanId?: string | null,
   propertyId?: string | null,
   propertyLoanId: string,
@@ -1725,12 +1721,10 @@ export type ModelPropertyReportConditionInput = {
   not?: ModelPropertyReportConditionInput | null,
   or?: Array< ModelPropertyReportConditionInput | null > | null,
   propertyId?: ModelIDInput | null,
-  propertyReportId?: ModelIDInput | null,
   updatedAt?: ModelStringInput | null,
 };
 
 export type CreatePropertyReportInput = {
-  id?: string | null,
   propertyId?: string | null,
   propertyReportId: string,
 };
@@ -1744,7 +1738,6 @@ export type ModelRentalExpenseConditionInput = {
   not?: ModelRentalExpenseConditionInput | null,
   or?: Array< ModelRentalExpenseConditionInput | null > | null,
   propertyReportId?: ModelIDInput | null,
-  rentalExpenseId?: ModelIDInput | null,
   updatedAt?: ModelStringInput | null,
 };
 
@@ -1752,7 +1745,6 @@ export type CreateRentalExpenseInput = {
   amount?: number | null,
   expense?: string | null,
   frequency?: string | null,
-  id?: string | null,
   propertyReportId?: string | null,
   rentalExpenseId: string,
 };
@@ -1766,14 +1758,12 @@ export type ModelRentalIncomeConditionInput = {
   not?: ModelRentalIncomeConditionInput | null,
   or?: Array< ModelRentalIncomeConditionInput | null > | null,
   propertyReportId?: ModelIDInput | null,
-  rentalIncomeId?: ModelIDInput | null,
   updatedAt?: ModelStringInput | null,
 };
 
 export type CreateRentalIncomeInput = {
   fee?: number | null,
   grossIncome?: number | null,
-  id?: string | null,
   netIncome?: number | null,
   propertyReportId?: string | null,
   rentalIncomeId: string,
@@ -1853,12 +1843,10 @@ export type ModelTotalMonthlyPaymentConditionInput = {
   principal?: ModelFloatInput | null,
   propertyReportId?: ModelIDInput | null,
   total?: ModelFloatInput | null,
-  totalMonthlyPaymentId?: ModelIDInput | null,
   updatedAt?: ModelStringInput | null,
 };
 
 export type CreateTotalMonthlyPaymentInput = {
-  id?: string | null,
   interest?: number | null,
   principal?: number | null,
   propertyReportId?: string | null,
@@ -1880,7 +1868,6 @@ export type ModelUpfrontCostConditionInput = {
   stampDuty?: ModelFloatInput | null,
   strataReport?: ModelFloatInput | null,
   updatedAt?: ModelStringInput | null,
-  upfrontCostId?: ModelIDInput | null,
 };
 
 export type CreateUpfrontCostInput = {
@@ -1888,7 +1875,6 @@ export type CreateUpfrontCostInput = {
   conveyancing?: number | null,
   deposit?: number | null,
   engagementFee?: number | null,
-  id?: string | null,
   petsAndBuildingReport?: number | null,
   propertyReportId?: string | null,
   stampDuty?: number | null,
@@ -1923,7 +1909,7 @@ export type CreateUserInput = {
 };
 
 export type DeleteAccountInput = {
-  id: string,
+  accountId: string,
 };
 
 export type DeleteAgencyInput = {
@@ -1943,11 +1929,11 @@ export type DeleteAssignmentInput = {
 };
 
 export type DeleteBrokerInput = {
-  id: string,
+  brokerId: string,
 };
 
 export type DeleteBrokerageInput = {
-  id: string,
+  brokerageId: string,
 };
 
 export type DeleteCommentInput = {
@@ -1979,19 +1965,19 @@ export type DeleteLenderInput = {
 };
 
 export type DeleteLoanInput = {
-  id: string,
+  loanId: string,
 };
 
 export type DeleteLoanRepaymentInput = {
-  id: string,
+  loanRepaymentId: string,
 };
 
 export type DeleteMembershipInput = {
-  id: string,
+  membershipId: string,
 };
 
 export type DeletePaymentHistoryInput = {
-  id: string,
+  paymentHistoryId: string,
 };
 
 export type DeleteProjectInput = {
@@ -2003,19 +1989,19 @@ export type DeletePropertyInput = {
 };
 
 export type DeletePropertyLoanInput = {
-  id: string,
+  propertyLoanId: string,
 };
 
 export type DeletePropertyReportInput = {
-  id: string,
+  propertyReportId: string,
 };
 
 export type DeleteRentalExpenseInput = {
-  id: string,
+  rentalExpenseId: string,
 };
 
 export type DeleteRentalIncomeInput = {
-  id: string,
+  rentalIncomeId: string,
 };
 
 export type DeleteSaleInput = {
@@ -2031,11 +2017,11 @@ export type DeleteTodoInput = {
 };
 
 export type DeleteTotalMonthlyPaymentInput = {
-  id: string,
+  totalMonthlyPaymentId: string,
 };
 
 export type DeleteUpfrontCostInput = {
-  id: string,
+  upfrontCostId: string,
 };
 
 export type DeleteUserInput = {
@@ -2044,9 +2030,9 @@ export type DeleteUserInput = {
 
 export type UpdateAccountInput = {
   abn?: string | null,
-  accountId?: string | null,
+  accountId: string,
+  accountType?: AccountAccountType | null,
   email?: string | null,
-  id: string,
   membershipId?: string | null,
   mobile?: string | null,
   name?: string | null,
@@ -2095,10 +2081,9 @@ export type UpdateAssignmentInput = {
 
 export type UpdateBrokerInput = {
   abn?: string | null,
-  brokerId?: string | null,
+  brokerId: string,
   brokerageId?: string | null,
   email?: string | null,
-  id: string,
   mobile?: string | null,
   name?: string | null,
   phone?: string | null,
@@ -2107,9 +2092,8 @@ export type UpdateBrokerInput = {
 export type UpdateBrokerageInput = {
   abn?: string | null,
   account?: string | null,
-  brokerageId?: string | null,
+  brokerageId: string,
   email?: string | null,
-  id: string,
   mobile?: string | null,
   name?: string | null,
   phone?: string | null,
@@ -2184,10 +2168,9 @@ export type UpdateLoanInput = {
   fixedInterestRate?: number | null,
   fixedInterestRateExpiration?: string | null,
   floatingInterestRate?: number | null,
-  id: string,
   lenderId?: string | null,
   lmi?: number | null,
-  loanId?: string | null,
+  loanId: string,
   monthlyPayment?: number | null,
   type?: string | null,
   value?: number | null,
@@ -2195,19 +2178,17 @@ export type UpdateLoanInput = {
 };
 
 export type UpdateLoanRepaymentInput = {
-  id: string,
   interest?: number | null,
   interestOnly?: number | null,
   loanId?: string | null,
-  loanRepaymentId?: string | null,
+  loanRepaymentId: string,
   monthlyPayment?: number | null,
   principalPlusInterest?: number | null,
 };
 
 export type UpdateMembershipInput = {
   credits?: number | null,
-  id: string,
-  membershipId?: string | null,
+  membershipId: string,
   name?: MembershipName | null,
   priceAUD?: number | null,
 };
@@ -2216,9 +2197,8 @@ export type UpdatePaymentHistoryInput = {
   accountId?: string | null,
   amount?: number | null,
   date?: string | null,
-  id: string,
   paid?: boolean | null,
-  paymentHistoryId?: string | null,
+  paymentHistoryId: string,
 };
 
 export type UpdateProjectInput = {
@@ -2235,6 +2215,7 @@ export type UpdatePropertyInput = {
   bathrooms?: number | null,
   bedrooms?: number | null,
   garage?: number | null,
+  garden?: boolean | null,
   openLiving?: boolean | null,
   parking?: number | null,
   projectId?: string | null,
@@ -2245,34 +2226,30 @@ export type UpdatePropertyInput = {
 };
 
 export type UpdatePropertyLoanInput = {
-  id: string,
   loanId?: string | null,
   propertyId?: string | null,
-  propertyLoanId?: string | null,
+  propertyLoanId: string,
 };
 
 export type UpdatePropertyReportInput = {
-  id: string,
   propertyId?: string | null,
-  propertyReportId?: string | null,
+  propertyReportId: string,
 };
 
 export type UpdateRentalExpenseInput = {
   amount?: number | null,
   expense?: string | null,
   frequency?: string | null,
-  id: string,
   propertyReportId?: string | null,
-  rentalExpenseId?: string | null,
+  rentalExpenseId: string,
 };
 
 export type UpdateRentalIncomeInput = {
   fee?: number | null,
   grossIncome?: number | null,
-  id: string,
   netIncome?: number | null,
   propertyReportId?: string | null,
-  rentalIncomeId?: string | null,
+  rentalIncomeId: string,
 };
 
 export type UpdateSaleInput = {
@@ -2302,12 +2279,11 @@ export type UpdateTodoInput = {
 };
 
 export type UpdateTotalMonthlyPaymentInput = {
-  id: string,
   interest?: number | null,
   principal?: number | null,
   propertyReportId?: string | null,
   total?: number | null,
-  totalMonthlyPaymentId?: string | null,
+  totalMonthlyPaymentId: string,
 };
 
 export type UpdateUpfrontCostInput = {
@@ -2315,12 +2291,11 @@ export type UpdateUpfrontCostInput = {
   conveyancing?: number | null,
   deposit?: number | null,
   engagementFee?: number | null,
-  id: string,
   petsAndBuildingReport?: number | null,
   propertyReportId?: string | null,
   stampDuty?: number | null,
   strataReport?: number | null,
-  upfrontCostId?: string | null,
+  upfrontCostId: string,
 };
 
 export type UpdateUserInput = {
@@ -2337,6 +2312,7 @@ export type UpdateUserInput = {
 export type ModelSubscriptionAccountFilterInput = {
   abn?: ModelSubscriptionStringInput | null,
   accountId?: ModelSubscriptionIDInput | null,
+  accountType?: ModelSubscriptionStringInput | null,
   and?: Array< ModelSubscriptionAccountFilterInput | null > | null,
   createdAt?: ModelSubscriptionStringInput | null,
   email?: ModelSubscriptionStringInput | null,
@@ -2405,6 +2381,7 @@ export type ModelSubscriptionAgencyFilterInput = {
   logo?: ModelSubscriptionStringInput | null,
   name?: ModelSubscriptionStringInput | null,
   or?: Array< ModelSubscriptionAgencyFilterInput | null > | null,
+  owner?: ModelStringInput | null,
   parentAgencyId?: ModelSubscriptionIDInput | null,
   phone?: ModelSubscriptionStringInput | null,
   updatedAt?: ModelSubscriptionStringInput | null,
@@ -2676,6 +2653,7 @@ export type ModelSubscriptionPropertyFilterInput = {
   bedrooms?: ModelSubscriptionIntInput | null,
   createdAt?: ModelSubscriptionStringInput | null,
   garage?: ModelSubscriptionIntInput | null,
+  garden?: ModelSubscriptionBooleanInput | null,
   id?: ModelSubscriptionIDInput | null,
   openLiving?: ModelSubscriptionBooleanInput | null,
   or?: Array< ModelSubscriptionPropertyFilterInput | null > | null,
@@ -2823,7 +2801,7 @@ export type ModelSubscriptionUserFilterInput = {
 };
 
 export type GetAccountQueryVariables = {
-  id: string,
+  accountId: string,
 };
 
 export type GetAccountQuery = {
@@ -2831,6 +2809,7 @@ export type GetAccountQuery = {
     __typename: "Account",
     abn?: string | null,
     accountId: string,
+    accountType?: AccountAccountType | null,
     agencies?:  {
       __typename: "ModelAgencyConnection",
       nextToken?: string | null,
@@ -2841,7 +2820,6 @@ export type GetAccountQuery = {
       nextToken?: string | null,
     } | null,
     email: string,
-    id: string,
     legalEntities?:  {
       __typename: "ModelLegalEntityConnection",
       nextToken?: string | null,
@@ -2850,7 +2828,6 @@ export type GetAccountQuery = {
       __typename: "Membership",
       createdAt: string,
       credits?: number | null,
-      id: string,
       membershipId: string,
       name?: MembershipName | null,
       priceAUD: number,
@@ -2885,9 +2862,9 @@ export type GetAgencyQuery = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -2907,6 +2884,7 @@ export type GetAgencyQuery = {
     isBranch?: boolean | null,
     logo?: string | null,
     name: string,
+    owner?: string | null,
     parentAgencyId?: string | null,
     phone: string,
     updatedAt: string,
@@ -2931,6 +2909,7 @@ export type GetAgentQuery = {
       isBranch?: boolean | null,
       logo?: string | null,
       name: string,
+      owner?: string | null,
       parentAgencyId?: string | null,
       phone: string,
       updatedAt: string,
@@ -3025,22 +3004,21 @@ export type GetAssignmentQuery = {
 };
 
 export type GetBrokerQueryVariables = {
-  id: string,
+  brokerId: string,
 };
 
 export type GetBrokerQuery = {
   getBroker?:  {
     __typename: "Broker",
     abn?: string | null,
-    brokerId?: string | null,
+    brokerId: string,
     brokerage?:  {
       __typename: "Brokerage",
       abn?: string | null,
       account?: string | null,
-      brokerageId?: string | null,
+      brokerageId: string,
       createdAt: string,
       email?: string | null,
-      id: string,
       mobile?: string | null,
       name: string,
       phone?: string | null,
@@ -3049,7 +3027,6 @@ export type GetBrokerQuery = {
     brokerageId?: string | null,
     createdAt: string,
     email?: string | null,
-    id: string,
     mobile?: string | null,
     name: string,
     phone?: string | null,
@@ -3058,7 +3035,7 @@ export type GetBrokerQuery = {
 };
 
 export type GetBrokerageQueryVariables = {
-  id: string,
+  brokerageId: string,
 };
 
 export type GetBrokerageQuery = {
@@ -3066,14 +3043,13 @@ export type GetBrokerageQuery = {
     __typename: "Brokerage",
     abn?: string | null,
     account?: string | null,
-    brokerageId?: string | null,
+    brokerageId: string,
     brokers?:  {
       __typename: "ModelBrokerConnection",
       nextToken?: string | null,
     } | null,
     createdAt: string,
     email?: string | null,
-    id: string,
     mobile?: string | null,
     name: string,
     phone?: string | null,
@@ -3119,9 +3095,9 @@ export type GetCustomerQuery = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -3133,7 +3109,7 @@ export type GetCustomerQuery = {
     createdAt: string,
     customerId: string,
     email: string,
-    fullName?: string | null,
+    fullName: string,
     investmentPlan?:  {
       __typename: "InvestmentPlan",
       createdAt: string,
@@ -3159,7 +3135,7 @@ export type GetCustomerQuery = {
       updatedAt: string,
     } | null,
     legalEntityId?: string | null,
-    mobile?: string | null,
+    mobile: string,
     phone?: string | null,
     updatedAt: string,
   } | null,
@@ -3209,9 +3185,9 @@ export type GetInvestmentPlanQuery = {
       createdAt: string,
       customerId: string,
       email: string,
-      fullName?: string | null,
+      fullName: string,
       legalEntityId?: string | null,
-      mobile?: string | null,
+      mobile: string,
       phone?: string | null,
       updatedAt: string,
     } | null,
@@ -3242,6 +3218,7 @@ export type GetInvestmentPlanQuery = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -3293,6 +3270,7 @@ export type GetLeadQuery = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -3319,9 +3297,9 @@ export type GetLegalEntityQuery = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -3374,7 +3352,7 @@ export type GetLenderQuery = {
 };
 
 export type GetLoanQueryVariables = {
-  id: string,
+  loanId: string,
 };
 
 export type GetLoanQuery = {
@@ -3385,7 +3363,6 @@ export type GetLoanQuery = {
     fixedInterestRate?: number | null,
     fixedInterestRateExpiration?: string | null,
     floatingInterestRate?: number | null,
-    id: string,
     lender?:  {
       __typename: "Lender",
       abn?: string | null,
@@ -3418,14 +3395,13 @@ export type GetLoanQuery = {
 };
 
 export type GetLoanRepaymentQueryVariables = {
-  id: string,
+  loanRepaymentId: string,
 };
 
 export type GetLoanRepaymentQuery = {
   getLoanRepayment?:  {
     __typename: "LoanRepayment",
     createdAt: string,
-    id: string,
     interest: number,
     interestOnly: number,
     loan?:  {
@@ -3435,7 +3411,6 @@ export type GetLoanRepaymentQuery = {
       fixedInterestRate?: number | null,
       fixedInterestRateExpiration?: string | null,
       floatingInterestRate?: number | null,
-      id: string,
       lenderId?: string | null,
       lmi?: number | null,
       loanId: string,
@@ -3454,7 +3429,7 @@ export type GetLoanRepaymentQuery = {
 };
 
 export type GetMembershipQueryVariables = {
-  id: string,
+  membershipId: string,
 };
 
 export type GetMembershipQuery = {
@@ -3466,7 +3441,6 @@ export type GetMembershipQuery = {
     } | null,
     createdAt: string,
     credits?: number | null,
-    id: string,
     membershipId: string,
     name?: MembershipName | null,
     priceAUD: number,
@@ -3475,7 +3449,7 @@ export type GetMembershipQuery = {
 };
 
 export type GetPaymentHistoryQueryVariables = {
-  id: string,
+  paymentHistoryId: string,
 };
 
 export type GetPaymentHistoryQuery = {
@@ -3485,9 +3459,9 @@ export type GetPaymentHistoryQuery = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -3499,7 +3473,6 @@ export type GetPaymentHistoryQuery = {
     amount: number,
     createdAt: string,
     date: string,
-    id: string,
     paid: boolean,
     paymentHistoryId: string,
     updatedAt: string,
@@ -3554,6 +3527,7 @@ export type GetPropertyQuery = {
     bedrooms?: number | null,
     createdAt: string,
     garage?: number | null,
+    garden?: boolean | null,
     investmentPlan?:  {
       __typename: "ModelInvestmentPlanConnection",
       nextToken?: string | null,
@@ -3595,14 +3569,13 @@ export type GetPropertyQuery = {
 };
 
 export type GetPropertyLoanQueryVariables = {
-  id: string,
+  propertyLoanId: string,
 };
 
 export type GetPropertyLoanQuery = {
   getPropertyLoan?:  {
     __typename: "PropertyLoan",
     createdAt: string,
-    id: string,
     loan?:  {
       __typename: "Loan",
       cashInjection?: number | null,
@@ -3610,7 +3583,6 @@ export type GetPropertyLoanQuery = {
       fixedInterestRate?: number | null,
       fixedInterestRateExpiration?: string | null,
       floatingInterestRate?: number | null,
-      id: string,
       lenderId?: string | null,
       lmi?: number | null,
       loanId: string,
@@ -3630,6 +3602,7 @@ export type GetPropertyLoanQuery = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -3646,14 +3619,13 @@ export type GetPropertyLoanQuery = {
 };
 
 export type GetPropertyReportQueryVariables = {
-  id: string,
+  propertyReportId: string,
 };
 
 export type GetPropertyReportQuery = {
   getPropertyReport?:  {
     __typename: "PropertyReport",
     createdAt: string,
-    id: string,
     property?:  {
       __typename: "Property",
       address: string,
@@ -3663,6 +3635,7 @@ export type GetPropertyReportQuery = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -3695,7 +3668,7 @@ export type GetPropertyReportQuery = {
 };
 
 export type GetRentalExpenseQueryVariables = {
-  id: string,
+  rentalExpenseId: string,
 };
 
 export type GetRentalExpenseQuery = {
@@ -3705,11 +3678,9 @@ export type GetRentalExpenseQuery = {
     createdAt: string,
     expense?: string | null,
     frequency?: string | null,
-    id: string,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -3721,7 +3692,7 @@ export type GetRentalExpenseQuery = {
 };
 
 export type GetRentalIncomeQueryVariables = {
-  id: string,
+  rentalIncomeId: string,
 };
 
 export type GetRentalIncomeQuery = {
@@ -3730,12 +3701,10 @@ export type GetRentalIncomeQuery = {
     createdAt: string,
     fee?: number | null,
     grossIncome?: number | null,
-    id: string,
     netIncome?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -3777,6 +3746,7 @@ export type GetSaleQuery = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -3841,20 +3811,18 @@ export type GetTodoQuery = {
 };
 
 export type GetTotalMonthlyPaymentQueryVariables = {
-  id: string,
+  totalMonthlyPaymentId: string,
 };
 
 export type GetTotalMonthlyPaymentQuery = {
   getTotalMonthlyPayment?:  {
     __typename: "TotalMonthlyPayment",
     createdAt: string,
-    id: string,
     interest?: number | null,
     principal?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -3867,7 +3835,7 @@ export type GetTotalMonthlyPaymentQuery = {
 };
 
 export type GetUpfrontCostQueryVariables = {
-  id: string,
+  upfrontCostId: string,
 };
 
 export type GetUpfrontCostQuery = {
@@ -3878,12 +3846,10 @@ export type GetUpfrontCostQuery = {
     createdAt: string,
     deposit?: number | null,
     engagementFee?: number | null,
-    id: string,
     petsAndBuildingReport?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -3907,9 +3873,9 @@ export type GetUserQuery = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -3931,9 +3897,11 @@ export type GetUserQuery = {
 };
 
 export type ListAccountsQueryVariables = {
+  accountId?: string | null,
   filter?: ModelAccountFilterInput | null,
   limit?: number | null,
   nextToken?: string | null,
+  sortDirection?: ModelSortDirection | null,
 };
 
 export type ListAccountsQuery = {
@@ -3943,9 +3911,9 @@ export type ListAccountsQuery = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -3979,6 +3947,7 @@ export type ListAgenciesQuery = {
       isBranch?: boolean | null,
       logo?: string | null,
       name: string,
+      owner?: string | null,
       parentAgencyId?: string | null,
       phone: string,
       updatedAt: string,
@@ -4065,9 +4034,11 @@ export type ListAssignmentsQuery = {
 };
 
 export type ListBrokeragesQueryVariables = {
+  brokerageId?: string | null,
   filter?: ModelBrokerageFilterInput | null,
   limit?: number | null,
   nextToken?: string | null,
+  sortDirection?: ModelSortDirection | null,
 };
 
 export type ListBrokeragesQuery = {
@@ -4077,10 +4048,9 @@ export type ListBrokeragesQuery = {
       __typename: "Brokerage",
       abn?: string | null,
       account?: string | null,
-      brokerageId?: string | null,
+      brokerageId: string,
       createdAt: string,
       email?: string | null,
-      id: string,
       mobile?: string | null,
       name: string,
       phone?: string | null,
@@ -4091,9 +4061,11 @@ export type ListBrokeragesQuery = {
 };
 
 export type ListBrokersQueryVariables = {
+  brokerId?: string | null,
   filter?: ModelBrokerFilterInput | null,
   limit?: number | null,
   nextToken?: string | null,
+  sortDirection?: ModelSortDirection | null,
 };
 
 export type ListBrokersQuery = {
@@ -4102,11 +4074,10 @@ export type ListBrokersQuery = {
     items:  Array< {
       __typename: "Broker",
       abn?: string | null,
-      brokerId?: string | null,
+      brokerId: string,
       brokerageId?: string | null,
       createdAt: string,
       email?: string | null,
-      id: string,
       mobile?: string | null,
       name: string,
       phone?: string | null,
@@ -4158,9 +4129,9 @@ export type ListCustomersQuery = {
       createdAt: string,
       customerId: string,
       email: string,
-      fullName?: string | null,
+      fullName: string,
       legalEntityId?: string | null,
-      mobile?: string | null,
+      mobile: string,
       phone?: string | null,
       updatedAt: string,
     } | null >,
@@ -4302,7 +4273,9 @@ export type ListLendersQuery = {
 export type ListLoanRepaymentsQueryVariables = {
   filter?: ModelLoanRepaymentFilterInput | null,
   limit?: number | null,
+  loanRepaymentId?: string | null,
   nextToken?: string | null,
+  sortDirection?: ModelSortDirection | null,
 };
 
 export type ListLoanRepaymentsQuery = {
@@ -4311,7 +4284,6 @@ export type ListLoanRepaymentsQuery = {
     items:  Array< {
       __typename: "LoanRepayment",
       createdAt: string,
-      id: string,
       interest: number,
       interestOnly: number,
       loanId?: string | null,
@@ -4327,7 +4299,9 @@ export type ListLoanRepaymentsQuery = {
 export type ListLoansQueryVariables = {
   filter?: ModelLoanFilterInput | null,
   limit?: number | null,
+  loanId?: string | null,
   nextToken?: string | null,
+  sortDirection?: ModelSortDirection | null,
 };
 
 export type ListLoansQuery = {
@@ -4340,7 +4314,6 @@ export type ListLoansQuery = {
       fixedInterestRate?: number | null,
       fixedInterestRateExpiration?: string | null,
       floatingInterestRate?: number | null,
-      id: string,
       lenderId?: string | null,
       lmi?: number | null,
       loanId: string,
@@ -4357,7 +4330,9 @@ export type ListLoansQuery = {
 export type ListMembershipsQueryVariables = {
   filter?: ModelMembershipFilterInput | null,
   limit?: number | null,
+  membershipId?: string | null,
   nextToken?: string | null,
+  sortDirection?: ModelSortDirection | null,
 };
 
 export type ListMembershipsQuery = {
@@ -4367,7 +4342,6 @@ export type ListMembershipsQuery = {
       __typename: "Membership",
       createdAt: string,
       credits?: number | null,
-      id: string,
       membershipId: string,
       name?: MembershipName | null,
       priceAUD: number,
@@ -4381,6 +4355,8 @@ export type ListPaymentHistoriesQueryVariables = {
   filter?: ModelPaymentHistoryFilterInput | null,
   limit?: number | null,
   nextToken?: string | null,
+  paymentHistoryId?: string | null,
+  sortDirection?: ModelSortDirection | null,
 };
 
 export type ListPaymentHistoriesQuery = {
@@ -4392,7 +4368,6 @@ export type ListPaymentHistoriesQuery = {
       amount: number,
       createdAt: string,
       date: string,
-      id: string,
       paid: boolean,
       paymentHistoryId: string,
       updatedAt: string,
@@ -4445,6 +4420,7 @@ export type ListPropertiesQuery = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -4462,6 +4438,8 @@ export type ListPropertyLoansQueryVariables = {
   filter?: ModelPropertyLoanFilterInput | null,
   limit?: number | null,
   nextToken?: string | null,
+  propertyLoanId?: string | null,
+  sortDirection?: ModelSortDirection | null,
 };
 
 export type ListPropertyLoansQuery = {
@@ -4470,7 +4448,6 @@ export type ListPropertyLoansQuery = {
     items:  Array< {
       __typename: "PropertyLoan",
       createdAt: string,
-      id: string,
       loanId?: string | null,
       propertyId?: string | null,
       propertyLoanId: string,
@@ -4484,6 +4461,8 @@ export type ListPropertyReportsQueryVariables = {
   filter?: ModelPropertyReportFilterInput | null,
   limit?: number | null,
   nextToken?: string | null,
+  propertyReportId?: string | null,
+  sortDirection?: ModelSortDirection | null,
 };
 
 export type ListPropertyReportsQuery = {
@@ -4492,7 +4471,6 @@ export type ListPropertyReportsQuery = {
     items:  Array< {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -4505,6 +4483,8 @@ export type ListRentalExpensesQueryVariables = {
   filter?: ModelRentalExpenseFilterInput | null,
   limit?: number | null,
   nextToken?: string | null,
+  rentalExpenseId?: string | null,
+  sortDirection?: ModelSortDirection | null,
 };
 
 export type ListRentalExpensesQuery = {
@@ -4516,7 +4496,6 @@ export type ListRentalExpensesQuery = {
       createdAt: string,
       expense?: string | null,
       frequency?: string | null,
-      id: string,
       propertyReportId?: string | null,
       rentalExpenseId: string,
       updatedAt: string,
@@ -4529,6 +4508,8 @@ export type ListRentalIncomesQueryVariables = {
   filter?: ModelRentalIncomeFilterInput | null,
   limit?: number | null,
   nextToken?: string | null,
+  rentalIncomeId?: string | null,
+  sortDirection?: ModelSortDirection | null,
 };
 
 export type ListRentalIncomesQuery = {
@@ -4539,7 +4520,6 @@ export type ListRentalIncomesQuery = {
       createdAt: string,
       fee?: number | null,
       grossIncome?: number | null,
-      id: string,
       netIncome?: number | null,
       propertyReportId?: string | null,
       rentalIncomeId: string,
@@ -4629,6 +4609,8 @@ export type ListTotalMonthlyPaymentsQueryVariables = {
   filter?: ModelTotalMonthlyPaymentFilterInput | null,
   limit?: number | null,
   nextToken?: string | null,
+  sortDirection?: ModelSortDirection | null,
+  totalMonthlyPaymentId?: string | null,
 };
 
 export type ListTotalMonthlyPaymentsQuery = {
@@ -4637,7 +4619,6 @@ export type ListTotalMonthlyPaymentsQuery = {
     items:  Array< {
       __typename: "TotalMonthlyPayment",
       createdAt: string,
-      id: string,
       interest?: number | null,
       principal?: number | null,
       propertyReportId?: string | null,
@@ -4653,6 +4634,8 @@ export type ListUpfrontCostsQueryVariables = {
   filter?: ModelUpfrontCostFilterInput | null,
   limit?: number | null,
   nextToken?: string | null,
+  sortDirection?: ModelSortDirection | null,
+  upfrontCostId?: string | null,
 };
 
 export type ListUpfrontCostsQuery = {
@@ -4665,7 +4648,6 @@ export type ListUpfrontCostsQuery = {
       createdAt: string,
       deposit?: number | null,
       engagementFee?: number | null,
-      id: string,
       petsAndBuildingReport?: number | null,
       propertyReportId?: string | null,
       stampDuty?: number | null,
@@ -4715,6 +4697,7 @@ export type CreateAccountMutation = {
     __typename: "Account",
     abn?: string | null,
     accountId: string,
+    accountType?: AccountAccountType | null,
     agencies?:  {
       __typename: "ModelAgencyConnection",
       nextToken?: string | null,
@@ -4725,7 +4708,6 @@ export type CreateAccountMutation = {
       nextToken?: string | null,
     } | null,
     email: string,
-    id: string,
     legalEntities?:  {
       __typename: "ModelLegalEntityConnection",
       nextToken?: string | null,
@@ -4734,7 +4716,6 @@ export type CreateAccountMutation = {
       __typename: "Membership",
       createdAt: string,
       credits?: number | null,
-      id: string,
       membershipId: string,
       name?: MembershipName | null,
       priceAUD: number,
@@ -4770,9 +4751,9 @@ export type CreateAgencyMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -4792,6 +4773,7 @@ export type CreateAgencyMutation = {
     isBranch?: boolean | null,
     logo?: string | null,
     name: string,
+    owner?: string | null,
     parentAgencyId?: string | null,
     phone: string,
     updatedAt: string,
@@ -4817,6 +4799,7 @@ export type CreateAgentMutation = {
       isBranch?: boolean | null,
       logo?: string | null,
       name: string,
+      owner?: string | null,
       parentAgencyId?: string | null,
       phone: string,
       updatedAt: string,
@@ -4921,15 +4904,14 @@ export type CreateBrokerMutation = {
   createBroker?:  {
     __typename: "Broker",
     abn?: string | null,
-    brokerId?: string | null,
+    brokerId: string,
     brokerage?:  {
       __typename: "Brokerage",
       abn?: string | null,
       account?: string | null,
-      brokerageId?: string | null,
+      brokerageId: string,
       createdAt: string,
       email?: string | null,
-      id: string,
       mobile?: string | null,
       name: string,
       phone?: string | null,
@@ -4938,7 +4920,6 @@ export type CreateBrokerMutation = {
     brokerageId?: string | null,
     createdAt: string,
     email?: string | null,
-    id: string,
     mobile?: string | null,
     name: string,
     phone?: string | null,
@@ -4956,14 +4937,13 @@ export type CreateBrokerageMutation = {
     __typename: "Brokerage",
     abn?: string | null,
     account?: string | null,
-    brokerageId?: string | null,
+    brokerageId: string,
     brokers?:  {
       __typename: "ModelBrokerConnection",
       nextToken?: string | null,
     } | null,
     createdAt: string,
     email?: string | null,
-    id: string,
     mobile?: string | null,
     name: string,
     phone?: string | null,
@@ -5011,9 +4991,9 @@ export type CreateCustomerMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -5025,7 +5005,7 @@ export type CreateCustomerMutation = {
     createdAt: string,
     customerId: string,
     email: string,
-    fullName?: string | null,
+    fullName: string,
     investmentPlan?:  {
       __typename: "InvestmentPlan",
       createdAt: string,
@@ -5051,7 +5031,7 @@ export type CreateCustomerMutation = {
       updatedAt: string,
     } | null,
     legalEntityId?: string | null,
-    mobile?: string | null,
+    mobile: string,
     phone?: string | null,
     updatedAt: string,
   } | null,
@@ -5103,9 +5083,9 @@ export type CreateInvestmentPlanMutation = {
       createdAt: string,
       customerId: string,
       email: string,
-      fullName?: string | null,
+      fullName: string,
       legalEntityId?: string | null,
-      mobile?: string | null,
+      mobile: string,
       phone?: string | null,
       updatedAt: string,
     } | null,
@@ -5136,6 +5116,7 @@ export type CreateInvestmentPlanMutation = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -5188,6 +5169,7 @@ export type CreateLeadMutation = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -5215,9 +5197,9 @@ export type CreateLegalEntityMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -5283,7 +5265,6 @@ export type CreateLoanMutation = {
     fixedInterestRate?: number | null,
     fixedInterestRateExpiration?: string | null,
     floatingInterestRate?: number | null,
-    id: string,
     lender?:  {
       __typename: "Lender",
       abn?: string | null,
@@ -5324,7 +5305,6 @@ export type CreateLoanRepaymentMutation = {
   createLoanRepayment?:  {
     __typename: "LoanRepayment",
     createdAt: string,
-    id: string,
     interest: number,
     interestOnly: number,
     loan?:  {
@@ -5334,7 +5314,6 @@ export type CreateLoanRepaymentMutation = {
       fixedInterestRate?: number | null,
       fixedInterestRateExpiration?: string | null,
       floatingInterestRate?: number | null,
-      id: string,
       lenderId?: string | null,
       lmi?: number | null,
       loanId: string,
@@ -5366,7 +5345,6 @@ export type CreateMembershipMutation = {
     } | null,
     createdAt: string,
     credits?: number | null,
-    id: string,
     membershipId: string,
     name?: MembershipName | null,
     priceAUD: number,
@@ -5386,9 +5364,9 @@ export type CreatePaymentHistoryMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -5400,7 +5378,6 @@ export type CreatePaymentHistoryMutation = {
     amount: number,
     createdAt: string,
     date: string,
-    id: string,
     paid: boolean,
     paymentHistoryId: string,
     updatedAt: string,
@@ -5457,6 +5434,7 @@ export type CreatePropertyMutation = {
     bedrooms?: number | null,
     createdAt: string,
     garage?: number | null,
+    garden?: boolean | null,
     investmentPlan?:  {
       __typename: "ModelInvestmentPlanConnection",
       nextToken?: string | null,
@@ -5506,7 +5484,6 @@ export type CreatePropertyLoanMutation = {
   createPropertyLoan?:  {
     __typename: "PropertyLoan",
     createdAt: string,
-    id: string,
     loan?:  {
       __typename: "Loan",
       cashInjection?: number | null,
@@ -5514,7 +5491,6 @@ export type CreatePropertyLoanMutation = {
       fixedInterestRate?: number | null,
       fixedInterestRateExpiration?: string | null,
       floatingInterestRate?: number | null,
-      id: string,
       lenderId?: string | null,
       lmi?: number | null,
       loanId: string,
@@ -5534,6 +5510,7 @@ export type CreatePropertyLoanMutation = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -5558,7 +5535,6 @@ export type CreatePropertyReportMutation = {
   createPropertyReport?:  {
     __typename: "PropertyReport",
     createdAt: string,
-    id: string,
     property?:  {
       __typename: "Property",
       address: string,
@@ -5568,6 +5544,7 @@ export type CreatePropertyReportMutation = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -5611,11 +5588,9 @@ export type CreateRentalExpenseMutation = {
     createdAt: string,
     expense?: string | null,
     frequency?: string | null,
-    id: string,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -5637,12 +5612,10 @@ export type CreateRentalIncomeMutation = {
     createdAt: string,
     fee?: number | null,
     grossIncome?: number | null,
-    id: string,
     netIncome?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -5685,6 +5658,7 @@ export type CreateSaleMutation = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -5759,13 +5733,11 @@ export type CreateTotalMonthlyPaymentMutation = {
   createTotalMonthlyPayment?:  {
     __typename: "TotalMonthlyPayment",
     createdAt: string,
-    id: string,
     interest?: number | null,
     principal?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -5790,12 +5762,10 @@ export type CreateUpfrontCostMutation = {
     createdAt: string,
     deposit?: number | null,
     engagementFee?: number | null,
-    id: string,
     petsAndBuildingReport?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -5820,9 +5790,9 @@ export type CreateUserMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -5853,6 +5823,7 @@ export type DeleteAccountMutation = {
     __typename: "Account",
     abn?: string | null,
     accountId: string,
+    accountType?: AccountAccountType | null,
     agencies?:  {
       __typename: "ModelAgencyConnection",
       nextToken?: string | null,
@@ -5863,7 +5834,6 @@ export type DeleteAccountMutation = {
       nextToken?: string | null,
     } | null,
     email: string,
-    id: string,
     legalEntities?:  {
       __typename: "ModelLegalEntityConnection",
       nextToken?: string | null,
@@ -5872,7 +5842,6 @@ export type DeleteAccountMutation = {
       __typename: "Membership",
       createdAt: string,
       credits?: number | null,
-      id: string,
       membershipId: string,
       name?: MembershipName | null,
       priceAUD: number,
@@ -5908,9 +5877,9 @@ export type DeleteAgencyMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -5930,6 +5899,7 @@ export type DeleteAgencyMutation = {
     isBranch?: boolean | null,
     logo?: string | null,
     name: string,
+    owner?: string | null,
     parentAgencyId?: string | null,
     phone: string,
     updatedAt: string,
@@ -5955,6 +5925,7 @@ export type DeleteAgentMutation = {
       isBranch?: boolean | null,
       logo?: string | null,
       name: string,
+      owner?: string | null,
       parentAgencyId?: string | null,
       phone: string,
       updatedAt: string,
@@ -6059,15 +6030,14 @@ export type DeleteBrokerMutation = {
   deleteBroker?:  {
     __typename: "Broker",
     abn?: string | null,
-    brokerId?: string | null,
+    brokerId: string,
     brokerage?:  {
       __typename: "Brokerage",
       abn?: string | null,
       account?: string | null,
-      brokerageId?: string | null,
+      brokerageId: string,
       createdAt: string,
       email?: string | null,
-      id: string,
       mobile?: string | null,
       name: string,
       phone?: string | null,
@@ -6076,7 +6046,6 @@ export type DeleteBrokerMutation = {
     brokerageId?: string | null,
     createdAt: string,
     email?: string | null,
-    id: string,
     mobile?: string | null,
     name: string,
     phone?: string | null,
@@ -6094,14 +6063,13 @@ export type DeleteBrokerageMutation = {
     __typename: "Brokerage",
     abn?: string | null,
     account?: string | null,
-    brokerageId?: string | null,
+    brokerageId: string,
     brokers?:  {
       __typename: "ModelBrokerConnection",
       nextToken?: string | null,
     } | null,
     createdAt: string,
     email?: string | null,
-    id: string,
     mobile?: string | null,
     name: string,
     phone?: string | null,
@@ -6149,9 +6117,9 @@ export type DeleteCustomerMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -6163,7 +6131,7 @@ export type DeleteCustomerMutation = {
     createdAt: string,
     customerId: string,
     email: string,
-    fullName?: string | null,
+    fullName: string,
     investmentPlan?:  {
       __typename: "InvestmentPlan",
       createdAt: string,
@@ -6189,7 +6157,7 @@ export type DeleteCustomerMutation = {
       updatedAt: string,
     } | null,
     legalEntityId?: string | null,
-    mobile?: string | null,
+    mobile: string,
     phone?: string | null,
     updatedAt: string,
   } | null,
@@ -6241,9 +6209,9 @@ export type DeleteInvestmentPlanMutation = {
       createdAt: string,
       customerId: string,
       email: string,
-      fullName?: string | null,
+      fullName: string,
       legalEntityId?: string | null,
-      mobile?: string | null,
+      mobile: string,
       phone?: string | null,
       updatedAt: string,
     } | null,
@@ -6274,6 +6242,7 @@ export type DeleteInvestmentPlanMutation = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -6326,6 +6295,7 @@ export type DeleteLeadMutation = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -6353,9 +6323,9 @@ export type DeleteLegalEntityMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -6421,7 +6391,6 @@ export type DeleteLoanMutation = {
     fixedInterestRate?: number | null,
     fixedInterestRateExpiration?: string | null,
     floatingInterestRate?: number | null,
-    id: string,
     lender?:  {
       __typename: "Lender",
       abn?: string | null,
@@ -6462,7 +6431,6 @@ export type DeleteLoanRepaymentMutation = {
   deleteLoanRepayment?:  {
     __typename: "LoanRepayment",
     createdAt: string,
-    id: string,
     interest: number,
     interestOnly: number,
     loan?:  {
@@ -6472,7 +6440,6 @@ export type DeleteLoanRepaymentMutation = {
       fixedInterestRate?: number | null,
       fixedInterestRateExpiration?: string | null,
       floatingInterestRate?: number | null,
-      id: string,
       lenderId?: string | null,
       lmi?: number | null,
       loanId: string,
@@ -6504,7 +6471,6 @@ export type DeleteMembershipMutation = {
     } | null,
     createdAt: string,
     credits?: number | null,
-    id: string,
     membershipId: string,
     name?: MembershipName | null,
     priceAUD: number,
@@ -6524,9 +6490,9 @@ export type DeletePaymentHistoryMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -6538,7 +6504,6 @@ export type DeletePaymentHistoryMutation = {
     amount: number,
     createdAt: string,
     date: string,
-    id: string,
     paid: boolean,
     paymentHistoryId: string,
     updatedAt: string,
@@ -6595,6 +6560,7 @@ export type DeletePropertyMutation = {
     bedrooms?: number | null,
     createdAt: string,
     garage?: number | null,
+    garden?: boolean | null,
     investmentPlan?:  {
       __typename: "ModelInvestmentPlanConnection",
       nextToken?: string | null,
@@ -6644,7 +6610,6 @@ export type DeletePropertyLoanMutation = {
   deletePropertyLoan?:  {
     __typename: "PropertyLoan",
     createdAt: string,
-    id: string,
     loan?:  {
       __typename: "Loan",
       cashInjection?: number | null,
@@ -6652,7 +6617,6 @@ export type DeletePropertyLoanMutation = {
       fixedInterestRate?: number | null,
       fixedInterestRateExpiration?: string | null,
       floatingInterestRate?: number | null,
-      id: string,
       lenderId?: string | null,
       lmi?: number | null,
       loanId: string,
@@ -6672,6 +6636,7 @@ export type DeletePropertyLoanMutation = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -6696,7 +6661,6 @@ export type DeletePropertyReportMutation = {
   deletePropertyReport?:  {
     __typename: "PropertyReport",
     createdAt: string,
-    id: string,
     property?:  {
       __typename: "Property",
       address: string,
@@ -6706,6 +6670,7 @@ export type DeletePropertyReportMutation = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -6749,11 +6714,9 @@ export type DeleteRentalExpenseMutation = {
     createdAt: string,
     expense?: string | null,
     frequency?: string | null,
-    id: string,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -6775,12 +6738,10 @@ export type DeleteRentalIncomeMutation = {
     createdAt: string,
     fee?: number | null,
     grossIncome?: number | null,
-    id: string,
     netIncome?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -6823,6 +6784,7 @@ export type DeleteSaleMutation = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -6897,13 +6859,11 @@ export type DeleteTotalMonthlyPaymentMutation = {
   deleteTotalMonthlyPayment?:  {
     __typename: "TotalMonthlyPayment",
     createdAt: string,
-    id: string,
     interest?: number | null,
     principal?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -6928,12 +6888,10 @@ export type DeleteUpfrontCostMutation = {
     createdAt: string,
     deposit?: number | null,
     engagementFee?: number | null,
-    id: string,
     petsAndBuildingReport?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -6958,9 +6916,9 @@ export type DeleteUserMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -6991,6 +6949,7 @@ export type UpdateAccountMutation = {
     __typename: "Account",
     abn?: string | null,
     accountId: string,
+    accountType?: AccountAccountType | null,
     agencies?:  {
       __typename: "ModelAgencyConnection",
       nextToken?: string | null,
@@ -7001,7 +6960,6 @@ export type UpdateAccountMutation = {
       nextToken?: string | null,
     } | null,
     email: string,
-    id: string,
     legalEntities?:  {
       __typename: "ModelLegalEntityConnection",
       nextToken?: string | null,
@@ -7010,7 +6968,6 @@ export type UpdateAccountMutation = {
       __typename: "Membership",
       createdAt: string,
       credits?: number | null,
-      id: string,
       membershipId: string,
       name?: MembershipName | null,
       priceAUD: number,
@@ -7046,9 +7003,9 @@ export type UpdateAgencyMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -7068,6 +7025,7 @@ export type UpdateAgencyMutation = {
     isBranch?: boolean | null,
     logo?: string | null,
     name: string,
+    owner?: string | null,
     parentAgencyId?: string | null,
     phone: string,
     updatedAt: string,
@@ -7093,6 +7051,7 @@ export type UpdateAgentMutation = {
       isBranch?: boolean | null,
       logo?: string | null,
       name: string,
+      owner?: string | null,
       parentAgencyId?: string | null,
       phone: string,
       updatedAt: string,
@@ -7197,15 +7156,14 @@ export type UpdateBrokerMutation = {
   updateBroker?:  {
     __typename: "Broker",
     abn?: string | null,
-    brokerId?: string | null,
+    brokerId: string,
     brokerage?:  {
       __typename: "Brokerage",
       abn?: string | null,
       account?: string | null,
-      brokerageId?: string | null,
+      brokerageId: string,
       createdAt: string,
       email?: string | null,
-      id: string,
       mobile?: string | null,
       name: string,
       phone?: string | null,
@@ -7214,7 +7172,6 @@ export type UpdateBrokerMutation = {
     brokerageId?: string | null,
     createdAt: string,
     email?: string | null,
-    id: string,
     mobile?: string | null,
     name: string,
     phone?: string | null,
@@ -7232,14 +7189,13 @@ export type UpdateBrokerageMutation = {
     __typename: "Brokerage",
     abn?: string | null,
     account?: string | null,
-    brokerageId?: string | null,
+    brokerageId: string,
     brokers?:  {
       __typename: "ModelBrokerConnection",
       nextToken?: string | null,
     } | null,
     createdAt: string,
     email?: string | null,
-    id: string,
     mobile?: string | null,
     name: string,
     phone?: string | null,
@@ -7287,9 +7243,9 @@ export type UpdateCustomerMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -7301,7 +7257,7 @@ export type UpdateCustomerMutation = {
     createdAt: string,
     customerId: string,
     email: string,
-    fullName?: string | null,
+    fullName: string,
     investmentPlan?:  {
       __typename: "InvestmentPlan",
       createdAt: string,
@@ -7327,7 +7283,7 @@ export type UpdateCustomerMutation = {
       updatedAt: string,
     } | null,
     legalEntityId?: string | null,
-    mobile?: string | null,
+    mobile: string,
     phone?: string | null,
     updatedAt: string,
   } | null,
@@ -7379,9 +7335,9 @@ export type UpdateInvestmentPlanMutation = {
       createdAt: string,
       customerId: string,
       email: string,
-      fullName?: string | null,
+      fullName: string,
       legalEntityId?: string | null,
-      mobile?: string | null,
+      mobile: string,
       phone?: string | null,
       updatedAt: string,
     } | null,
@@ -7412,6 +7368,7 @@ export type UpdateInvestmentPlanMutation = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -7464,6 +7421,7 @@ export type UpdateLeadMutation = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -7491,9 +7449,9 @@ export type UpdateLegalEntityMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -7559,7 +7517,6 @@ export type UpdateLoanMutation = {
     fixedInterestRate?: number | null,
     fixedInterestRateExpiration?: string | null,
     floatingInterestRate?: number | null,
-    id: string,
     lender?:  {
       __typename: "Lender",
       abn?: string | null,
@@ -7600,7 +7557,6 @@ export type UpdateLoanRepaymentMutation = {
   updateLoanRepayment?:  {
     __typename: "LoanRepayment",
     createdAt: string,
-    id: string,
     interest: number,
     interestOnly: number,
     loan?:  {
@@ -7610,7 +7566,6 @@ export type UpdateLoanRepaymentMutation = {
       fixedInterestRate?: number | null,
       fixedInterestRateExpiration?: string | null,
       floatingInterestRate?: number | null,
-      id: string,
       lenderId?: string | null,
       lmi?: number | null,
       loanId: string,
@@ -7642,7 +7597,6 @@ export type UpdateMembershipMutation = {
     } | null,
     createdAt: string,
     credits?: number | null,
-    id: string,
     membershipId: string,
     name?: MembershipName | null,
     priceAUD: number,
@@ -7662,9 +7616,9 @@ export type UpdatePaymentHistoryMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -7676,7 +7630,6 @@ export type UpdatePaymentHistoryMutation = {
     amount: number,
     createdAt: string,
     date: string,
-    id: string,
     paid: boolean,
     paymentHistoryId: string,
     updatedAt: string,
@@ -7733,6 +7686,7 @@ export type UpdatePropertyMutation = {
     bedrooms?: number | null,
     createdAt: string,
     garage?: number | null,
+    garden?: boolean | null,
     investmentPlan?:  {
       __typename: "ModelInvestmentPlanConnection",
       nextToken?: string | null,
@@ -7782,7 +7736,6 @@ export type UpdatePropertyLoanMutation = {
   updatePropertyLoan?:  {
     __typename: "PropertyLoan",
     createdAt: string,
-    id: string,
     loan?:  {
       __typename: "Loan",
       cashInjection?: number | null,
@@ -7790,7 +7743,6 @@ export type UpdatePropertyLoanMutation = {
       fixedInterestRate?: number | null,
       fixedInterestRateExpiration?: string | null,
       floatingInterestRate?: number | null,
-      id: string,
       lenderId?: string | null,
       lmi?: number | null,
       loanId: string,
@@ -7810,6 +7762,7 @@ export type UpdatePropertyLoanMutation = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -7834,7 +7787,6 @@ export type UpdatePropertyReportMutation = {
   updatePropertyReport?:  {
     __typename: "PropertyReport",
     createdAt: string,
-    id: string,
     property?:  {
       __typename: "Property",
       address: string,
@@ -7844,6 +7796,7 @@ export type UpdatePropertyReportMutation = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -7887,11 +7840,9 @@ export type UpdateRentalExpenseMutation = {
     createdAt: string,
     expense?: string | null,
     frequency?: string | null,
-    id: string,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -7913,12 +7864,10 @@ export type UpdateRentalIncomeMutation = {
     createdAt: string,
     fee?: number | null,
     grossIncome?: number | null,
-    id: string,
     netIncome?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -7961,6 +7910,7 @@ export type UpdateSaleMutation = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -8035,13 +7985,11 @@ export type UpdateTotalMonthlyPaymentMutation = {
   updateTotalMonthlyPayment?:  {
     __typename: "TotalMonthlyPayment",
     createdAt: string,
-    id: string,
     interest?: number | null,
     principal?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -8066,12 +8014,10 @@ export type UpdateUpfrontCostMutation = {
     createdAt: string,
     deposit?: number | null,
     engagementFee?: number | null,
-    id: string,
     petsAndBuildingReport?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -8096,9 +8042,9 @@ export type UpdateUserMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -8128,6 +8074,7 @@ export type OnCreateAccountSubscription = {
     __typename: "Account",
     abn?: string | null,
     accountId: string,
+    accountType?: AccountAccountType | null,
     agencies?:  {
       __typename: "ModelAgencyConnection",
       nextToken?: string | null,
@@ -8138,7 +8085,6 @@ export type OnCreateAccountSubscription = {
       nextToken?: string | null,
     } | null,
     email: string,
-    id: string,
     legalEntities?:  {
       __typename: "ModelLegalEntityConnection",
       nextToken?: string | null,
@@ -8147,7 +8093,6 @@ export type OnCreateAccountSubscription = {
       __typename: "Membership",
       createdAt: string,
       credits?: number | null,
-      id: string,
       membershipId: string,
       name?: MembershipName | null,
       priceAUD: number,
@@ -8172,6 +8117,7 @@ export type OnCreateAccountSubscription = {
 
 export type OnCreateAgencySubscriptionVariables = {
   filter?: ModelSubscriptionAgencyFilterInput | null,
+  owner?: string | null,
 };
 
 export type OnCreateAgencySubscription = {
@@ -8182,9 +8128,9 @@ export type OnCreateAgencySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -8204,6 +8150,7 @@ export type OnCreateAgencySubscription = {
     isBranch?: boolean | null,
     logo?: string | null,
     name: string,
+    owner?: string | null,
     parentAgencyId?: string | null,
     phone: string,
     updatedAt: string,
@@ -8228,6 +8175,7 @@ export type OnCreateAgentSubscription = {
       isBranch?: boolean | null,
       logo?: string | null,
       name: string,
+      owner?: string | null,
       parentAgencyId?: string | null,
       phone: string,
       updatedAt: string,
@@ -8329,15 +8277,14 @@ export type OnCreateBrokerSubscription = {
   onCreateBroker?:  {
     __typename: "Broker",
     abn?: string | null,
-    brokerId?: string | null,
+    brokerId: string,
     brokerage?:  {
       __typename: "Brokerage",
       abn?: string | null,
       account?: string | null,
-      brokerageId?: string | null,
+      brokerageId: string,
       createdAt: string,
       email?: string | null,
-      id: string,
       mobile?: string | null,
       name: string,
       phone?: string | null,
@@ -8346,7 +8293,6 @@ export type OnCreateBrokerSubscription = {
     brokerageId?: string | null,
     createdAt: string,
     email?: string | null,
-    id: string,
     mobile?: string | null,
     name: string,
     phone?: string | null,
@@ -8363,14 +8309,13 @@ export type OnCreateBrokerageSubscription = {
     __typename: "Brokerage",
     abn?: string | null,
     account?: string | null,
-    brokerageId?: string | null,
+    brokerageId: string,
     brokers?:  {
       __typename: "ModelBrokerConnection",
       nextToken?: string | null,
     } | null,
     createdAt: string,
     email?: string | null,
-    id: string,
     mobile?: string | null,
     name: string,
     phone?: string | null,
@@ -8416,9 +8361,9 @@ export type OnCreateCustomerSubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -8430,7 +8375,7 @@ export type OnCreateCustomerSubscription = {
     createdAt: string,
     customerId: string,
     email: string,
-    fullName?: string | null,
+    fullName: string,
     investmentPlan?:  {
       __typename: "InvestmentPlan",
       createdAt: string,
@@ -8456,7 +8401,7 @@ export type OnCreateCustomerSubscription = {
       updatedAt: string,
     } | null,
     legalEntityId?: string | null,
-    mobile?: string | null,
+    mobile: string,
     phone?: string | null,
     updatedAt: string,
   } | null,
@@ -8506,9 +8451,9 @@ export type OnCreateInvestmentPlanSubscription = {
       createdAt: string,
       customerId: string,
       email: string,
-      fullName?: string | null,
+      fullName: string,
       legalEntityId?: string | null,
-      mobile?: string | null,
+      mobile: string,
       phone?: string | null,
       updatedAt: string,
     } | null,
@@ -8539,6 +8484,7 @@ export type OnCreateInvestmentPlanSubscription = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -8590,6 +8536,7 @@ export type OnCreateLeadSubscription = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -8616,9 +8563,9 @@ export type OnCreateLegalEntitySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -8682,7 +8629,6 @@ export type OnCreateLoanSubscription = {
     fixedInterestRate?: number | null,
     fixedInterestRateExpiration?: string | null,
     floatingInterestRate?: number | null,
-    id: string,
     lender?:  {
       __typename: "Lender",
       abn?: string | null,
@@ -8722,7 +8668,6 @@ export type OnCreateLoanRepaymentSubscription = {
   onCreateLoanRepayment?:  {
     __typename: "LoanRepayment",
     createdAt: string,
-    id: string,
     interest: number,
     interestOnly: number,
     loan?:  {
@@ -8732,7 +8677,6 @@ export type OnCreateLoanRepaymentSubscription = {
       fixedInterestRate?: number | null,
       fixedInterestRateExpiration?: string | null,
       floatingInterestRate?: number | null,
-      id: string,
       lenderId?: string | null,
       lmi?: number | null,
       loanId: string,
@@ -8763,7 +8707,6 @@ export type OnCreateMembershipSubscription = {
     } | null,
     createdAt: string,
     credits?: number | null,
-    id: string,
     membershipId: string,
     name?: MembershipName | null,
     priceAUD: number,
@@ -8782,9 +8725,9 @@ export type OnCreatePaymentHistorySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -8796,7 +8739,6 @@ export type OnCreatePaymentHistorySubscription = {
     amount: number,
     createdAt: string,
     date: string,
-    id: string,
     paid: boolean,
     paymentHistoryId: string,
     updatedAt: string,
@@ -8851,6 +8793,7 @@ export type OnCreatePropertySubscription = {
     bedrooms?: number | null,
     createdAt: string,
     garage?: number | null,
+    garden?: boolean | null,
     investmentPlan?:  {
       __typename: "ModelInvestmentPlanConnection",
       nextToken?: string | null,
@@ -8899,7 +8842,6 @@ export type OnCreatePropertyLoanSubscription = {
   onCreatePropertyLoan?:  {
     __typename: "PropertyLoan",
     createdAt: string,
-    id: string,
     loan?:  {
       __typename: "Loan",
       cashInjection?: number | null,
@@ -8907,7 +8849,6 @@ export type OnCreatePropertyLoanSubscription = {
       fixedInterestRate?: number | null,
       fixedInterestRateExpiration?: string | null,
       floatingInterestRate?: number | null,
-      id: string,
       lenderId?: string | null,
       lmi?: number | null,
       loanId: string,
@@ -8927,6 +8868,7 @@ export type OnCreatePropertyLoanSubscription = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -8950,7 +8892,6 @@ export type OnCreatePropertyReportSubscription = {
   onCreatePropertyReport?:  {
     __typename: "PropertyReport",
     createdAt: string,
-    id: string,
     property?:  {
       __typename: "Property",
       address: string,
@@ -8960,6 +8901,7 @@ export type OnCreatePropertyReportSubscription = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -9002,11 +8944,9 @@ export type OnCreateRentalExpenseSubscription = {
     createdAt: string,
     expense?: string | null,
     frequency?: string | null,
-    id: string,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -9027,12 +8967,10 @@ export type OnCreateRentalIncomeSubscription = {
     createdAt: string,
     fee?: number | null,
     grossIncome?: number | null,
-    id: string,
     netIncome?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -9074,6 +9012,7 @@ export type OnCreateSaleSubscription = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -9146,13 +9085,11 @@ export type OnCreateTotalMonthlyPaymentSubscription = {
   onCreateTotalMonthlyPayment?:  {
     __typename: "TotalMonthlyPayment",
     createdAt: string,
-    id: string,
     interest?: number | null,
     principal?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -9176,12 +9113,10 @@ export type OnCreateUpfrontCostSubscription = {
     createdAt: string,
     deposit?: number | null,
     engagementFee?: number | null,
-    id: string,
     petsAndBuildingReport?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -9205,9 +9140,9 @@ export type OnCreateUserSubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -9237,6 +9172,7 @@ export type OnDeleteAccountSubscription = {
     __typename: "Account",
     abn?: string | null,
     accountId: string,
+    accountType?: AccountAccountType | null,
     agencies?:  {
       __typename: "ModelAgencyConnection",
       nextToken?: string | null,
@@ -9247,7 +9183,6 @@ export type OnDeleteAccountSubscription = {
       nextToken?: string | null,
     } | null,
     email: string,
-    id: string,
     legalEntities?:  {
       __typename: "ModelLegalEntityConnection",
       nextToken?: string | null,
@@ -9256,7 +9191,6 @@ export type OnDeleteAccountSubscription = {
       __typename: "Membership",
       createdAt: string,
       credits?: number | null,
-      id: string,
       membershipId: string,
       name?: MembershipName | null,
       priceAUD: number,
@@ -9281,6 +9215,7 @@ export type OnDeleteAccountSubscription = {
 
 export type OnDeleteAgencySubscriptionVariables = {
   filter?: ModelSubscriptionAgencyFilterInput | null,
+  owner?: string | null,
 };
 
 export type OnDeleteAgencySubscription = {
@@ -9291,9 +9226,9 @@ export type OnDeleteAgencySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -9313,6 +9248,7 @@ export type OnDeleteAgencySubscription = {
     isBranch?: boolean | null,
     logo?: string | null,
     name: string,
+    owner?: string | null,
     parentAgencyId?: string | null,
     phone: string,
     updatedAt: string,
@@ -9337,6 +9273,7 @@ export type OnDeleteAgentSubscription = {
       isBranch?: boolean | null,
       logo?: string | null,
       name: string,
+      owner?: string | null,
       parentAgencyId?: string | null,
       phone: string,
       updatedAt: string,
@@ -9438,15 +9375,14 @@ export type OnDeleteBrokerSubscription = {
   onDeleteBroker?:  {
     __typename: "Broker",
     abn?: string | null,
-    brokerId?: string | null,
+    brokerId: string,
     brokerage?:  {
       __typename: "Brokerage",
       abn?: string | null,
       account?: string | null,
-      brokerageId?: string | null,
+      brokerageId: string,
       createdAt: string,
       email?: string | null,
-      id: string,
       mobile?: string | null,
       name: string,
       phone?: string | null,
@@ -9455,7 +9391,6 @@ export type OnDeleteBrokerSubscription = {
     brokerageId?: string | null,
     createdAt: string,
     email?: string | null,
-    id: string,
     mobile?: string | null,
     name: string,
     phone?: string | null,
@@ -9472,14 +9407,13 @@ export type OnDeleteBrokerageSubscription = {
     __typename: "Brokerage",
     abn?: string | null,
     account?: string | null,
-    brokerageId?: string | null,
+    brokerageId: string,
     brokers?:  {
       __typename: "ModelBrokerConnection",
       nextToken?: string | null,
     } | null,
     createdAt: string,
     email?: string | null,
-    id: string,
     mobile?: string | null,
     name: string,
     phone?: string | null,
@@ -9525,9 +9459,9 @@ export type OnDeleteCustomerSubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -9539,7 +9473,7 @@ export type OnDeleteCustomerSubscription = {
     createdAt: string,
     customerId: string,
     email: string,
-    fullName?: string | null,
+    fullName: string,
     investmentPlan?:  {
       __typename: "InvestmentPlan",
       createdAt: string,
@@ -9565,7 +9499,7 @@ export type OnDeleteCustomerSubscription = {
       updatedAt: string,
     } | null,
     legalEntityId?: string | null,
-    mobile?: string | null,
+    mobile: string,
     phone?: string | null,
     updatedAt: string,
   } | null,
@@ -9615,9 +9549,9 @@ export type OnDeleteInvestmentPlanSubscription = {
       createdAt: string,
       customerId: string,
       email: string,
-      fullName?: string | null,
+      fullName: string,
       legalEntityId?: string | null,
-      mobile?: string | null,
+      mobile: string,
       phone?: string | null,
       updatedAt: string,
     } | null,
@@ -9648,6 +9582,7 @@ export type OnDeleteInvestmentPlanSubscription = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -9699,6 +9634,7 @@ export type OnDeleteLeadSubscription = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -9725,9 +9661,9 @@ export type OnDeleteLegalEntitySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -9791,7 +9727,6 @@ export type OnDeleteLoanSubscription = {
     fixedInterestRate?: number | null,
     fixedInterestRateExpiration?: string | null,
     floatingInterestRate?: number | null,
-    id: string,
     lender?:  {
       __typename: "Lender",
       abn?: string | null,
@@ -9831,7 +9766,6 @@ export type OnDeleteLoanRepaymentSubscription = {
   onDeleteLoanRepayment?:  {
     __typename: "LoanRepayment",
     createdAt: string,
-    id: string,
     interest: number,
     interestOnly: number,
     loan?:  {
@@ -9841,7 +9775,6 @@ export type OnDeleteLoanRepaymentSubscription = {
       fixedInterestRate?: number | null,
       fixedInterestRateExpiration?: string | null,
       floatingInterestRate?: number | null,
-      id: string,
       lenderId?: string | null,
       lmi?: number | null,
       loanId: string,
@@ -9872,7 +9805,6 @@ export type OnDeleteMembershipSubscription = {
     } | null,
     createdAt: string,
     credits?: number | null,
-    id: string,
     membershipId: string,
     name?: MembershipName | null,
     priceAUD: number,
@@ -9891,9 +9823,9 @@ export type OnDeletePaymentHistorySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -9905,7 +9837,6 @@ export type OnDeletePaymentHistorySubscription = {
     amount: number,
     createdAt: string,
     date: string,
-    id: string,
     paid: boolean,
     paymentHistoryId: string,
     updatedAt: string,
@@ -9960,6 +9891,7 @@ export type OnDeletePropertySubscription = {
     bedrooms?: number | null,
     createdAt: string,
     garage?: number | null,
+    garden?: boolean | null,
     investmentPlan?:  {
       __typename: "ModelInvestmentPlanConnection",
       nextToken?: string | null,
@@ -10008,7 +9940,6 @@ export type OnDeletePropertyLoanSubscription = {
   onDeletePropertyLoan?:  {
     __typename: "PropertyLoan",
     createdAt: string,
-    id: string,
     loan?:  {
       __typename: "Loan",
       cashInjection?: number | null,
@@ -10016,7 +9947,6 @@ export type OnDeletePropertyLoanSubscription = {
       fixedInterestRate?: number | null,
       fixedInterestRateExpiration?: string | null,
       floatingInterestRate?: number | null,
-      id: string,
       lenderId?: string | null,
       lmi?: number | null,
       loanId: string,
@@ -10036,6 +9966,7 @@ export type OnDeletePropertyLoanSubscription = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -10059,7 +9990,6 @@ export type OnDeletePropertyReportSubscription = {
   onDeletePropertyReport?:  {
     __typename: "PropertyReport",
     createdAt: string,
-    id: string,
     property?:  {
       __typename: "Property",
       address: string,
@@ -10069,6 +9999,7 @@ export type OnDeletePropertyReportSubscription = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -10111,11 +10042,9 @@ export type OnDeleteRentalExpenseSubscription = {
     createdAt: string,
     expense?: string | null,
     frequency?: string | null,
-    id: string,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -10136,12 +10065,10 @@ export type OnDeleteRentalIncomeSubscription = {
     createdAt: string,
     fee?: number | null,
     grossIncome?: number | null,
-    id: string,
     netIncome?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -10183,6 +10110,7 @@ export type OnDeleteSaleSubscription = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -10255,13 +10183,11 @@ export type OnDeleteTotalMonthlyPaymentSubscription = {
   onDeleteTotalMonthlyPayment?:  {
     __typename: "TotalMonthlyPayment",
     createdAt: string,
-    id: string,
     interest?: number | null,
     principal?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -10285,12 +10211,10 @@ export type OnDeleteUpfrontCostSubscription = {
     createdAt: string,
     deposit?: number | null,
     engagementFee?: number | null,
-    id: string,
     petsAndBuildingReport?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -10314,9 +10238,9 @@ export type OnDeleteUserSubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -10346,6 +10270,7 @@ export type OnUpdateAccountSubscription = {
     __typename: "Account",
     abn?: string | null,
     accountId: string,
+    accountType?: AccountAccountType | null,
     agencies?:  {
       __typename: "ModelAgencyConnection",
       nextToken?: string | null,
@@ -10356,7 +10281,6 @@ export type OnUpdateAccountSubscription = {
       nextToken?: string | null,
     } | null,
     email: string,
-    id: string,
     legalEntities?:  {
       __typename: "ModelLegalEntityConnection",
       nextToken?: string | null,
@@ -10365,7 +10289,6 @@ export type OnUpdateAccountSubscription = {
       __typename: "Membership",
       createdAt: string,
       credits?: number | null,
-      id: string,
       membershipId: string,
       name?: MembershipName | null,
       priceAUD: number,
@@ -10390,6 +10313,7 @@ export type OnUpdateAccountSubscription = {
 
 export type OnUpdateAgencySubscriptionVariables = {
   filter?: ModelSubscriptionAgencyFilterInput | null,
+  owner?: string | null,
 };
 
 export type OnUpdateAgencySubscription = {
@@ -10400,9 +10324,9 @@ export type OnUpdateAgencySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -10422,6 +10346,7 @@ export type OnUpdateAgencySubscription = {
     isBranch?: boolean | null,
     logo?: string | null,
     name: string,
+    owner?: string | null,
     parentAgencyId?: string | null,
     phone: string,
     updatedAt: string,
@@ -10446,6 +10371,7 @@ export type OnUpdateAgentSubscription = {
       isBranch?: boolean | null,
       logo?: string | null,
       name: string,
+      owner?: string | null,
       parentAgencyId?: string | null,
       phone: string,
       updatedAt: string,
@@ -10547,15 +10473,14 @@ export type OnUpdateBrokerSubscription = {
   onUpdateBroker?:  {
     __typename: "Broker",
     abn?: string | null,
-    brokerId?: string | null,
+    brokerId: string,
     brokerage?:  {
       __typename: "Brokerage",
       abn?: string | null,
       account?: string | null,
-      brokerageId?: string | null,
+      brokerageId: string,
       createdAt: string,
       email?: string | null,
-      id: string,
       mobile?: string | null,
       name: string,
       phone?: string | null,
@@ -10564,7 +10489,6 @@ export type OnUpdateBrokerSubscription = {
     brokerageId?: string | null,
     createdAt: string,
     email?: string | null,
-    id: string,
     mobile?: string | null,
     name: string,
     phone?: string | null,
@@ -10581,14 +10505,13 @@ export type OnUpdateBrokerageSubscription = {
     __typename: "Brokerage",
     abn?: string | null,
     account?: string | null,
-    brokerageId?: string | null,
+    brokerageId: string,
     brokers?:  {
       __typename: "ModelBrokerConnection",
       nextToken?: string | null,
     } | null,
     createdAt: string,
     email?: string | null,
-    id: string,
     mobile?: string | null,
     name: string,
     phone?: string | null,
@@ -10634,9 +10557,9 @@ export type OnUpdateCustomerSubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -10648,7 +10571,7 @@ export type OnUpdateCustomerSubscription = {
     createdAt: string,
     customerId: string,
     email: string,
-    fullName?: string | null,
+    fullName: string,
     investmentPlan?:  {
       __typename: "InvestmentPlan",
       createdAt: string,
@@ -10674,7 +10597,7 @@ export type OnUpdateCustomerSubscription = {
       updatedAt: string,
     } | null,
     legalEntityId?: string | null,
-    mobile?: string | null,
+    mobile: string,
     phone?: string | null,
     updatedAt: string,
   } | null,
@@ -10724,9 +10647,9 @@ export type OnUpdateInvestmentPlanSubscription = {
       createdAt: string,
       customerId: string,
       email: string,
-      fullName?: string | null,
+      fullName: string,
       legalEntityId?: string | null,
-      mobile?: string | null,
+      mobile: string,
       phone?: string | null,
       updatedAt: string,
     } | null,
@@ -10757,6 +10680,7 @@ export type OnUpdateInvestmentPlanSubscription = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -10808,6 +10732,7 @@ export type OnUpdateLeadSubscription = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -10834,9 +10759,9 @@ export type OnUpdateLegalEntitySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -10900,7 +10825,6 @@ export type OnUpdateLoanSubscription = {
     fixedInterestRate?: number | null,
     fixedInterestRateExpiration?: string | null,
     floatingInterestRate?: number | null,
-    id: string,
     lender?:  {
       __typename: "Lender",
       abn?: string | null,
@@ -10940,7 +10864,6 @@ export type OnUpdateLoanRepaymentSubscription = {
   onUpdateLoanRepayment?:  {
     __typename: "LoanRepayment",
     createdAt: string,
-    id: string,
     interest: number,
     interestOnly: number,
     loan?:  {
@@ -10950,7 +10873,6 @@ export type OnUpdateLoanRepaymentSubscription = {
       fixedInterestRate?: number | null,
       fixedInterestRateExpiration?: string | null,
       floatingInterestRate?: number | null,
-      id: string,
       lenderId?: string | null,
       lmi?: number | null,
       loanId: string,
@@ -10981,7 +10903,6 @@ export type OnUpdateMembershipSubscription = {
     } | null,
     createdAt: string,
     credits?: number | null,
-    id: string,
     membershipId: string,
     name?: MembershipName | null,
     priceAUD: number,
@@ -11000,9 +10921,9 @@ export type OnUpdatePaymentHistorySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,
@@ -11014,7 +10935,6 @@ export type OnUpdatePaymentHistorySubscription = {
     amount: number,
     createdAt: string,
     date: string,
-    id: string,
     paid: boolean,
     paymentHistoryId: string,
     updatedAt: string,
@@ -11069,6 +10989,7 @@ export type OnUpdatePropertySubscription = {
     bedrooms?: number | null,
     createdAt: string,
     garage?: number | null,
+    garden?: boolean | null,
     investmentPlan?:  {
       __typename: "ModelInvestmentPlanConnection",
       nextToken?: string | null,
@@ -11117,7 +11038,6 @@ export type OnUpdatePropertyLoanSubscription = {
   onUpdatePropertyLoan?:  {
     __typename: "PropertyLoan",
     createdAt: string,
-    id: string,
     loan?:  {
       __typename: "Loan",
       cashInjection?: number | null,
@@ -11125,7 +11045,6 @@ export type OnUpdatePropertyLoanSubscription = {
       fixedInterestRate?: number | null,
       fixedInterestRateExpiration?: string | null,
       floatingInterestRate?: number | null,
-      id: string,
       lenderId?: string | null,
       lmi?: number | null,
       loanId: string,
@@ -11145,6 +11064,7 @@ export type OnUpdatePropertyLoanSubscription = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -11168,7 +11088,6 @@ export type OnUpdatePropertyReportSubscription = {
   onUpdatePropertyReport?:  {
     __typename: "PropertyReport",
     createdAt: string,
-    id: string,
     property?:  {
       __typename: "Property",
       address: string,
@@ -11178,6 +11097,7 @@ export type OnUpdatePropertyReportSubscription = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -11220,11 +11140,9 @@ export type OnUpdateRentalExpenseSubscription = {
     createdAt: string,
     expense?: string | null,
     frequency?: string | null,
-    id: string,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -11245,12 +11163,10 @@ export type OnUpdateRentalIncomeSubscription = {
     createdAt: string,
     fee?: number | null,
     grossIncome?: number | null,
-    id: string,
     netIncome?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -11292,6 +11208,7 @@ export type OnUpdateSaleSubscription = {
       bedrooms?: number | null,
       createdAt: string,
       garage?: number | null,
+      garden?: boolean | null,
       openLiving?: boolean | null,
       parking?: number | null,
       projectId?: string | null,
@@ -11364,13 +11281,11 @@ export type OnUpdateTotalMonthlyPaymentSubscription = {
   onUpdateTotalMonthlyPayment?:  {
     __typename: "TotalMonthlyPayment",
     createdAt: string,
-    id: string,
     interest?: number | null,
     principal?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -11394,12 +11309,10 @@ export type OnUpdateUpfrontCostSubscription = {
     createdAt: string,
     deposit?: number | null,
     engagementFee?: number | null,
-    id: string,
     petsAndBuildingReport?: number | null,
     propertyReport?:  {
       __typename: "PropertyReport",
       createdAt: string,
-      id: string,
       propertyId?: string | null,
       propertyReportId: string,
       updatedAt: string,
@@ -11423,9 +11336,9 @@ export type OnUpdateUserSubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
-      id: string,
       membershipId?: string | null,
       mobile?: string | null,
       name: string,

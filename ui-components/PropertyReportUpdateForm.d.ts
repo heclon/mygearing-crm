@@ -30,7 +30,7 @@ export declare type PropertyReportUpdateFormOverridesProps = {
 export declare type PropertyReportUpdateFormProps = React.PropsWithChildren<{
     overrides?: PropertyReportUpdateFormOverridesProps | undefined | null;
 } & {
-    id?: string;
+    propertyReportId?: string;
     propertyReport?: PropertyReport;
     onSubmit?: (fields: PropertyReportUpdateFormInputValues) => PropertyReportUpdateFormInputValues;
     onSuccess?: (fields: PropertyReportUpdateFormInputValues) => void;

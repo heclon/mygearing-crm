@@ -26,6 +26,7 @@ export declare type PropertyUpdateFormInputValues = {
     garage?: number;
     balcony?: boolean;
     airCon?: boolean;
+    garden?: boolean;
     openLiving?: boolean;
     value?: number;
     sizeSquareMeters?: number;
@@ -40,6 +41,7 @@ export declare type PropertyUpdateFormValidationValues = {
     garage?: ValidationFunction<number>;
     balcony?: ValidationFunction<boolean>;
     airCon?: ValidationFunction<boolean>;
+    garden?: ValidationFunction<boolean>;
     openLiving?: ValidationFunction<boolean>;
     value?: ValidationFunction<number>;
     sizeSquareMeters?: ValidationFunction<number>;
@@ -56,6 +58,7 @@ export declare type PropertyUpdateFormOverridesProps = {
     garage?: PrimitiveOverrideProps<TextFieldProps>;
     balcony?: PrimitiveOverrideProps<SwitchFieldProps>;
     airCon?: PrimitiveOverrideProps<SwitchFieldProps>;
+    garden?: PrimitiveOverrideProps<SwitchFieldProps>;
     openLiving?: PrimitiveOverrideProps<SwitchFieldProps>;
     value?: PrimitiveOverrideProps<TextFieldProps>;
     sizeSquareMeters?: PrimitiveOverrideProps<TextFieldProps>;

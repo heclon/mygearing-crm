@@ -3,10 +3,11 @@
 // this is an auto generated file. This will be overwritten
 
 export const getAccount = /* GraphQL */ `
-  query GetAccount($id: ID!) {
-    getAccount(id: $id) {
+  query GetAccount($accountId: ID!) {
+    getAccount(accountId: $accountId) {
       abn
       accountId
+      accountType
       agencies {
         nextToken
         __typename
@@ -17,7 +18,6 @@ export const getAccount = /* GraphQL */ `
         __typename
       }
       email
-      id
       legalEntities {
         nextToken
         __typename
@@ -25,7 +25,6 @@ export const getAccount = /* GraphQL */ `
       membership {
         createdAt
         credits
-        id
         membershipId
         name
         priceAUD
@@ -57,9 +56,9 @@ export const getAgency = /* GraphQL */ `
       account {
         abn
         accountId
+        accountType
         createdAt
         email
-        id
         membershipId
         mobile
         name
@@ -80,6 +79,7 @@ export const getAgency = /* GraphQL */ `
       isBranch
       logo
       name
+      owner
       parentAgencyId
       phone
       updatedAt
@@ -100,6 +100,7 @@ export const getAgent = /* GraphQL */ `
         isBranch
         logo
         name
+        owner
         parentAgencyId
         phone
         updatedAt
@@ -190,8 +191,8 @@ export const getAssignment = /* GraphQL */ `
   }
 `;
 export const getBroker = /* GraphQL */ `
-  query GetBroker($id: ID!) {
-    getBroker(id: $id) {
+  query GetBroker($brokerId: ID!) {
+    getBroker(brokerId: $brokerId) {
       abn
       brokerId
       brokerage {
@@ -200,7 +201,6 @@ export const getBroker = /* GraphQL */ `
         brokerageId
         createdAt
         email
-        id
         mobile
         name
         phone
@@ -210,7 +210,6 @@ export const getBroker = /* GraphQL */ `
       brokerageId
       createdAt
       email
-      id
       mobile
       name
       phone
@@ -220,8 +219,8 @@ export const getBroker = /* GraphQL */ `
   }
 `;
 export const getBrokerage = /* GraphQL */ `
-  query GetBrokerage($id: ID!) {
-    getBrokerage(id: $id) {
+  query GetBrokerage($brokerageId: ID!) {
+    getBrokerage(brokerageId: $brokerageId) {
       abn
       account
       brokerageId
@@ -231,7 +230,6 @@ export const getBrokerage = /* GraphQL */ `
       }
       createdAt
       email
-      id
       mobile
       name
       phone
@@ -270,9 +268,9 @@ export const getCustomer = /* GraphQL */ `
       account {
         abn
         accountId
+        accountType
         createdAt
         email
-        id
         membershipId
         mobile
         name
@@ -387,6 +385,7 @@ export const getInvestmentPlan = /* GraphQL */ `
         bedrooms
         createdAt
         garage
+        garden
         openLiving
         parking
         projectId
@@ -435,6 +434,7 @@ export const getLead = /* GraphQL */ `
         bedrooms
         createdAt
         garage
+        garden
         openLiving
         parking
         projectId
@@ -458,9 +458,9 @@ export const getLegalEntity = /* GraphQL */ `
       account {
         abn
         accountId
+        accountType
         createdAt
         email
-        id
         membershipId
         mobile
         name
@@ -512,14 +512,13 @@ export const getLender = /* GraphQL */ `
   }
 `;
 export const getLoan = /* GraphQL */ `
-  query GetLoan($id: ID!) {
-    getLoan(id: $id) {
+  query GetLoan($loanId: ID!) {
+    getLoan(loanId: $loanId) {
       cashInjection
       createdAt
       fixedInterestRate
       fixedInterestRateExpiration
       floatingInterestRate
-      id
       lender {
         abn
         account
@@ -553,10 +552,9 @@ export const getLoan = /* GraphQL */ `
   }
 `;
 export const getLoanRepayment = /* GraphQL */ `
-  query GetLoanRepayment($id: ID!) {
-    getLoanRepayment(id: $id) {
+  query GetLoanRepayment($loanRepaymentId: ID!) {
+    getLoanRepayment(loanRepaymentId: $loanRepaymentId) {
       createdAt
-      id
       interest
       interestOnly
       loan {
@@ -565,7 +563,6 @@ export const getLoanRepayment = /* GraphQL */ `
         fixedInterestRate
         fixedInterestRateExpiration
         floatingInterestRate
-        id
         lenderId
         lmi
         loanId
@@ -586,15 +583,14 @@ export const getLoanRepayment = /* GraphQL */ `
   }
 `;
 export const getMembership = /* GraphQL */ `
-  query GetMembership($id: ID!) {
-    getMembership(id: $id) {
+  query GetMembership($membershipId: ID!) {
+    getMembership(membershipId: $membershipId) {
       accounts {
         nextToken
         __typename
       }
       createdAt
       credits
-      id
       membershipId
       name
       priceAUD
@@ -604,14 +600,14 @@ export const getMembership = /* GraphQL */ `
   }
 `;
 export const getPaymentHistory = /* GraphQL */ `
-  query GetPaymentHistory($id: ID!) {
-    getPaymentHistory(id: $id) {
+  query GetPaymentHistory($paymentHistoryId: ID!) {
+    getPaymentHistory(paymentHistoryId: $paymentHistoryId) {
       account {
         abn
         accountId
+        accountType
         createdAt
         email
-        id
         membershipId
         mobile
         name
@@ -624,7 +620,6 @@ export const getPaymentHistory = /* GraphQL */ `
       amount
       createdAt
       date
-      id
       paid
       paymentHistoryId
       updatedAt
@@ -673,6 +668,7 @@ export const getProperty = /* GraphQL */ `
       bedrooms
       createdAt
       garage
+      garden
       investmentPlan {
         nextToken
         __typename
@@ -715,17 +711,15 @@ export const getProperty = /* GraphQL */ `
   }
 `;
 export const getPropertyLoan = /* GraphQL */ `
-  query GetPropertyLoan($id: ID!) {
-    getPropertyLoan(id: $id) {
+  query GetPropertyLoan($propertyLoanId: ID!) {
+    getPropertyLoan(propertyLoanId: $propertyLoanId) {
       createdAt
-      id
       loan {
         cashInjection
         createdAt
         fixedInterestRate
         fixedInterestRateExpiration
         floatingInterestRate
-        id
         lenderId
         lmi
         loanId
@@ -745,6 +739,7 @@ export const getPropertyLoan = /* GraphQL */ `
         bedrooms
         createdAt
         garage
+        garden
         openLiving
         parking
         projectId
@@ -763,10 +758,9 @@ export const getPropertyLoan = /* GraphQL */ `
   }
 `;
 export const getPropertyReport = /* GraphQL */ `
-  query GetPropertyReport($id: ID!) {
-    getPropertyReport(id: $id) {
+  query GetPropertyReport($propertyReportId: ID!) {
+    getPropertyReport(propertyReportId: $propertyReportId) {
       createdAt
-      id
       property {
         address
         airCon
@@ -775,6 +769,7 @@ export const getPropertyReport = /* GraphQL */ `
         bedrooms
         createdAt
         garage
+        garden
         openLiving
         parking
         projectId
@@ -809,16 +804,14 @@ export const getPropertyReport = /* GraphQL */ `
   }
 `;
 export const getRentalExpense = /* GraphQL */ `
-  query GetRentalExpense($id: ID!) {
-    getRentalExpense(id: $id) {
+  query GetRentalExpense($rentalExpenseId: ID!) {
+    getRentalExpense(rentalExpenseId: $rentalExpenseId) {
       amount
       createdAt
       expense
       frequency
-      id
       propertyReport {
         createdAt
-        id
         propertyId
         propertyReportId
         updatedAt
@@ -832,16 +825,14 @@ export const getRentalExpense = /* GraphQL */ `
   }
 `;
 export const getRentalIncome = /* GraphQL */ `
-  query GetRentalIncome($id: ID!) {
-    getRentalIncome(id: $id) {
+  query GetRentalIncome($rentalIncomeId: ID!) {
+    getRentalIncome(rentalIncomeId: $rentalIncomeId) {
       createdAt
       fee
       grossIncome
-      id
       netIncome
       propertyReport {
         createdAt
-        id
         propertyId
         propertyReportId
         updatedAt
@@ -880,6 +871,7 @@ export const getSale = /* GraphQL */ `
         bedrooms
         createdAt
         garage
+        garden
         openLiving
         parking
         projectId
@@ -940,15 +932,13 @@ export const getTodo = /* GraphQL */ `
   }
 `;
 export const getTotalMonthlyPayment = /* GraphQL */ `
-  query GetTotalMonthlyPayment($id: ID!) {
-    getTotalMonthlyPayment(id: $id) {
+  query GetTotalMonthlyPayment($totalMonthlyPaymentId: ID!) {
+    getTotalMonthlyPayment(totalMonthlyPaymentId: $totalMonthlyPaymentId) {
       createdAt
-      id
       interest
       principal
       propertyReport {
         createdAt
-        id
         propertyId
         propertyReportId
         updatedAt
@@ -963,18 +953,16 @@ export const getTotalMonthlyPayment = /* GraphQL */ `
   }
 `;
 export const getUpfrontCost = /* GraphQL */ `
-  query GetUpfrontCost($id: ID!) {
-    getUpfrontCost(id: $id) {
+  query GetUpfrontCost($upfrontCostId: ID!) {
+    getUpfrontCost(upfrontCostId: $upfrontCostId) {
       adjustment
       conveyancing
       createdAt
       deposit
       engagementFee
-      id
       petsAndBuildingReport
       propertyReport {
         createdAt
-        id
         propertyId
         propertyReportId
         updatedAt
@@ -995,9 +983,9 @@ export const getUser = /* GraphQL */ `
       account {
         abn
         accountId
+        accountType
         createdAt
         email
-        id
         membershipId
         mobile
         name
@@ -1022,17 +1010,25 @@ export const getUser = /* GraphQL */ `
 `;
 export const listAccounts = /* GraphQL */ `
   query ListAccounts(
+    $accountId: ID
     $filter: ModelAccountFilterInput
     $limit: Int
     $nextToken: String
+    $sortDirection: ModelSortDirection
   ) {
-    listAccounts(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    listAccounts(
+      accountId: $accountId
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+      sortDirection: $sortDirection
+    ) {
       items {
         abn
         accountId
+        accountType
         createdAt
         email
-        id
         membershipId
         mobile
         name
@@ -1071,6 +1067,7 @@ export const listAgencies = /* GraphQL */ `
         isBranch
         logo
         name
+        owner
         parentAgencyId
         phone
         updatedAt
@@ -1175,18 +1172,25 @@ export const listAssignments = /* GraphQL */ `
 `;
 export const listBrokerages = /* GraphQL */ `
   query ListBrokerages(
+    $brokerageId: ID
     $filter: ModelBrokerageFilterInput
     $limit: Int
     $nextToken: String
+    $sortDirection: ModelSortDirection
   ) {
-    listBrokerages(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    listBrokerages(
+      brokerageId: $brokerageId
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+      sortDirection: $sortDirection
+    ) {
       items {
         abn
         account
         brokerageId
         createdAt
         email
-        id
         mobile
         name
         phone
@@ -1200,18 +1204,25 @@ export const listBrokerages = /* GraphQL */ `
 `;
 export const listBrokers = /* GraphQL */ `
   query ListBrokers(
+    $brokerId: ID
     $filter: ModelBrokerFilterInput
     $limit: Int
     $nextToken: String
+    $sortDirection: ModelSortDirection
   ) {
-    listBrokers(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    listBrokers(
+      brokerId: $brokerId
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+      sortDirection: $sortDirection
+    ) {
       items {
         abn
         brokerId
         brokerageId
         createdAt
         email
-        id
         mobile
         name
         phone
@@ -1445,12 +1456,19 @@ export const listLoanRepayments = /* GraphQL */ `
   query ListLoanRepayments(
     $filter: ModelLoanRepaymentFilterInput
     $limit: Int
+    $loanRepaymentId: ID
     $nextToken: String
+    $sortDirection: ModelSortDirection
   ) {
-    listLoanRepayments(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    listLoanRepayments(
+      filter: $filter
+      limit: $limit
+      loanRepaymentId: $loanRepaymentId
+      nextToken: $nextToken
+      sortDirection: $sortDirection
+    ) {
       items {
         createdAt
-        id
         interest
         interestOnly
         loanId
@@ -1469,16 +1487,23 @@ export const listLoans = /* GraphQL */ `
   query ListLoans(
     $filter: ModelLoanFilterInput
     $limit: Int
+    $loanId: ID
     $nextToken: String
+    $sortDirection: ModelSortDirection
   ) {
-    listLoans(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    listLoans(
+      filter: $filter
+      limit: $limit
+      loanId: $loanId
+      nextToken: $nextToken
+      sortDirection: $sortDirection
+    ) {
       items {
         cashInjection
         createdAt
         fixedInterestRate
         fixedInterestRateExpiration
         floatingInterestRate
-        id
         lenderId
         lmi
         loanId
@@ -1498,13 +1523,20 @@ export const listMemberships = /* GraphQL */ `
   query ListMemberships(
     $filter: ModelMembershipFilterInput
     $limit: Int
+    $membershipId: ID
     $nextToken: String
+    $sortDirection: ModelSortDirection
   ) {
-    listMemberships(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    listMemberships(
+      filter: $filter
+      limit: $limit
+      membershipId: $membershipId
+      nextToken: $nextToken
+      sortDirection: $sortDirection
+    ) {
       items {
         createdAt
         credits
-        id
         membershipId
         name
         priceAUD
@@ -1521,18 +1553,21 @@ export const listPaymentHistories = /* GraphQL */ `
     $filter: ModelPaymentHistoryFilterInput
     $limit: Int
     $nextToken: String
+    $paymentHistoryId: ID
+    $sortDirection: ModelSortDirection
   ) {
     listPaymentHistories(
       filter: $filter
       limit: $limit
       nextToken: $nextToken
+      paymentHistoryId: $paymentHistoryId
+      sortDirection: $sortDirection
     ) {
       items {
         accountId
         amount
         createdAt
         date
-        id
         paid
         paymentHistoryId
         updatedAt
@@ -1595,6 +1630,7 @@ export const listProperties = /* GraphQL */ `
         bedrooms
         createdAt
         garage
+        garden
         openLiving
         parking
         projectId
@@ -1615,11 +1651,18 @@ export const listPropertyLoans = /* GraphQL */ `
     $filter: ModelPropertyLoanFilterInput
     $limit: Int
     $nextToken: String
+    $propertyLoanId: ID
+    $sortDirection: ModelSortDirection
   ) {
-    listPropertyLoans(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    listPropertyLoans(
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+      propertyLoanId: $propertyLoanId
+      sortDirection: $sortDirection
+    ) {
       items {
         createdAt
-        id
         loanId
         propertyId
         propertyLoanId
@@ -1636,11 +1679,18 @@ export const listPropertyReports = /* GraphQL */ `
     $filter: ModelPropertyReportFilterInput
     $limit: Int
     $nextToken: String
+    $propertyReportId: ID
+    $sortDirection: ModelSortDirection
   ) {
-    listPropertyReports(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    listPropertyReports(
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+      propertyReportId: $propertyReportId
+      sortDirection: $sortDirection
+    ) {
       items {
         createdAt
-        id
         propertyId
         propertyReportId
         updatedAt
@@ -1656,14 +1706,21 @@ export const listRentalExpenses = /* GraphQL */ `
     $filter: ModelRentalExpenseFilterInput
     $limit: Int
     $nextToken: String
+    $rentalExpenseId: ID
+    $sortDirection: ModelSortDirection
   ) {
-    listRentalExpenses(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    listRentalExpenses(
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+      rentalExpenseId: $rentalExpenseId
+      sortDirection: $sortDirection
+    ) {
       items {
         amount
         createdAt
         expense
         frequency
-        id
         propertyReportId
         rentalExpenseId
         updatedAt
@@ -1679,13 +1736,20 @@ export const listRentalIncomes = /* GraphQL */ `
     $filter: ModelRentalIncomeFilterInput
     $limit: Int
     $nextToken: String
+    $rentalIncomeId: ID
+    $sortDirection: ModelSortDirection
   ) {
-    listRentalIncomes(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    listRentalIncomes(
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+      rentalIncomeId: $rentalIncomeId
+      sortDirection: $sortDirection
+    ) {
       items {
         createdAt
         fee
         grossIncome
-        id
         netIncome
         propertyReportId
         rentalIncomeId
@@ -1787,15 +1851,18 @@ export const listTotalMonthlyPayments = /* GraphQL */ `
     $filter: ModelTotalMonthlyPaymentFilterInput
     $limit: Int
     $nextToken: String
+    $sortDirection: ModelSortDirection
+    $totalMonthlyPaymentId: ID
   ) {
     listTotalMonthlyPayments(
       filter: $filter
       limit: $limit
       nextToken: $nextToken
+      sortDirection: $sortDirection
+      totalMonthlyPaymentId: $totalMonthlyPaymentId
     ) {
       items {
         createdAt
-        id
         interest
         principal
         propertyReportId
@@ -1814,15 +1881,22 @@ export const listUpfrontCosts = /* GraphQL */ `
     $filter: ModelUpfrontCostFilterInput
     $limit: Int
     $nextToken: String
+    $sortDirection: ModelSortDirection
+    $upfrontCostId: ID
   ) {
-    listUpfrontCosts(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    listUpfrontCosts(
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+      sortDirection: $sortDirection
+      upfrontCostId: $upfrontCostId
+    ) {
       items {
         adjustment
         conveyancing
         createdAt
         deposit
         engagementFee
-        id
         petsAndBuildingReport
         propertyReportId
         stampDuty

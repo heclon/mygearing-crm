@@ -9,7 +9,7 @@ import { updateUpfrontCost } from "./graphql/mutations";
 const client = generateClient();
 export default function UpfrontCostUpdateForm(props) {
   const {
-    id: idProp,
+    upfrontCostId: upfrontCostIdProp,
     upfrontCost: upfrontCostModelProp,
     onSuccess,
     onError,
@@ -66,18 +66,18 @@ export default function UpfrontCostUpdateForm(props) {
     React.useState(upfrontCostModelProp);
   React.useEffect(() => {
     const queryData = async () => {
-      const record = idProp
+      const record = upfrontCostIdProp
         ? (
             await client.graphql({
               query: getUpfrontCost.replaceAll("__typename", ""),
-              variables: { id: idProp },
+              variables: { upfrontCostId: upfrontCostIdProp },
             })
           )?.data?.getUpfrontCost
         : upfrontCostModelProp;
       setUpfrontCostRecord(record);
     };
     queryData();
-  }, [idProp, upfrontCostModelProp]);
+  }, [upfrontCostIdProp, upfrontCostModelProp]);
   React.useEffect(resetStateValues, [upfrontCostRecord]);
   const validations = {
     upfrontCostId: [{ type: "Required" }],
@@ -156,7 +156,7 @@ export default function UpfrontCostUpdateForm(props) {
             query: updateUpfrontCost.replaceAll("__typename", ""),
             variables: {
               input: {
-                id: upfrontCostRecord.id,
+                upfrontCostId: upfrontCostRecord.upfrontCostId,
                 ...modelFields,
               },
             },
@@ -177,7 +177,7 @@ export default function UpfrontCostUpdateForm(props) {
       <TextField
         label="Upfront cost id"
         isRequired={true}
-        isReadOnly={false}
+        isReadOnly={true}
         value={upfrontCostId}
         onChange={(e) => {
           let { value } = e.target;
@@ -459,7 +459,7 @@ export default function UpfrontCostUpdateForm(props) {
             event.preventDefault();
             resetStateValues();
           }}
-          isDisabled={!(idProp || upfrontCostModelProp)}
+          isDisabled={!(upfrontCostIdProp || upfrontCostModelProp)}
           {...getOverrideProps(overrides, "ResetButton")}
         ></Button>
         <Flex
@@ -471,7 +471,7 @@ export default function UpfrontCostUpdateForm(props) {
             type="submit"
             variation="primary"
             isDisabled={
-              !(idProp || upfrontCostModelProp) ||
+              !(upfrontCostIdProp || upfrontCostModelProp) ||
               Object.values(errors).some((e) => e?.hasError)
             }
             {...getOverrideProps(overrides, "SubmitButton")}

@@ -12,6 +12,7 @@ export const onCreateAccount = /* GraphQL */ `subscription OnCreateAccount($filt
   onCreateAccount(filter: $filter) {
     abn
     accountId
+    accountType
     agencies {
       nextToken
       __typename
@@ -22,7 +23,6 @@ export const onCreateAccount = /* GraphQL */ `subscription OnCreateAccount($filt
       __typename
     }
     email
-    id
     legalEntities {
       nextToken
       __typename
@@ -30,7 +30,6 @@ export const onCreateAccount = /* GraphQL */ `subscription OnCreateAccount($filt
     membership {
       createdAt
       credits
-      id
       membershipId
       name
       priceAUD
@@ -58,15 +57,18 @@ export const onCreateAccount = /* GraphQL */ `subscription OnCreateAccount($filt
   APITypes.OnCreateAccountSubscriptionVariables,
   APITypes.OnCreateAccountSubscription
 >;
-export const onCreateAgency = /* GraphQL */ `subscription OnCreateAgency($filter: ModelSubscriptionAgencyFilterInput) {
-  onCreateAgency(filter: $filter) {
+export const onCreateAgency = /* GraphQL */ `subscription OnCreateAgency(
+  $filter: ModelSubscriptionAgencyFilterInput
+  $owner: String
+) {
+  onCreateAgency(filter: $filter, owner: $owner) {
     abn
     account {
       abn
       accountId
+      accountType
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -87,6 +89,7 @@ export const onCreateAgency = /* GraphQL */ `subscription OnCreateAgency($filter
     isBranch
     logo
     name
+    owner
     parentAgencyId
     phone
     updatedAt
@@ -109,6 +112,7 @@ export const onCreateAgent = /* GraphQL */ `subscription OnCreateAgent($filter: 
       isBranch
       logo
       name
+      owner
       parentAgencyId
       phone
       updatedAt
@@ -217,7 +221,6 @@ export const onCreateBroker = /* GraphQL */ `subscription OnCreateBroker($filter
       brokerageId
       createdAt
       email
-      id
       mobile
       name
       phone
@@ -227,7 +230,6 @@ export const onCreateBroker = /* GraphQL */ `subscription OnCreateBroker($filter
     brokerageId
     createdAt
     email
-    id
     mobile
     name
     phone
@@ -250,7 +252,6 @@ export const onCreateBrokerage = /* GraphQL */ `subscription OnCreateBrokerage($
     }
     createdAt
     email
-    id
     mobile
     name
     phone
@@ -293,9 +294,9 @@ export const onCreateCustomer = /* GraphQL */ `subscription OnCreateCustomer($fi
     account {
       abn
       accountId
+      accountType
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -416,6 +417,7 @@ export const onCreateInvestmentPlan = /* GraphQL */ `subscription OnCreateInvest
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -466,6 +468,7 @@ export const onCreateLead = /* GraphQL */ `subscription OnCreateLead($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -493,9 +496,9 @@ export const onCreateLegalEntity = /* GraphQL */ `subscription OnCreateLegalEnti
     account {
       abn
       accountId
+      accountType
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -558,7 +561,6 @@ export const onCreateLoan = /* GraphQL */ `subscription OnCreateLoan($filter: Mo
     fixedInterestRate
     fixedInterestRateExpiration
     floatingInterestRate
-    id
     lender {
       abn
       account
@@ -599,7 +601,6 @@ export const onCreateLoanRepayment = /* GraphQL */ `subscription OnCreateLoanRep
 ) {
   onCreateLoanRepayment(filter: $filter) {
     createdAt
-    id
     interest
     interestOnly
     loan {
@@ -608,7 +609,6 @@ export const onCreateLoanRepayment = /* GraphQL */ `subscription OnCreateLoanRep
       fixedInterestRate
       fixedInterestRateExpiration
       floatingInterestRate
-      id
       lenderId
       lmi
       loanId
@@ -641,7 +641,6 @@ export const onCreateMembership = /* GraphQL */ `subscription OnCreateMembership
     }
     createdAt
     credits
-    id
     membershipId
     name
     priceAUD
@@ -660,9 +659,9 @@ export const onCreatePaymentHistory = /* GraphQL */ `subscription OnCreatePaymen
     account {
       abn
       accountId
+      accountType
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -675,7 +674,6 @@ export const onCreatePaymentHistory = /* GraphQL */ `subscription OnCreatePaymen
     amount
     createdAt
     date
-    id
     paid
     paymentHistoryId
     updatedAt
@@ -728,6 +726,7 @@ export const onCreateProperty = /* GraphQL */ `subscription OnCreateProperty($fi
     bedrooms
     createdAt
     garage
+    garden
     investmentPlan {
       nextToken
       __typename
@@ -777,14 +776,12 @@ export const onCreatePropertyLoan = /* GraphQL */ `subscription OnCreateProperty
 ) {
   onCreatePropertyLoan(filter: $filter) {
     createdAt
-    id
     loan {
       cashInjection
       createdAt
       fixedInterestRate
       fixedInterestRateExpiration
       floatingInterestRate
-      id
       lenderId
       lmi
       loanId
@@ -804,6 +801,7 @@ export const onCreatePropertyLoan = /* GraphQL */ `subscription OnCreateProperty
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -829,7 +827,6 @@ export const onCreatePropertyReport = /* GraphQL */ `subscription OnCreateProper
 ) {
   onCreatePropertyReport(filter: $filter) {
     createdAt
-    id
     property {
       address
       airCon
@@ -838,6 +835,7 @@ export const onCreatePropertyReport = /* GraphQL */ `subscription OnCreateProper
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -882,10 +880,8 @@ export const onCreateRentalExpense = /* GraphQL */ `subscription OnCreateRentalE
     createdAt
     expense
     frequency
-    id
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -908,11 +904,9 @@ export const onCreateRentalIncome = /* GraphQL */ `subscription OnCreateRentalIn
     createdAt
     fee
     grossIncome
-    id
     netIncome
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -953,6 +947,7 @@ export const onCreateSale = /* GraphQL */ `subscription OnCreateSale($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1027,12 +1022,10 @@ export const onCreateTotalMonthlyPayment = /* GraphQL */ `subscription OnCreateT
 ) {
   onCreateTotalMonthlyPayment(filter: $filter) {
     createdAt
-    id
     interest
     principal
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -1058,11 +1051,9 @@ export const onCreateUpfrontCost = /* GraphQL */ `subscription OnCreateUpfrontCo
     createdAt
     deposit
     engagementFee
-    id
     petsAndBuildingReport
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -1085,9 +1076,9 @@ export const onCreateUser = /* GraphQL */ `subscription OnCreateUser($filter: Mo
     account {
       abn
       accountId
+      accountType
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -1117,6 +1108,7 @@ export const onDeleteAccount = /* GraphQL */ `subscription OnDeleteAccount($filt
   onDeleteAccount(filter: $filter) {
     abn
     accountId
+    accountType
     agencies {
       nextToken
       __typename
@@ -1127,7 +1119,6 @@ export const onDeleteAccount = /* GraphQL */ `subscription OnDeleteAccount($filt
       __typename
     }
     email
-    id
     legalEntities {
       nextToken
       __typename
@@ -1135,7 +1126,6 @@ export const onDeleteAccount = /* GraphQL */ `subscription OnDeleteAccount($filt
     membership {
       createdAt
       credits
-      id
       membershipId
       name
       priceAUD
@@ -1163,15 +1153,18 @@ export const onDeleteAccount = /* GraphQL */ `subscription OnDeleteAccount($filt
   APITypes.OnDeleteAccountSubscriptionVariables,
   APITypes.OnDeleteAccountSubscription
 >;
-export const onDeleteAgency = /* GraphQL */ `subscription OnDeleteAgency($filter: ModelSubscriptionAgencyFilterInput) {
-  onDeleteAgency(filter: $filter) {
+export const onDeleteAgency = /* GraphQL */ `subscription OnDeleteAgency(
+  $filter: ModelSubscriptionAgencyFilterInput
+  $owner: String
+) {
+  onDeleteAgency(filter: $filter, owner: $owner) {
     abn
     account {
       abn
       accountId
+      accountType
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -1192,6 +1185,7 @@ export const onDeleteAgency = /* GraphQL */ `subscription OnDeleteAgency($filter
     isBranch
     logo
     name
+    owner
     parentAgencyId
     phone
     updatedAt
@@ -1214,6 +1208,7 @@ export const onDeleteAgent = /* GraphQL */ `subscription OnDeleteAgent($filter: 
       isBranch
       logo
       name
+      owner
       parentAgencyId
       phone
       updatedAt
@@ -1322,7 +1317,6 @@ export const onDeleteBroker = /* GraphQL */ `subscription OnDeleteBroker($filter
       brokerageId
       createdAt
       email
-      id
       mobile
       name
       phone
@@ -1332,7 +1326,6 @@ export const onDeleteBroker = /* GraphQL */ `subscription OnDeleteBroker($filter
     brokerageId
     createdAt
     email
-    id
     mobile
     name
     phone
@@ -1355,7 +1348,6 @@ export const onDeleteBrokerage = /* GraphQL */ `subscription OnDeleteBrokerage($
     }
     createdAt
     email
-    id
     mobile
     name
     phone
@@ -1398,9 +1390,9 @@ export const onDeleteCustomer = /* GraphQL */ `subscription OnDeleteCustomer($fi
     account {
       abn
       accountId
+      accountType
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -1521,6 +1513,7 @@ export const onDeleteInvestmentPlan = /* GraphQL */ `subscription OnDeleteInvest
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1571,6 +1564,7 @@ export const onDeleteLead = /* GraphQL */ `subscription OnDeleteLead($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1598,9 +1592,9 @@ export const onDeleteLegalEntity = /* GraphQL */ `subscription OnDeleteLegalEnti
     account {
       abn
       accountId
+      accountType
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -1663,7 +1657,6 @@ export const onDeleteLoan = /* GraphQL */ `subscription OnDeleteLoan($filter: Mo
     fixedInterestRate
     fixedInterestRateExpiration
     floatingInterestRate
-    id
     lender {
       abn
       account
@@ -1704,7 +1697,6 @@ export const onDeleteLoanRepayment = /* GraphQL */ `subscription OnDeleteLoanRep
 ) {
   onDeleteLoanRepayment(filter: $filter) {
     createdAt
-    id
     interest
     interestOnly
     loan {
@@ -1713,7 +1705,6 @@ export const onDeleteLoanRepayment = /* GraphQL */ `subscription OnDeleteLoanRep
       fixedInterestRate
       fixedInterestRateExpiration
       floatingInterestRate
-      id
       lenderId
       lmi
       loanId
@@ -1746,7 +1737,6 @@ export const onDeleteMembership = /* GraphQL */ `subscription OnDeleteMembership
     }
     createdAt
     credits
-    id
     membershipId
     name
     priceAUD
@@ -1765,9 +1755,9 @@ export const onDeletePaymentHistory = /* GraphQL */ `subscription OnDeletePaymen
     account {
       abn
       accountId
+      accountType
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -1780,7 +1770,6 @@ export const onDeletePaymentHistory = /* GraphQL */ `subscription OnDeletePaymen
     amount
     createdAt
     date
-    id
     paid
     paymentHistoryId
     updatedAt
@@ -1833,6 +1822,7 @@ export const onDeleteProperty = /* GraphQL */ `subscription OnDeleteProperty($fi
     bedrooms
     createdAt
     garage
+    garden
     investmentPlan {
       nextToken
       __typename
@@ -1882,14 +1872,12 @@ export const onDeletePropertyLoan = /* GraphQL */ `subscription OnDeleteProperty
 ) {
   onDeletePropertyLoan(filter: $filter) {
     createdAt
-    id
     loan {
       cashInjection
       createdAt
       fixedInterestRate
       fixedInterestRateExpiration
       floatingInterestRate
-      id
       lenderId
       lmi
       loanId
@@ -1909,6 +1897,7 @@ export const onDeletePropertyLoan = /* GraphQL */ `subscription OnDeleteProperty
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1934,7 +1923,6 @@ export const onDeletePropertyReport = /* GraphQL */ `subscription OnDeleteProper
 ) {
   onDeletePropertyReport(filter: $filter) {
     createdAt
-    id
     property {
       address
       airCon
@@ -1943,6 +1931,7 @@ export const onDeletePropertyReport = /* GraphQL */ `subscription OnDeleteProper
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1987,10 +1976,8 @@ export const onDeleteRentalExpense = /* GraphQL */ `subscription OnDeleteRentalE
     createdAt
     expense
     frequency
-    id
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -2013,11 +2000,9 @@ export const onDeleteRentalIncome = /* GraphQL */ `subscription OnDeleteRentalIn
     createdAt
     fee
     grossIncome
-    id
     netIncome
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -2058,6 +2043,7 @@ export const onDeleteSale = /* GraphQL */ `subscription OnDeleteSale($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2132,12 +2118,10 @@ export const onDeleteTotalMonthlyPayment = /* GraphQL */ `subscription OnDeleteT
 ) {
   onDeleteTotalMonthlyPayment(filter: $filter) {
     createdAt
-    id
     interest
     principal
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -2163,11 +2147,9 @@ export const onDeleteUpfrontCost = /* GraphQL */ `subscription OnDeleteUpfrontCo
     createdAt
     deposit
     engagementFee
-    id
     petsAndBuildingReport
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -2190,9 +2172,9 @@ export const onDeleteUser = /* GraphQL */ `subscription OnDeleteUser($filter: Mo
     account {
       abn
       accountId
+      accountType
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -2222,6 +2204,7 @@ export const onUpdateAccount = /* GraphQL */ `subscription OnUpdateAccount($filt
   onUpdateAccount(filter: $filter) {
     abn
     accountId
+    accountType
     agencies {
       nextToken
       __typename
@@ -2232,7 +2215,6 @@ export const onUpdateAccount = /* GraphQL */ `subscription OnUpdateAccount($filt
       __typename
     }
     email
-    id
     legalEntities {
       nextToken
       __typename
@@ -2240,7 +2222,6 @@ export const onUpdateAccount = /* GraphQL */ `subscription OnUpdateAccount($filt
     membership {
       createdAt
       credits
-      id
       membershipId
       name
       priceAUD
@@ -2268,15 +2249,18 @@ export const onUpdateAccount = /* GraphQL */ `subscription OnUpdateAccount($filt
   APITypes.OnUpdateAccountSubscriptionVariables,
   APITypes.OnUpdateAccountSubscription
 >;
-export const onUpdateAgency = /* GraphQL */ `subscription OnUpdateAgency($filter: ModelSubscriptionAgencyFilterInput) {
-  onUpdateAgency(filter: $filter) {
+export const onUpdateAgency = /* GraphQL */ `subscription OnUpdateAgency(
+  $filter: ModelSubscriptionAgencyFilterInput
+  $owner: String
+) {
+  onUpdateAgency(filter: $filter, owner: $owner) {
     abn
     account {
       abn
       accountId
+      accountType
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -2297,6 +2281,7 @@ export const onUpdateAgency = /* GraphQL */ `subscription OnUpdateAgency($filter
     isBranch
     logo
     name
+    owner
     parentAgencyId
     phone
     updatedAt
@@ -2319,6 +2304,7 @@ export const onUpdateAgent = /* GraphQL */ `subscription OnUpdateAgent($filter: 
       isBranch
       logo
       name
+      owner
       parentAgencyId
       phone
       updatedAt
@@ -2427,7 +2413,6 @@ export const onUpdateBroker = /* GraphQL */ `subscription OnUpdateBroker($filter
       brokerageId
       createdAt
       email
-      id
       mobile
       name
       phone
@@ -2437,7 +2422,6 @@ export const onUpdateBroker = /* GraphQL */ `subscription OnUpdateBroker($filter
     brokerageId
     createdAt
     email
-    id
     mobile
     name
     phone
@@ -2460,7 +2444,6 @@ export const onUpdateBrokerage = /* GraphQL */ `subscription OnUpdateBrokerage($
     }
     createdAt
     email
-    id
     mobile
     name
     phone
@@ -2503,9 +2486,9 @@ export const onUpdateCustomer = /* GraphQL */ `subscription OnUpdateCustomer($fi
     account {
       abn
       accountId
+      accountType
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -2626,6 +2609,7 @@ export const onUpdateInvestmentPlan = /* GraphQL */ `subscription OnUpdateInvest
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2676,6 +2660,7 @@ export const onUpdateLead = /* GraphQL */ `subscription OnUpdateLead($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2703,9 +2688,9 @@ export const onUpdateLegalEntity = /* GraphQL */ `subscription OnUpdateLegalEnti
     account {
       abn
       accountId
+      accountType
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -2768,7 +2753,6 @@ export const onUpdateLoan = /* GraphQL */ `subscription OnUpdateLoan($filter: Mo
     fixedInterestRate
     fixedInterestRateExpiration
     floatingInterestRate
-    id
     lender {
       abn
       account
@@ -2809,7 +2793,6 @@ export const onUpdateLoanRepayment = /* GraphQL */ `subscription OnUpdateLoanRep
 ) {
   onUpdateLoanRepayment(filter: $filter) {
     createdAt
-    id
     interest
     interestOnly
     loan {
@@ -2818,7 +2801,6 @@ export const onUpdateLoanRepayment = /* GraphQL */ `subscription OnUpdateLoanRep
       fixedInterestRate
       fixedInterestRateExpiration
       floatingInterestRate
-      id
       lenderId
       lmi
       loanId
@@ -2851,7 +2833,6 @@ export const onUpdateMembership = /* GraphQL */ `subscription OnUpdateMembership
     }
     createdAt
     credits
-    id
     membershipId
     name
     priceAUD
@@ -2870,9 +2851,9 @@ export const onUpdatePaymentHistory = /* GraphQL */ `subscription OnUpdatePaymen
     account {
       abn
       accountId
+      accountType
       createdAt
       email
-      id
       membershipId
       mobile
       name
@@ -2885,7 +2866,6 @@ export const onUpdatePaymentHistory = /* GraphQL */ `subscription OnUpdatePaymen
     amount
     createdAt
     date
-    id
     paid
     paymentHistoryId
     updatedAt
@@ -2938,6 +2918,7 @@ export const onUpdateProperty = /* GraphQL */ `subscription OnUpdateProperty($fi
     bedrooms
     createdAt
     garage
+    garden
     investmentPlan {
       nextToken
       __typename
@@ -2987,14 +2968,12 @@ export const onUpdatePropertyLoan = /* GraphQL */ `subscription OnUpdateProperty
 ) {
   onUpdatePropertyLoan(filter: $filter) {
     createdAt
-    id
     loan {
       cashInjection
       createdAt
       fixedInterestRate
       fixedInterestRateExpiration
       floatingInterestRate
-      id
       lenderId
       lmi
       loanId
@@ -3014,6 +2993,7 @@ export const onUpdatePropertyLoan = /* GraphQL */ `subscription OnUpdateProperty
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -3039,7 +3019,6 @@ export const onUpdatePropertyReport = /* GraphQL */ `subscription OnUpdateProper
 ) {
   onUpdatePropertyReport(filter: $filter) {
     createdAt
-    id
     property {
       address
       airCon
@@ -3048,6 +3027,7 @@ export const onUpdatePropertyReport = /* GraphQL */ `subscription OnUpdateProper
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -3092,10 +3072,8 @@ export const onUpdateRentalExpense = /* GraphQL */ `subscription OnUpdateRentalE
     createdAt
     expense
     frequency
-    id
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -3118,11 +3096,9 @@ export const onUpdateRentalIncome = /* GraphQL */ `subscription OnUpdateRentalIn
     createdAt
     fee
     grossIncome
-    id
     netIncome
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -3163,6 +3139,7 @@ export const onUpdateSale = /* GraphQL */ `subscription OnUpdateSale($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -3237,12 +3214,10 @@ export const onUpdateTotalMonthlyPayment = /* GraphQL */ `subscription OnUpdateT
 ) {
   onUpdateTotalMonthlyPayment(filter: $filter) {
     createdAt
-    id
     interest
     principal
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -3268,11 +3243,9 @@ export const onUpdateUpfrontCost = /* GraphQL */ `subscription OnUpdateUpfrontCo
     createdAt
     deposit
     engagementFee
-    id
     petsAndBuildingReport
     propertyReport {
       createdAt
-      id
       propertyId
       propertyReportId
       updatedAt
@@ -3295,9 +3268,9 @@ export const onUpdateUser = /* GraphQL */ `subscription OnUpdateUser($filter: Mo
     account {
       abn
       accountId
+      accountType
       createdAt
       email
-      id
       membershipId
       mobile
       name

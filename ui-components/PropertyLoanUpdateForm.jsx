@@ -9,7 +9,7 @@ import { updatePropertyLoan } from "./graphql/mutations";
 const client = generateClient();
 export default function PropertyLoanUpdateForm(props) {
   const {
-    id: idProp,
+    propertyLoanId: propertyLoanIdProp,
     propertyLoan: propertyLoanModelProp,
     onSuccess,
     onError,
@@ -38,18 +38,18 @@ export default function PropertyLoanUpdateForm(props) {
   );
   React.useEffect(() => {
     const queryData = async () => {
-      const record = idProp
+      const record = propertyLoanIdProp
         ? (
             await client.graphql({
               query: getPropertyLoan.replaceAll("__typename", ""),
-              variables: { id: idProp },
+              variables: { propertyLoanId: propertyLoanIdProp },
             })
           )?.data?.getPropertyLoan
         : propertyLoanModelProp;
       setPropertyLoanRecord(record);
     };
     queryData();
-  }, [idProp, propertyLoanModelProp]);
+  }, [propertyLoanIdProp, propertyLoanModelProp]);
   React.useEffect(resetStateValues, [propertyLoanRecord]);
   const validations = {
     propertyLoanId: [{ type: "Required" }],
@@ -114,7 +114,7 @@ export default function PropertyLoanUpdateForm(props) {
             query: updatePropertyLoan.replaceAll("__typename", ""),
             variables: {
               input: {
-                id: propertyLoanRecord.id,
+                propertyLoanId: propertyLoanRecord.propertyLoanId,
                 ...modelFields,
               },
             },
@@ -135,7 +135,7 @@ export default function PropertyLoanUpdateForm(props) {
       <TextField
         label="Property loan id"
         isRequired={true}
-        isReadOnly={false}
+        isReadOnly={true}
         value={propertyLoanId}
         onChange={(e) => {
           let { value } = e.target;
@@ -167,7 +167,7 @@ export default function PropertyLoanUpdateForm(props) {
             event.preventDefault();
             resetStateValues();
           }}
-          isDisabled={!(idProp || propertyLoanModelProp)}
+          isDisabled={!(propertyLoanIdProp || propertyLoanModelProp)}
           {...getOverrideProps(overrides, "ResetButton")}
         ></Button>
         <Flex
@@ -179,7 +179,7 @@ export default function PropertyLoanUpdateForm(props) {
             type="submit"
             variation="primary"
             isDisabled={
-              !(idProp || propertyLoanModelProp) ||
+              !(propertyLoanIdProp || propertyLoanModelProp) ||
               Object.values(errors).some((e) => e?.hasError)
             }
             {...getOverrideProps(overrides, "SubmitButton")}

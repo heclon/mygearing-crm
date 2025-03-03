@@ -64,10 +64,10 @@ export default function CustomerUpdateForm(props) {
   React.useEffect(resetStateValues, [customerRecord]);
   const validations = {
     customerId: [{ type: "Required" }],
-    fullName: [],
+    fullName: [{ type: "Required" }],
     abn: [],
     phone: [],
-    mobile: [],
+    mobile: [{ type: "Required" }],
     email: [{ type: "Required" }],
   };
   const runValidationTasks = async (
@@ -97,10 +97,10 @@ export default function CustomerUpdateForm(props) {
         event.preventDefault();
         let modelFields = {
           customerId,
-          fullName: fullName ?? null,
+          fullName,
           abn: abn ?? null,
           phone: phone ?? null,
-          mobile: mobile ?? null,
+          mobile,
           email,
         };
         const validationResponses = await Promise.all(
@@ -184,7 +184,7 @@ export default function CustomerUpdateForm(props) {
       ></TextField>
       <TextField
         label="Full name"
-        isRequired={false}
+        isRequired={true}
         isReadOnly={false}
         value={fullName}
         onChange={(e) => {
@@ -271,7 +271,7 @@ export default function CustomerUpdateForm(props) {
       ></TextField>
       <TextField
         label="Mobile"
-        isRequired={false}
+        isRequired={true}
         isReadOnly={false}
         value={mobile}
         onChange={(e) => {

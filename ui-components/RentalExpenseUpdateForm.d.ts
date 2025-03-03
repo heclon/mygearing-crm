@@ -39,7 +39,7 @@ export declare type RentalExpenseUpdateFormOverridesProps = {
 export declare type RentalExpenseUpdateFormProps = React.PropsWithChildren<{
     overrides?: RentalExpenseUpdateFormOverridesProps | undefined | null;
 } & {
-    id?: string;
+    rentalExpenseId?: string;
     rentalExpense?: RentalExpense;
     onSubmit?: (fields: RentalExpenseUpdateFormInputValues) => RentalExpenseUpdateFormInputValues;
     onSuccess?: (fields: RentalExpenseUpdateFormInputValues) => void;

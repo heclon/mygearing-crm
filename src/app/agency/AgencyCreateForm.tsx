@@ -1,76 +1,47 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Loader from "@/components/common/Loader";
+import { InputText } from "primereact/inputtext";
+import { Checkbox } from "primereact/checkbox";
 
-export declare type AgencyCreateFormInputValues = {
-  agencyId: string;
+export interface AgencyCreateFormInputValues {
+  agencyId?: string;
   name: string;
   email: string;
   abn: string;
   phone: string;
   address?: string;
-  parentAgencyId?: string;
   isBranch: boolean;
-  accountId?: string;
-  account?: string;
-  logo?: string;
-  agents?: string[];
-};
-
-interface AgencyCreateFormProps {
-  onChange?: (fields: any) => void;
-  onSubmit?: (fields: AgencyCreateFormInputValues) => Promise<void>;
-  isLoading?: boolean;
-  value?: {
-    name: string;
-    email: string;
-    abn: string;
-    phone: string;
-    address: string;
-    parentAgencyId: string;
-    isBranch: boolean;
-  };
 }
 
-const validateField = (fieldName: string, value: string | string[]) => {
-  if (Array.isArray(value)) {
-    switch (fieldName) {
-      // case "agents":
-      //   return value.length === 0 ? "At least one agent is required" : "";
-      default:
-        return "";
-    }
-  }
+interface AgencyCreateFormProps {
+  onSubmit: (data: AgencyCreateFormInputValues) => void;
+  isLoading?: boolean;
+}
 
-  if (typeof value === "boolean" && fieldName === "isBranch") {
-    return "";
-  }
-
+const validateField = (fieldName: string, value: any) => {
   switch (fieldName) {
     case "name":
-      return value.trim() === "" ? "Name is required" : "";
+      return !value ? "Name is required" : "";
     case "email":
-      if (value.trim() === "") return "Email is required";
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      return !emailRegex.test(value) ? "Invalid email format" : "";
-    case "phone":
-      if (value.trim() === "") return "Phone is required";
-      const phoneRegex = /^\d+$/;
-      return !phoneRegex.test(value) ? "Phone must contain only numbers" : "";
-    case "address":
-      return value.trim() === "" ? "Address is required" : "";
+      return !value
+        ? "Email is required"
+        : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+          ? "Invalid email format"
+          : "";
     case "abn":
-      return value.trim() === "" ? "ABN is required" : "";
+      return !value ? "ABN is required" : "";
+    case "phone":
+      return !value ? "Phone is required" : "";
     default:
       return "";
   }
 };
 
-export function AgencyCreateForm({
-  onChange,
+const AgencyCreateForm: React.FC<AgencyCreateFormProps> = ({
   onSubmit,
   isLoading,
-}: AgencyCreateFormProps) {
+}) => {
   const [formValues, setFormValues] = useState<AgencyCreateFormInputValues>({
     agencyId: "",
     name: "",
@@ -78,104 +49,78 @@ export function AgencyCreateForm({
     abn: "",
     phone: "",
     address: "",
-    parentAgencyId: "",
     isBranch: false,
-    // agents: [],
   });
-
-  const [agents, setAgents] = useState<Array<{ id: string; fullName: string }>>(
-    [],
-  );
-
-  const [parentAgencies, setParentAgencies] = useState<
-    Array<{ agencyId: string; name: string; parentAgencyId: string }>
-  >([]);
-  const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState<boolean>(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState({
-    agencyId: false,
     name: false,
-    abn: false,
     email: false,
+    abn: false,
     phone: false,
     address: false,
-    parentAgencyId: false,
-    // agents: false,
-    isBranch: false,
   });
 
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
-  ) => {
-    const { name, value } = e.target;
-    setFormValues({ ...formValues, [name]: value });
-    setErrors({ ...errors, [name]: validateField(name, value) });
-  };
-
-  const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, checked } = e.target;
-    setFormValues((prev) => ({
-      ...prev,
-      [name]: checked,
-    }));
-  };
+  const formRef = useRef<HTMLFormElement>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submission started with values:", formValues);
-
     setTouched({
-      agencyId: true,
       name: true,
       email: true,
       abn: true,
       phone: true,
       address: true,
-      parentAgencyId: true,
-      isBranch: true,
     });
 
     const newErrors: Record<string, string> = {};
     Object.keys(formValues).forEach((key) => {
-      if (key !== "parentAgencyId" && key !== "isBranch") {
-        const value = formValues[key as keyof AgencyCreateFormInputValues];
-        const error = validateField(key, value as string);
-        if (error) {
-          console.log(`Validation error for ${key}:`, error);
-          newErrors[key] = error;
-        }
+      const error = validateField(
+        key,
+        formValues[key as keyof AgencyCreateFormInputValues],
+      );
+      if (error) {
+        newErrors[key] = error;
       }
     });
 
-    console.log("Validation errors:", newErrors);
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length > 0) {
-      console.log("Form has validation errors, stopping submission");
       return;
     }
 
-    if (onSubmit) {
-      console.log("Calling onSubmit with formValues:", formValues);
-      try {
-        await onSubmit(formValues);
-        console.log("Form submission completed successfully");
-      } catch (error) {
-        console.error("Error during form submission:", error);
-      }
+    setLoading(true);
+    try {
+      await onSubmit(formValues);
+      setFormValues({
+        name: "",
+        email: "",
+        abn: "",
+        phone: "",
+        address: "",
+        isBranch: false,
+      });
+      setTouched({
+        name: false,
+        email: false,
+        abn: false,
+        phone: false,
+        address: false,
+      });
+      setErrors({});
+      formRef.current?.reset();
+    } catch (error) {
+      console.error("Error submitting form:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleBlur = (
-    e: React.FocusEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
-  ) => {
-    const { name } = e.target;
+  const handleBlur = (fieldName: string) => {
     setTouched((prev) => ({
       ...prev,
-      [name]: true,
+      [fieldName]: true,
     }));
   };
 
@@ -196,28 +141,33 @@ export function AgencyCreateForm({
           Agency Registration Form
         </h3>
       </div>
-
-      {isLoading ? (
+      {loading ? (
         <Loader />
       ) : (
-        <form className="flex flex-col gap-5.5 p-6.5" onSubmit={handleSubmit}>
+        <form
+          ref={formRef}
+          className="flex flex-col gap-5.5 p-6.5"
+          onSubmit={handleSubmit}
+        >
           <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2">
             <div>
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Name
+                Agency Name
               </label>
-              <input
-                type="text"
-                name="name"
+              <InputText
                 value={formValues.name}
-                onChange={handleChange}
-                onBlur={handleBlur}
+                onChange={(e) => {
+                  setFormValues({ ...formValues, name: e.target.value });
+                  setErrors({
+                    ...errors,
+                    name: validateField("name", e.target.value),
+                  });
+                }}
+                onBlur={() => handleBlur("name")}
                 className={getInputClassName("name")}
               />
-              {touched.name && errors && "name" in errors && (
-                <span className="text-sm text-danger">
-                  {errors.name as string}
-                </span>
+              {touched.name && errors.name && (
+                <span className="text-sm text-danger">{errors.name}</span>
               )}
             </div>
 
@@ -225,55 +175,20 @@ export function AgencyCreateForm({
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                 Email
               </label>
-              <input
-                type="email"
-                name="email"
+              <InputText
                 value={formValues.email}
-                onChange={handleChange}
-                onBlur={handleBlur}
+                onChange={(e) => {
+                  setFormValues({ ...formValues, email: e.target.value });
+                  setErrors({
+                    ...errors,
+                    email: validateField("email", e.target.value),
+                  });
+                }}
+                onBlur={() => handleBlur("email")}
                 className={getInputClassName("email")}
               />
-              {touched.email && errors && "email" in errors && (
-                <span className="text-sm text-danger">
-                  {errors.email as string}
-                </span>
-              )}
-            </div>
-
-            <div>
-              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Phone
-              </label>
-              <input
-                type="tel"
-                name="phone"
-                value={formValues.phone}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                className={getInputClassName("phone")}
-              />
-              {touched.phone && errors && "phone" in errors && (
-                <span className="text-sm text-danger">
-                  {errors.phone as string}
-                </span>
-              )}
-            </div>
-
-            <div>
-              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Address
-              </label>
-              <textarea
-                name="address"
-                value={formValues.address}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                className={getInputClassName("address")}
-              />
-              {touched.address && errors && "address" in errors && (
-                <span className="text-sm text-danger">
-                  {errors.address as string}
-                </span>
+              {touched.email && errors.email && (
+                <span className="text-sm text-danger">{errors.email}</span>
               )}
             </div>
 
@@ -281,73 +196,69 @@ export function AgencyCreateForm({
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                 ABN
               </label>
-              <input
-                type="text"
-                name="abn"
+              <InputText
                 value={formValues.abn}
-                onChange={handleChange}
-                onBlur={handleBlur}
+                onChange={(e) => {
+                  setFormValues({ ...formValues, abn: e.target.value });
+                  setErrors({
+                    ...errors,
+                    abn: validateField("abn", e.target.value),
+                  });
+                }}
+                onBlur={() => handleBlur("abn")}
                 className={getInputClassName("abn")}
               />
-              {touched.abn && errors && "abn" in errors && (
-                <span className="text-sm text-danger">
-                  {errors.abn as string}
-                </span>
+              {touched.abn && errors.abn && (
+                <span className="text-sm text-danger">{errors.abn}</span>
               )}
             </div>
 
-            {/* <div>
+            <div>
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Parent Agency
+                Phone
               </label>
-              <select
-                name="parentAgencyId"
-                value={formValues.parentAgencyId}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                className={getInputClassName("parentAgencyId")}
-              >
-                <option value="">Select Parent Agency</option>
-                {parentAgencies.map((agency) => (
-                  <option key={agency.agencyId} value={agency.agencyId}>
-                    {agency.name}
-                  </option>
-                ))}
-              </select>
-            </div> */}
+              <InputText
+                value={formValues.phone}
+                onChange={(e) => {
+                  setFormValues({ ...formValues, phone: e.target.value });
+                  setErrors({
+                    ...errors,
+                    phone: validateField("phone", e.target.value),
+                  });
+                }}
+                onBlur={() => handleBlur("phone")}
+                className={getInputClassName("phone")}
+              />
+              {touched.phone && errors.phone && (
+                <span className="text-sm text-danger">{errors.phone}</span>
+              )}
+            </div>
 
-            {/* <div>
+            <div>
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Agents
+                Address
               </label>
-              <select
-                multiple
-                name="agents"
-                value={formValues.agents}
-                onChange={handleMultiSelectChange}
-                onBlur={handleBlur}
-                className={getInputClassName("agents")}
-              >
-                {agents.map((agent) => (
-                  <option key={agent.id} value={agent.id}>
-                    {agent.fullName}
-                  </option>
-                ))}
-              </select>
-            </div> */}
+              <InputText
+                value={formValues.address}
+                onChange={(e) => {
+                  setFormValues({ ...formValues, address: e.target.value });
+                }}
+                className={getInputClassName("address")}
+              />
+            </div>
 
             <div className="flex items-center">
               <label className="flex cursor-pointer select-none items-center">
-                <input
-                  type="checkbox"
-                  name="isBranch"
+                <Checkbox
                   checked={formValues.isBranch}
-                  onChange={handleCheckboxChange}
-                  className="h-5 w-5 cursor-pointer rounded-md border-gray-300 bg-white checked:border-[#7C5DFA] checked:bg-[#7C5DFA] focus:ring-[#7C5DFA] dark:border-strokedark"
+                  onChange={(e) =>
+                    setFormValues({
+                      ...formValues,
+                      isBranch: e.checked || false,
+                    })
+                  }
                 />
-                <span className="ml-2 text-sm font-medium text-black dark:text-white">
-                  Is Branch?
-                </span>
+                <span className="ml-2">Is Branch Office</span>
               </label>
             </div>
           </div>
@@ -355,31 +266,16 @@ export function AgencyCreateForm({
           <div className="flex justify-end gap-4.5">
             <button
               type="button"
-              onClick={() => {
+              onClick={() =>
                 setFormValues({
-                  agencyId: "",
                   name: "",
                   email: "",
                   abn: "",
                   phone: "",
                   address: "",
-                  parentAgencyId: "",
                   isBranch: false,
-                  // agents: [],
-                });
-                setErrors({});
-                setTouched({
-                  agencyId: false,
-                  name: false,
-                  email: false,
-                  abn: false,
-                  phone: false,
-                  address: false,
-                  parentAgencyId: false,
-                  isBranch: false,
-                  // agents: false,
-                });
-              }}
+                })
+              }
               className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"
             >
               Clear
@@ -388,13 +284,13 @@ export function AgencyCreateForm({
               type="submit"
               className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90 disabled:cursor-not-allowed disabled:bg-opacity-50"
             >
-              {isLoading ? "Saving..." : "Save"}
+              {loading ? "Saving..." : "Save"}
             </button>
           </div>
         </form>
       )}
     </div>
   );
-}
+};
 
 export default AgencyCreateForm;

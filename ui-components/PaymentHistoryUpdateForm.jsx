@@ -15,7 +15,7 @@ import { updatePaymentHistory } from "./graphql/mutations";
 const client = generateClient();
 export default function PaymentHistoryUpdateForm(props) {
   const {
-    id: idProp,
+    paymentHistoryId: paymentHistoryIdProp,
     paymentHistory: paymentHistoryModelProp,
     onSuccess,
     onError,
@@ -53,18 +53,18 @@ export default function PaymentHistoryUpdateForm(props) {
   );
   React.useEffect(() => {
     const queryData = async () => {
-      const record = idProp
+      const record = paymentHistoryIdProp
         ? (
             await client.graphql({
               query: getPaymentHistory.replaceAll("__typename", ""),
-              variables: { id: idProp },
+              variables: { paymentHistoryId: paymentHistoryIdProp },
             })
           )?.data?.getPaymentHistory
         : paymentHistoryModelProp;
       setPaymentHistoryRecord(record);
     };
     queryData();
-  }, [idProp, paymentHistoryModelProp]);
+  }, [paymentHistoryIdProp, paymentHistoryModelProp]);
   React.useEffect(resetStateValues, [paymentHistoryRecord]);
   const validations = {
     paymentHistoryId: [{ type: "Required" }],
@@ -135,7 +135,7 @@ export default function PaymentHistoryUpdateForm(props) {
             query: updatePaymentHistory.replaceAll("__typename", ""),
             variables: {
               input: {
-                id: paymentHistoryRecord.id,
+                paymentHistoryId: paymentHistoryRecord.paymentHistoryId,
                 ...modelFields,
               },
             },
@@ -156,7 +156,7 @@ export default function PaymentHistoryUpdateForm(props) {
       <TextField
         label="Payment history id"
         isRequired={true}
-        isReadOnly={false}
+        isReadOnly={true}
         value={paymentHistoryId}
         onChange={(e) => {
           let { value } = e.target;
@@ -277,7 +277,7 @@ export default function PaymentHistoryUpdateForm(props) {
             event.preventDefault();
             resetStateValues();
           }}
-          isDisabled={!(idProp || paymentHistoryModelProp)}
+          isDisabled={!(paymentHistoryIdProp || paymentHistoryModelProp)}
           {...getOverrideProps(overrides, "ResetButton")}
         ></Button>
         <Flex
@@ -289,7 +289,7 @@ export default function PaymentHistoryUpdateForm(props) {
             type="submit"
             variation="primary"
             isDisabled={
-              !(idProp || paymentHistoryModelProp) ||
+              !(paymentHistoryIdProp || paymentHistoryModelProp) ||
               Object.values(errors).some((e) => e?.hasError)
             }
             {...getOverrideProps(overrides, "SubmitButton")}

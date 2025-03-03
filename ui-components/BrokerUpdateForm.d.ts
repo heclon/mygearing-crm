@@ -45,7 +45,7 @@ export declare type BrokerUpdateFormOverridesProps = {
 export declare type BrokerUpdateFormProps = React.PropsWithChildren<{
     overrides?: BrokerUpdateFormOverridesProps | undefined | null;
 } & {
-    id?: string;
+    brokerId?: string;
     broker?: Broker;
     onSubmit?: (fields: BrokerUpdateFormInputValues) => BrokerUpdateFormInputValues;
     onSuccess?: (fields: BrokerUpdateFormInputValues) => void;

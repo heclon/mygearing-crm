@@ -9,7 +9,7 @@ import { updateBroker } from "./graphql/mutations";
 const client = generateClient();
 export default function BrokerUpdateForm(props) {
   const {
-    id: idProp,
+    brokerId: brokerIdProp,
     broker: brokerModelProp,
     onSuccess,
     onError,
@@ -49,21 +49,21 @@ export default function BrokerUpdateForm(props) {
   const [brokerRecord, setBrokerRecord] = React.useState(brokerModelProp);
   React.useEffect(() => {
     const queryData = async () => {
-      const record = idProp
+      const record = brokerIdProp
         ? (
             await client.graphql({
               query: getBroker.replaceAll("__typename", ""),
-              variables: { id: idProp },
+              variables: { brokerId: brokerIdProp },
             })
           )?.data?.getBroker
         : brokerModelProp;
       setBrokerRecord(record);
     };
     queryData();
-  }, [idProp, brokerModelProp]);
+  }, [brokerIdProp, brokerModelProp]);
   React.useEffect(resetStateValues, [brokerRecord]);
   const validations = {
-    brokerId: [],
+    brokerId: [{ type: "Required" }],
     name: [{ type: "Required" }],
     abn: [],
     phone: [],
@@ -96,7 +96,7 @@ export default function BrokerUpdateForm(props) {
       onSubmit={async (event) => {
         event.preventDefault();
         let modelFields = {
-          brokerId: brokerId ?? null,
+          brokerId,
           name,
           abn: abn ?? null,
           phone: phone ?? null,
@@ -135,7 +135,7 @@ export default function BrokerUpdateForm(props) {
             query: updateBroker.replaceAll("__typename", ""),
             variables: {
               input: {
-                id: brokerRecord.id,
+                brokerId: brokerRecord.brokerId,
                 ...modelFields,
               },
             },
@@ -155,8 +155,8 @@ export default function BrokerUpdateForm(props) {
     >
       <TextField
         label="Broker id"
-        isRequired={false}
-        isReadOnly={false}
+        isRequired={true}
+        isReadOnly={true}
         value={brokerId}
         onChange={(e) => {
           let { value } = e.target;
@@ -338,7 +338,7 @@ export default function BrokerUpdateForm(props) {
             event.preventDefault();
             resetStateValues();
           }}
-          isDisabled={!(idProp || brokerModelProp)}
+          isDisabled={!(brokerIdProp || brokerModelProp)}
           {...getOverrideProps(overrides, "ResetButton")}
         ></Button>
         <Flex
@@ -350,7 +350,7 @@ export default function BrokerUpdateForm(props) {
             type="submit"
             variation="primary"
             isDisabled={
-              !(idProp || brokerModelProp) ||
+              !(brokerIdProp || brokerModelProp) ||
               Object.values(errors).some((e) => e?.hasError)
             }
             {...getOverrideProps(overrides, "SubmitButton")}
