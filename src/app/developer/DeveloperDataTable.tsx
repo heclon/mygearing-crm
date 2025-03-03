@@ -57,11 +57,8 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
 
     let { newData, index } = e;
 
-    // Log the received data
     console.log("Row edit event:", e);
     console.log("New data received:", JSON.stringify(newData, null, 2));
-    console.log("Developer ID:", newData.developerId);
-    console.log("All available fields:", Object.keys(newData));
 
     try {
       // Basic validation first
@@ -93,64 +90,44 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
         return;
       }
 
+      // Create update object
       const developerToUpdate = {
         developerId: newData.developerId,
         name: newData.name,
+        description: newData.description,
         phone: newData.phone,
         email: newData.email,
         website: newData.website,
       };
 
-      console.log(
-        "Updating Developer object:",
-        JSON.stringify(developerToUpdate, null, 2),
-      );
-      console.log(
-        "Developer schema fields available in model:",
-        Object.keys(client.models.Developer),
-      );
+      console.log("Updating Developer:", developerToUpdate);
 
       try {
-        console.log("Attempting update operation...");
-        const result = await client.models.Developer.update(developerToUpdate);
-        console.log("Update operation returned:", result);
-
-        const { data: updatedDeveloper, errors } = result;
+        const { data: updatedDeveloper, errors } =
+          await client.models.Developer.update(developerToUpdate);
 
         if (errors) {
           console.error("Errors updating developer:", errors);
-          console.error("Error details:", JSON.stringify(errors, null, 2));
           showToast(SeverityType.ERROR, "Error", "Error updating Developer");
           return;
         }
 
         console.log("Developer updated successfully:", updatedDeveloper);
-        showToast(
-          SeverityType.SUCCESS,
-          "Success",
-          "Developer updated successfully!",
-        );
+
+        // Show toast only once after successful update
+        setTimeout(() => {
+          showToast(
+            SeverityType.SUCCESS,
+            "Success",
+            "Developer updated successfully!",
+          );
+        }, 100); // Small delay to prevent duplicate toasts
       } catch (updateError) {
         console.error("Error during update operation:", updateError);
-        console.error("Error type:", typeof updateError);
-        console.error(
-          "Error stringified:",
-          JSON.stringify(updateError, null, 2),
-        );
-        if (updateError instanceof Error) {
-          console.error("Error name:", updateError.name);
-          console.error("Error message:", updateError.message);
-          console.error("Error stack:", updateError.stack);
-        }
-        showToast(SeverityType.ERROR, "Error", "Error during update operation");
+        showToast(SeverityType.ERROR, "Error", "Error updating Developer");
       }
     } catch (error) {
-      console.error("Error in validation or preparation stage:", error);
-      if (error instanceof Error) {
-        console.error("Error name:", error.name);
-        console.error("Error message:", error.message);
-        console.error("Error stack:", error.stack);
-      }
+      console.error("Error in onRowEditComplete:", error);
       showToast(SeverityType.ERROR, "Error", "Failed to process update");
     }
   };

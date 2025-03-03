@@ -131,25 +131,39 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
         </div>
       ) : (
         <form onSubmit={handleSubmit} ref={formRef} className="p-6.5">
-          <div className="mb-4.5">
-            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-              Company Name <span className="text-danger">*</span>
-            </label>
-            <InputText
-              value={formValues.name}
-              onChange={(e) => {
-                setFormValues({ ...formValues, name: e.target.value });
-                setErrors({
-                  ...errors,
-                  name: validateField("name", e.target.value),
-                });
-              }}
-              onBlur={() => handleBlur("name")}
-              className={getInputClassName("name")}
-            />
-            {touched.name && errors.name && (
-              <span className="text-sm text-danger">{errors.name}</span>
-            )}
+          <div className="mb-4.5 grid grid-cols-2 gap-6">
+            <div>
+              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                Company Name <span className="text-danger">*</span>
+              </label>
+              <InputText
+                value={formValues.name}
+                onChange={(e) => {
+                  setFormValues({ ...formValues, name: e.target.value });
+                  setErrors({
+                    ...errors,
+                    name: validateField("name", e.target.value),
+                  });
+                }}
+                onBlur={() => handleBlur("name")}
+                className={getInputClassName("name")}
+              />
+              {touched.name && errors.name && (
+                <span className="text-sm text-danger">{errors.name}</span>
+              )}
+            </div>
+            <div>
+              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                Website
+              </label>
+              <InputText
+                value={formValues.website}
+                onChange={(e) => {
+                  setFormValues({ ...formValues, website: e.target.value });
+                }}
+                className={getInputClassName("website")}
+              />
+            </div>
           </div>
 
           <div className="mb-4.5 grid grid-cols-2 gap-6">
@@ -193,21 +207,6 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
               {touched.phone && errors.phone && (
                 <span className="text-sm text-danger">{errors.phone}</span>
               )}
-            </div>
-          </div>
-
-          <div className="mb-4.5 grid grid-cols-2 gap-6">
-            <div>
-              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Website
-              </label>
-              <InputText
-                value={formValues.website}
-                onChange={(e) => {
-                  setFormValues({ ...formValues, website: e.target.value });
-                }}
-                className={getInputClassName("website")}
-              />
             </div>
           </div>
 
