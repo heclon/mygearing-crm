@@ -148,9 +148,7 @@ const PropertyDataTable: React.FC<PropertyDataTableProps> = ({
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
-        <h3 className="font-medium text-black dark:text-white">
-          Property Management
-        </h3>
+        <h3 className="font-medium text-black dark:text-white">Properties</h3>
       </div>
       <div className="p-4">
         {loading ? (
@@ -187,43 +185,43 @@ const PropertyDataTable: React.FC<PropertyDataTableProps> = ({
               header="Type"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               field="address"
               header="Address"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               field="value"
               header="Value"
               sortable
               body={priceBodyTemplate}
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               field="bedrooms"
               header="Beds"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               field="bathrooms"
               header="Baths"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               field="sizeSquareMeters"
               header="Size (m²)"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               rowEditor
               headerStyle={{ width: "10%", minWidth: "8rem" }}
               bodyStyle={{ textAlign: "center" }}
-            ></Column>
+            />
           </DataTable>
         )}
       </div>

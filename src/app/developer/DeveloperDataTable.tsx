@@ -93,7 +93,7 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
         phone: newData.phone,
         email: newData.email,
         website: newData.website,
-        active: newData.active,
+        // active: newData.active,
       };
 
       console.log("Updating Developer:", developerToUpdate);
@@ -172,22 +172,22 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
     );
   };
 
-  // Active status template
-  const activeBodyTemplate = (rowData: Developer) => {
-    return (
-      <div className="flex justify-center">
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-medium ${
-            rowData.active
-              ? "bg-success/10 text-success"
-              : "bg-danger/10 text-danger"
-          }`}
-        >
-          {rowData.active ? "Active" : "Inactive"}
-        </span>
-      </div>
-    );
-  };
+  // // Active status template
+  // const activeBodyTemplate = (rowData: Developer) => {
+  //   return (
+  //     <div className="flex justify-center">
+  //       <span
+  //         className={`rounded-full px-3 py-1 text-xs font-medium ${
+  //           rowData.active
+  //             ? "bg-success/10 text-success"
+  //             : "bg-danger/10 text-danger"
+  //         }`}
+  //       >
+  //         {rowData.active ? "Active" : "Inactive"}
+  //       </span>
+  //     </div>
+  //   );
+  // };
 
   const onGlobalFilterChange = (e: { target: { value: any } }) => {
     const value = e.target.value;
@@ -219,9 +219,7 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
-        <h3 className="font-medium text-black dark:text-white">
-          Developer Management
-        </h3>
+        <h3 className="font-medium text-black dark:text-white">Developers</h3>
       </div>
       <div className="p-4">
         {loading ? (
@@ -252,36 +250,36 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
               header="Company Name"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               field="email"
               header="Email"
               sortable
               editor={(options) => emailEditor(options)}
-            ></Column>
+            />
             <Column
               field="phone"
               header="Phone"
               sortable
               editor={(options) => phoneEditor(options)}
-            ></Column>
+            />
             <Column
               field="website"
               header="Website"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
-            <Column
+            />
+            {/* <Column
               field="active"
               header="Status"
               body={activeBodyTemplate}
               sortable
-            ></Column>
+            ></Column> */}
             <Column
               rowEditor
               headerStyle={{ width: "10%", minWidth: "8rem" }}
               bodyStyle={{ textAlign: "center" }}
-            ></Column>
+            />
           </DataTable>
         )}
       </div>

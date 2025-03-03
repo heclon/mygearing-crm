@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
@@ -27,10 +27,19 @@ const InvestorProfilePage = () => {
   function listCustomers() {
     client.models.Customer.observeQuery().subscribe({
       next: (data: { items: any }) => setCustomers([...data.items]),
+      error: (error) => {
+        console.error("Error fetching customers:", error);
+        setIsLoading(false);
+        showToast(
+          SeverityType.ERROR,
+          "Error",
+          "Failed to load customers. Please try again.",
+        );
+      },
     });
   }
 
-  React.useEffect(() => {
+  useEffect(() => {
     console.log("Investor Profile page mounted, fetching customers...");
     listCustomers();
   }, []);

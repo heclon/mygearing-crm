@@ -49,31 +49,31 @@ const MembershipDataTable: React.FC<MembershipDataTableProps> = ({
           header="ID"
           sortable
           editor={(options) => textEditor(options)}
-        ></Column>
+        />
         <Column
           field="name"
           header="Type"
           sortable
           editor={(options) => textEditor(options)}
-        ></Column>
+        />
         <Column
           field="priceAUD"
           header="Price (AUD)"
           sortable
           body={(rowData) => `$${rowData.priceAUD?.toFixed(2)}`}
           editor={(options) => textEditor(options)}
-        ></Column>
+        />
         <Column
           field="credits"
           header="Credits"
           sortable
           editor={(options) => textEditor(options)}
-        ></Column>
+        />
         <Column
           rowEditor
           headerStyle={{ width: "10%", minWidth: "8rem" }}
           bodyStyle={{ textAlign: "center" }}
-        ></Column>
+        />
       </DataTable>
     </div>
   );
