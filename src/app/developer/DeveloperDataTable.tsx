@@ -17,7 +17,6 @@ interface Developer {
   developerId: string;
   name: string;
   description?: string;
-  address: string;
   phone: string;
   email: string;
   website?: string;
@@ -42,7 +41,6 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
     name: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
     email: { value: null, matchMode: FilterMatchMode.CONTAINS },
     phone: { value: null, matchMode: FilterMatchMode.CONTAINS },
-    address: { value: null, matchMode: FilterMatchMode.CONTAINS },
     foundedYear: { value: null, matchMode: FilterMatchMode.EQUALS },
   });
   const [globalFilterValue, setGlobalFilterValue] = useState("");
@@ -57,7 +55,6 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
         developerId: newData.developerId,
         name: newData.name,
         description: newData.description,
-        address: newData.address,
         phone: newData.phone,
         email: newData.email,
         website: newData.website,
@@ -151,13 +148,7 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
             dataKey="developerId"
             editMode="row"
             filters={filters}
-            globalFilterFields={[
-              "name",
-              "email",
-              "phone",
-              "address",
-              "website",
-            ]}
+            globalFilterFields={["name", "email", "phone", "website"]}
             emptyMessage="No developers found."
             filterDisplay="row"
             header={header}
@@ -185,12 +176,6 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
             <Column
               field="phone"
               header="Phone"
-              sortable
-              editor={(options) => textEditor(options)}
-            ></Column>
-            <Column
-              field="address"
-              header="Address"
               sortable
               editor={(options) => textEditor(options)}
             ></Column>
