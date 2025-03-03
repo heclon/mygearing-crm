@@ -73,7 +73,7 @@ const schema = a.schema({
   Developer: a
     .model({
       developerId: a.id().required(),
-      account: a.string(),
+      accountId: a.string(),
       name: a.string(),
       phone: a.string(),
       email: a.string(),

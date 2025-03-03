@@ -6,6 +6,7 @@ export type Account = {
   __typename: "Account",
   abn?: string | null,
   accountId: string,
+  accountType?: AccountAccountType | null,
   agencies?: ModelAgencyConnection | null,
   createdAt: string,
   customers?: ModelCustomerConnection | null,
@@ -18,10 +19,17 @@ export type Account = {
   paymentHistory?: ModelPaymentHistoryConnection | null,
   phone?: string | null,
   remainingCredits?: number | null,
-  type?: AccountType | null,
   updatedAt: string,
   users?: ModelUserConnection | null,
 };
+
+export enum AccountAccountType {
+  COMPANY = "COMPANY",
+  INDIVIDUAL = "INDIVIDUAL",
+  SMSF = "SMSF",
+  TRUST = "TRUST",
+}
+
 
 export type ModelAgencyConnection = {
   __typename: "ModelAgencyConnection",
@@ -34,6 +42,7 @@ export type Agency = {
   abn: string,
   account?: Account | null,
   accountId?: string | null,
+  accountType?: AgencyAccountType | null,
   address?: string | null,
   agencyId: string,
   agents?: ModelAgentConnection | null,
@@ -47,6 +56,14 @@ export type Agency = {
   phone: string,
   updatedAt: string,
 };
+
+export enum AgencyAccountType {
+  COMPANY = "COMPANY",
+  INDIVIDUAL = "INDIVIDUAL",
+  SMSF = "SMSF",
+  TRUST = "TRUST",
+}
+
 
 export type ModelAgentConnection = {
   __typename: "ModelAgentConnection",
@@ -103,7 +120,7 @@ export type Project = {
 
 export type Developer = {
   __typename: "Developer",
-  account?: string | null,
+  accountId?: string | null,
   createdAt: string,
   developerId: string,
   email?: string | null,
@@ -111,6 +128,7 @@ export type Developer = {
   phone?: string | null,
   projects?: ModelProjectConnection | null,
   updatedAt: string,
+  website?: string | null,
 };
 
 export type ModelProjectConnection = {
@@ -536,14 +554,6 @@ export type PaymentHistory = {
   updatedAt: string,
 };
 
-export enum AccountType {
-  COMPANY = "COMPANY",
-  INDIVIDUAL = "INDIVIDUAL",
-  SMSF = "SMSF",
-  TRUST = "TRUST",
-}
-
-
 export type ModelUserConnection = {
   __typename: "ModelUserConnection",
   items:  Array<User | null >,
@@ -622,6 +632,7 @@ export type Todo = {
 export type ModelAccountFilterInput = {
   abn?: ModelStringInput | null,
   accountId?: ModelIDInput | null,
+  accountType?: ModelAccountAccountTypeInput | null,
   and?: Array< ModelAccountFilterInput | null > | null,
   createdAt?: ModelStringInput | null,
   email?: ModelStringInput | null,
@@ -633,7 +644,6 @@ export type ModelAccountFilterInput = {
   or?: Array< ModelAccountFilterInput | null > | null,
   phone?: ModelStringInput | null,
   remainingCredits?: ModelIntInput | null,
-  type?: ModelAccountTypeInput | null,
   updatedAt?: ModelStringInput | null,
 };
 
@@ -693,6 +703,11 @@ export type ModelIDInput = {
   size?: ModelSizeInput | null,
 };
 
+export type ModelAccountAccountTypeInput = {
+  eq?: AccountAccountType | null,
+  ne?: AccountAccountType | null,
+};
+
 export type ModelIntInput = {
   attributeExists?: boolean | null,
   attributeType?: ModelAttributeTypes | null,
@@ -705,11 +720,6 @@ export type ModelIntInput = {
   ne?: number | null,
 };
 
-export type ModelAccountTypeInput = {
-  eq?: AccountType | null,
-  ne?: AccountType | null,
-};
-
 export enum ModelSortDirection {
   ASC = "ASC",
   DESC = "DESC",
@@ -719,6 +729,7 @@ export enum ModelSortDirection {
 export type ModelAgencyFilterInput = {
   abn?: ModelStringInput | null,
   accountId?: ModelIDInput | null,
+  accountType?: ModelAgencyAccountTypeInput | null,
   address?: ModelStringInput | null,
   agencyId?: ModelIDInput | null,
   and?: Array< ModelAgencyFilterInput | null > | null,
@@ -734,6 +745,11 @@ export type ModelAgencyFilterInput = {
   parentAgencyId?: ModelIDInput | null,
   phone?: ModelStringInput | null,
   updatedAt?: ModelStringInput | null,
+};
+
+export type ModelAgencyAccountTypeInput = {
+  eq?: AgencyAccountType | null,
+  ne?: AgencyAccountType | null,
 };
 
 export type ModelBooleanInput = {
@@ -868,7 +884,7 @@ export type ModelCustomerFilterInput = {
 };
 
 export type ModelDeveloperFilterInput = {
-  account?: ModelStringInput | null,
+  accountId?: ModelStringInput | null,
   and?: Array< ModelDeveloperFilterInput | null > | null,
   createdAt?: ModelStringInput | null,
   developerId?: ModelIDInput | null,
@@ -879,6 +895,7 @@ export type ModelDeveloperFilterInput = {
   or?: Array< ModelDeveloperFilterInput | null > | null,
   phone?: ModelStringInput | null,
   updatedAt?: ModelStringInput | null,
+  website?: ModelStringInput | null,
 };
 
 export type ModelDeveloperConnection = {
@@ -1226,6 +1243,7 @@ export type ModelUserRoleInput = {
 
 export type ModelAccountConditionInput = {
   abn?: ModelStringInput | null,
+  accountType?: ModelAccountAccountTypeInput | null,
   and?: Array< ModelAccountConditionInput | null > | null,
   createdAt?: ModelStringInput | null,
   email?: ModelStringInput | null,
@@ -1236,25 +1254,25 @@ export type ModelAccountConditionInput = {
   or?: Array< ModelAccountConditionInput | null > | null,
   phone?: ModelStringInput | null,
   remainingCredits?: ModelIntInput | null,
-  type?: ModelAccountTypeInput | null,
   updatedAt?: ModelStringInput | null,
 };
 
 export type CreateAccountInput = {
   abn?: string | null,
   accountId: string,
+  accountType?: AccountAccountType | null,
   email: string,
   membershipId?: string | null,
   mobile?: string | null,
   name: string,
   phone?: string | null,
   remainingCredits?: number | null,
-  type?: AccountType | null,
 };
 
 export type ModelAgencyConditionInput = {
   abn?: ModelStringInput | null,
   accountId?: ModelIDInput | null,
+  accountType?: ModelAgencyAccountTypeInput | null,
   address?: ModelStringInput | null,
   and?: Array< ModelAgencyConditionInput | null > | null,
   createdAt?: ModelStringInput | null,
@@ -1273,6 +1291,7 @@ export type ModelAgencyConditionInput = {
 export type CreateAgencyInput = {
   abn: string,
   accountId?: string | null,
+  accountType?: AgencyAccountType | null,
   address?: string | null,
   agencyId: string,
   email: string,
@@ -1440,7 +1459,7 @@ export type CreateCustomerInput = {
 };
 
 export type ModelDeveloperConditionInput = {
-  account?: ModelStringInput | null,
+  accountId?: ModelStringInput | null,
   and?: Array< ModelDeveloperConditionInput | null > | null,
   createdAt?: ModelStringInput | null,
   email?: ModelStringInput | null,
@@ -1449,14 +1468,16 @@ export type ModelDeveloperConditionInput = {
   or?: Array< ModelDeveloperConditionInput | null > | null,
   phone?: ModelStringInput | null,
   updatedAt?: ModelStringInput | null,
+  website?: ModelStringInput | null,
 };
 
 export type CreateDeveloperInput = {
-  account?: string | null,
+  accountId?: string | null,
   developerId: string,
   email?: string | null,
   name?: string | null,
   phone?: string | null,
+  website?: string | null,
 };
 
 export type ModelInvestmentPlanConditionInput = {
@@ -2031,18 +2052,19 @@ export type DeleteUserInput = {
 export type UpdateAccountInput = {
   abn?: string | null,
   accountId: string,
+  accountType?: AccountAccountType | null,
   email?: string | null,
   membershipId?: string | null,
   mobile?: string | null,
   name?: string | null,
   phone?: string | null,
   remainingCredits?: number | null,
-  type?: AccountType | null,
 };
 
 export type UpdateAgencyInput = {
   abn?: string | null,
   accountId?: string | null,
+  accountType?: AgencyAccountType | null,
   address?: string | null,
   agencyId: string,
   email?: string | null,
@@ -2118,11 +2140,12 @@ export type UpdateCustomerInput = {
 };
 
 export type UpdateDeveloperInput = {
-  account?: string | null,
+  accountId?: string | null,
   developerId: string,
   email?: string | null,
   name?: string | null,
   phone?: string | null,
+  website?: string | null,
 };
 
 export type UpdateInvestmentPlanInput = {
@@ -2312,6 +2335,7 @@ export type UpdateUserInput = {
 export type ModelSubscriptionAccountFilterInput = {
   abn?: ModelSubscriptionStringInput | null,
   accountId?: ModelSubscriptionIDInput | null,
+  accountType?: ModelSubscriptionStringInput | null,
   and?: Array< ModelSubscriptionAccountFilterInput | null > | null,
   createdAt?: ModelSubscriptionStringInput | null,
   email?: ModelSubscriptionStringInput | null,
@@ -2322,7 +2346,6 @@ export type ModelSubscriptionAccountFilterInput = {
   or?: Array< ModelSubscriptionAccountFilterInput | null > | null,
   phone?: ModelSubscriptionStringInput | null,
   remainingCredits?: ModelSubscriptionIntInput | null,
-  type?: ModelSubscriptionStringInput | null,
   updatedAt?: ModelSubscriptionStringInput | null,
 };
 
@@ -2371,6 +2394,7 @@ export type ModelSubscriptionIntInput = {
 export type ModelSubscriptionAgencyFilterInput = {
   abn?: ModelSubscriptionStringInput | null,
   accountId?: ModelSubscriptionIDInput | null,
+  accountType?: ModelSubscriptionStringInput | null,
   address?: ModelSubscriptionStringInput | null,
   agencyId?: ModelSubscriptionIDInput | null,
   and?: Array< ModelSubscriptionAgencyFilterInput | null > | null,
@@ -2504,7 +2528,7 @@ export type ModelSubscriptionCustomerFilterInput = {
 };
 
 export type ModelSubscriptionDeveloperFilterInput = {
-  account?: ModelSubscriptionStringInput | null,
+  accountId?: ModelSubscriptionStringInput | null,
   and?: Array< ModelSubscriptionDeveloperFilterInput | null > | null,
   createdAt?: ModelSubscriptionStringInput | null,
   developerId?: ModelSubscriptionIDInput | null,
@@ -2514,6 +2538,7 @@ export type ModelSubscriptionDeveloperFilterInput = {
   or?: Array< ModelSubscriptionDeveloperFilterInput | null > | null,
   phone?: ModelSubscriptionStringInput | null,
   updatedAt?: ModelSubscriptionStringInput | null,
+  website?: ModelSubscriptionStringInput | null,
 };
 
 export type ModelSubscriptionInvestmentPlanFilterInput = {
@@ -2809,6 +2834,7 @@ export type GetAccountQuery = {
     __typename: "Account",
     abn?: string | null,
     accountId: string,
+    accountType?: AccountAccountType | null,
     agencies?:  {
       __typename: "ModelAgencyConnection",
       nextToken?: string | null,
@@ -2841,7 +2867,6 @@ export type GetAccountQuery = {
     } | null,
     phone?: string | null,
     remainingCredits?: number | null,
-    type?: AccountType | null,
     updatedAt: string,
     users?:  {
       __typename: "ModelUserConnection",
@@ -2862,6 +2887,7 @@ export type GetAgencyQuery = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -2869,10 +2895,10 @@ export type GetAgencyQuery = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
+    accountType?: AgencyAccountType | null,
     address?: string | null,
     agencyId: string,
     agents?:  {
@@ -2902,6 +2928,7 @@ export type GetAgentQuery = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -3095,6 +3122,7 @@ export type GetCustomerQuery = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -3102,7 +3130,6 @@ export type GetCustomerQuery = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
@@ -3148,7 +3175,7 @@ export type GetDeveloperQueryVariables = {
 export type GetDeveloperQuery = {
   getDeveloper?:  {
     __typename: "Developer",
-    account?: string | null,
+    accountId?: string | null,
     createdAt: string,
     developerId: string,
     email?: string | null,
@@ -3159,6 +3186,7 @@ export type GetDeveloperQuery = {
       nextToken?: string | null,
     } | null,
     updatedAt: string,
+    website?: string | null,
   } | null,
 };
 
@@ -3297,6 +3325,7 @@ export type GetLegalEntityQuery = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -3304,7 +3333,6 @@ export type GetLegalEntityQuery = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId: string,
@@ -3459,6 +3487,7 @@ export type GetPaymentHistoryQuery = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -3466,7 +3495,6 @@ export type GetPaymentHistoryQuery = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId: string,
@@ -3495,13 +3523,14 @@ export type GetProjectQuery = {
     developerId?: string | null,
     developers?:  {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null,
     name: string,
     projectId: string,
@@ -3873,6 +3902,7 @@ export type GetUserQuery = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -3880,7 +3910,6 @@ export type GetUserQuery = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
@@ -3911,6 +3940,7 @@ export type ListAccountsQuery = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -3918,7 +3948,6 @@ export type ListAccountsQuery = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null >,
     nextToken?: string | null,
@@ -3940,6 +3969,7 @@ export type ListAgenciesQuery = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -4152,13 +4182,14 @@ export type ListDevelopersQuery = {
     __typename: "ModelDeveloperConnection",
     items:  Array< {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null >,
     nextToken?: string | null,
   } | null,
@@ -4697,6 +4728,7 @@ export type CreateAccountMutation = {
     __typename: "Account",
     abn?: string | null,
     accountId: string,
+    accountType?: AccountAccountType | null,
     agencies?:  {
       __typename: "ModelAgencyConnection",
       nextToken?: string | null,
@@ -4729,7 +4761,6 @@ export type CreateAccountMutation = {
     } | null,
     phone?: string | null,
     remainingCredits?: number | null,
-    type?: AccountType | null,
     updatedAt: string,
     users?:  {
       __typename: "ModelUserConnection",
@@ -4751,6 +4782,7 @@ export type CreateAgencyMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -4758,10 +4790,10 @@ export type CreateAgencyMutation = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
+    accountType?: AgencyAccountType | null,
     address?: string | null,
     agencyId: string,
     agents?:  {
@@ -4792,6 +4824,7 @@ export type CreateAgentMutation = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -4991,6 +5024,7 @@ export type CreateCustomerMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -4998,7 +5032,6 @@ export type CreateCustomerMutation = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
@@ -5045,7 +5078,7 @@ export type CreateDeveloperMutationVariables = {
 export type CreateDeveloperMutation = {
   createDeveloper?:  {
     __typename: "Developer",
-    account?: string | null,
+    accountId?: string | null,
     createdAt: string,
     developerId: string,
     email?: string | null,
@@ -5056,6 +5089,7 @@ export type CreateDeveloperMutation = {
       nextToken?: string | null,
     } | null,
     updatedAt: string,
+    website?: string | null,
   } | null,
 };
 
@@ -5197,6 +5231,7 @@ export type CreateLegalEntityMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -5204,7 +5239,6 @@ export type CreateLegalEntityMutation = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId: string,
@@ -5364,6 +5398,7 @@ export type CreatePaymentHistoryMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -5371,7 +5406,6 @@ export type CreatePaymentHistoryMutation = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId: string,
@@ -5401,13 +5435,14 @@ export type CreateProjectMutation = {
     developerId?: string | null,
     developers?:  {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null,
     name: string,
     projectId: string,
@@ -5790,6 +5825,7 @@ export type CreateUserMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -5797,7 +5833,6 @@ export type CreateUserMutation = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
@@ -5823,6 +5858,7 @@ export type DeleteAccountMutation = {
     __typename: "Account",
     abn?: string | null,
     accountId: string,
+    accountType?: AccountAccountType | null,
     agencies?:  {
       __typename: "ModelAgencyConnection",
       nextToken?: string | null,
@@ -5855,7 +5891,6 @@ export type DeleteAccountMutation = {
     } | null,
     phone?: string | null,
     remainingCredits?: number | null,
-    type?: AccountType | null,
     updatedAt: string,
     users?:  {
       __typename: "ModelUserConnection",
@@ -5877,6 +5912,7 @@ export type DeleteAgencyMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -5884,10 +5920,10 @@ export type DeleteAgencyMutation = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
+    accountType?: AgencyAccountType | null,
     address?: string | null,
     agencyId: string,
     agents?:  {
@@ -5918,6 +5954,7 @@ export type DeleteAgentMutation = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -6117,6 +6154,7 @@ export type DeleteCustomerMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -6124,7 +6162,6 @@ export type DeleteCustomerMutation = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
@@ -6171,7 +6208,7 @@ export type DeleteDeveloperMutationVariables = {
 export type DeleteDeveloperMutation = {
   deleteDeveloper?:  {
     __typename: "Developer",
-    account?: string | null,
+    accountId?: string | null,
     createdAt: string,
     developerId: string,
     email?: string | null,
@@ -6182,6 +6219,7 @@ export type DeleteDeveloperMutation = {
       nextToken?: string | null,
     } | null,
     updatedAt: string,
+    website?: string | null,
   } | null,
 };
 
@@ -6323,6 +6361,7 @@ export type DeleteLegalEntityMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -6330,7 +6369,6 @@ export type DeleteLegalEntityMutation = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId: string,
@@ -6490,6 +6528,7 @@ export type DeletePaymentHistoryMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -6497,7 +6536,6 @@ export type DeletePaymentHistoryMutation = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId: string,
@@ -6527,13 +6565,14 @@ export type DeleteProjectMutation = {
     developerId?: string | null,
     developers?:  {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null,
     name: string,
     projectId: string,
@@ -6916,6 +6955,7 @@ export type DeleteUserMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -6923,7 +6963,6 @@ export type DeleteUserMutation = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
@@ -6949,6 +6988,7 @@ export type UpdateAccountMutation = {
     __typename: "Account",
     abn?: string | null,
     accountId: string,
+    accountType?: AccountAccountType | null,
     agencies?:  {
       __typename: "ModelAgencyConnection",
       nextToken?: string | null,
@@ -6981,7 +7021,6 @@ export type UpdateAccountMutation = {
     } | null,
     phone?: string | null,
     remainingCredits?: number | null,
-    type?: AccountType | null,
     updatedAt: string,
     users?:  {
       __typename: "ModelUserConnection",
@@ -7003,6 +7042,7 @@ export type UpdateAgencyMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -7010,10 +7050,10 @@ export type UpdateAgencyMutation = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
+    accountType?: AgencyAccountType | null,
     address?: string | null,
     agencyId: string,
     agents?:  {
@@ -7044,6 +7084,7 @@ export type UpdateAgentMutation = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -7243,6 +7284,7 @@ export type UpdateCustomerMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -7250,7 +7292,6 @@ export type UpdateCustomerMutation = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
@@ -7297,7 +7338,7 @@ export type UpdateDeveloperMutationVariables = {
 export type UpdateDeveloperMutation = {
   updateDeveloper?:  {
     __typename: "Developer",
-    account?: string | null,
+    accountId?: string | null,
     createdAt: string,
     developerId: string,
     email?: string | null,
@@ -7308,6 +7349,7 @@ export type UpdateDeveloperMutation = {
       nextToken?: string | null,
     } | null,
     updatedAt: string,
+    website?: string | null,
   } | null,
 };
 
@@ -7449,6 +7491,7 @@ export type UpdateLegalEntityMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -7456,7 +7499,6 @@ export type UpdateLegalEntityMutation = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId: string,
@@ -7616,6 +7658,7 @@ export type UpdatePaymentHistoryMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -7623,7 +7666,6 @@ export type UpdatePaymentHistoryMutation = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId: string,
@@ -7653,13 +7695,14 @@ export type UpdateProjectMutation = {
     developerId?: string | null,
     developers?:  {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null,
     name: string,
     projectId: string,
@@ -8042,6 +8085,7 @@ export type UpdateUserMutation = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -8049,7 +8093,6 @@ export type UpdateUserMutation = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
@@ -8074,6 +8117,7 @@ export type OnCreateAccountSubscription = {
     __typename: "Account",
     abn?: string | null,
     accountId: string,
+    accountType?: AccountAccountType | null,
     agencies?:  {
       __typename: "ModelAgencyConnection",
       nextToken?: string | null,
@@ -8106,7 +8150,6 @@ export type OnCreateAccountSubscription = {
     } | null,
     phone?: string | null,
     remainingCredits?: number | null,
-    type?: AccountType | null,
     updatedAt: string,
     users?:  {
       __typename: "ModelUserConnection",
@@ -8128,6 +8171,7 @@ export type OnCreateAgencySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -8135,10 +8179,10 @@ export type OnCreateAgencySubscription = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
+    accountType?: AgencyAccountType | null,
     address?: string | null,
     agencyId: string,
     agents?:  {
@@ -8168,6 +8212,7 @@ export type OnCreateAgentSubscription = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -8361,6 +8406,7 @@ export type OnCreateCustomerSubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -8368,7 +8414,6 @@ export type OnCreateCustomerSubscription = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
@@ -8414,7 +8459,7 @@ export type OnCreateDeveloperSubscriptionVariables = {
 export type OnCreateDeveloperSubscription = {
   onCreateDeveloper?:  {
     __typename: "Developer",
-    account?: string | null,
+    accountId?: string | null,
     createdAt: string,
     developerId: string,
     email?: string | null,
@@ -8425,6 +8470,7 @@ export type OnCreateDeveloperSubscription = {
       nextToken?: string | null,
     } | null,
     updatedAt: string,
+    website?: string | null,
   } | null,
 };
 
@@ -8563,6 +8609,7 @@ export type OnCreateLegalEntitySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -8570,7 +8617,6 @@ export type OnCreateLegalEntitySubscription = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId: string,
@@ -8725,6 +8771,7 @@ export type OnCreatePaymentHistorySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -8732,7 +8779,6 @@ export type OnCreatePaymentHistorySubscription = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId: string,
@@ -8761,13 +8807,14 @@ export type OnCreateProjectSubscription = {
     developerId?: string | null,
     developers?:  {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null,
     name: string,
     projectId: string,
@@ -9140,6 +9187,7 @@ export type OnCreateUserSubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -9147,7 +9195,6 @@ export type OnCreateUserSubscription = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
@@ -9172,6 +9219,7 @@ export type OnDeleteAccountSubscription = {
     __typename: "Account",
     abn?: string | null,
     accountId: string,
+    accountType?: AccountAccountType | null,
     agencies?:  {
       __typename: "ModelAgencyConnection",
       nextToken?: string | null,
@@ -9204,7 +9252,6 @@ export type OnDeleteAccountSubscription = {
     } | null,
     phone?: string | null,
     remainingCredits?: number | null,
-    type?: AccountType | null,
     updatedAt: string,
     users?:  {
       __typename: "ModelUserConnection",
@@ -9226,6 +9273,7 @@ export type OnDeleteAgencySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -9233,10 +9281,10 @@ export type OnDeleteAgencySubscription = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
+    accountType?: AgencyAccountType | null,
     address?: string | null,
     agencyId: string,
     agents?:  {
@@ -9266,6 +9314,7 @@ export type OnDeleteAgentSubscription = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -9459,6 +9508,7 @@ export type OnDeleteCustomerSubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -9466,7 +9516,6 @@ export type OnDeleteCustomerSubscription = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
@@ -9512,7 +9561,7 @@ export type OnDeleteDeveloperSubscriptionVariables = {
 export type OnDeleteDeveloperSubscription = {
   onDeleteDeveloper?:  {
     __typename: "Developer",
-    account?: string | null,
+    accountId?: string | null,
     createdAt: string,
     developerId: string,
     email?: string | null,
@@ -9523,6 +9572,7 @@ export type OnDeleteDeveloperSubscription = {
       nextToken?: string | null,
     } | null,
     updatedAt: string,
+    website?: string | null,
   } | null,
 };
 
@@ -9661,6 +9711,7 @@ export type OnDeleteLegalEntitySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -9668,7 +9719,6 @@ export type OnDeleteLegalEntitySubscription = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId: string,
@@ -9823,6 +9873,7 @@ export type OnDeletePaymentHistorySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -9830,7 +9881,6 @@ export type OnDeletePaymentHistorySubscription = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId: string,
@@ -9859,13 +9909,14 @@ export type OnDeleteProjectSubscription = {
     developerId?: string | null,
     developers?:  {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null,
     name: string,
     projectId: string,
@@ -10238,6 +10289,7 @@ export type OnDeleteUserSubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -10245,7 +10297,6 @@ export type OnDeleteUserSubscription = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
@@ -10270,6 +10321,7 @@ export type OnUpdateAccountSubscription = {
     __typename: "Account",
     abn?: string | null,
     accountId: string,
+    accountType?: AccountAccountType | null,
     agencies?:  {
       __typename: "ModelAgencyConnection",
       nextToken?: string | null,
@@ -10302,7 +10354,6 @@ export type OnUpdateAccountSubscription = {
     } | null,
     phone?: string | null,
     remainingCredits?: number | null,
-    type?: AccountType | null,
     updatedAt: string,
     users?:  {
       __typename: "ModelUserConnection",
@@ -10324,6 +10375,7 @@ export type OnUpdateAgencySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -10331,10 +10383,10 @@ export type OnUpdateAgencySubscription = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
+    accountType?: AgencyAccountType | null,
     address?: string | null,
     agencyId: string,
     agents?:  {
@@ -10364,6 +10416,7 @@ export type OnUpdateAgentSubscription = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -10557,6 +10610,7 @@ export type OnUpdateCustomerSubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -10564,7 +10618,6 @@ export type OnUpdateCustomerSubscription = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,
@@ -10610,7 +10663,7 @@ export type OnUpdateDeveloperSubscriptionVariables = {
 export type OnUpdateDeveloperSubscription = {
   onUpdateDeveloper?:  {
     __typename: "Developer",
-    account?: string | null,
+    accountId?: string | null,
     createdAt: string,
     developerId: string,
     email?: string | null,
@@ -10621,6 +10674,7 @@ export type OnUpdateDeveloperSubscription = {
       nextToken?: string | null,
     } | null,
     updatedAt: string,
+    website?: string | null,
   } | null,
 };
 
@@ -10759,6 +10813,7 @@ export type OnUpdateLegalEntitySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -10766,7 +10821,6 @@ export type OnUpdateLegalEntitySubscription = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId: string,
@@ -10921,6 +10975,7 @@ export type OnUpdatePaymentHistorySubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -10928,7 +10983,6 @@ export type OnUpdatePaymentHistorySubscription = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId: string,
@@ -10957,13 +11011,14 @@ export type OnUpdateProjectSubscription = {
     developerId?: string | null,
     developers?:  {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null,
     name: string,
     projectId: string,
@@ -11336,6 +11391,7 @@ export type OnUpdateUserSubscription = {
       __typename: "Account",
       abn?: string | null,
       accountId: string,
+      accountType?: AccountAccountType | null,
       createdAt: string,
       email: string,
       membershipId?: string | null,
@@ -11343,7 +11399,6 @@ export type OnUpdateUserSubscription = {
       name: string,
       phone?: string | null,
       remainingCredits?: number | null,
-      type?: AccountType | null,
       updatedAt: string,
     } | null,
     accountId?: string | null,

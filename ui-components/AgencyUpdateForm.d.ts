@@ -1,5 +1,5 @@
 import * as React from "react";
-import { GridProps, SwitchFieldProps, TextFieldProps } from "@aws-amplify/ui-react";
+import { GridProps, SelectFieldProps, SwitchFieldProps, TextFieldProps } from "@aws-amplify/ui-react";
 import { Agency } from "./graphql/types";
 export declare type EscapeHatchProps = {
     [elementHierarchy: string]: Record<string, unknown>;
@@ -19,6 +19,7 @@ export declare type ValidationFunction<T> = (value: T, validationResponse: Valid
 export declare type AgencyUpdateFormInputValues = {
     agencyId?: string;
     name?: string;
+    accountType?: string;
     email?: string;
     abn?: string;
     phone?: string;
@@ -30,6 +31,7 @@ export declare type AgencyUpdateFormInputValues = {
 export declare type AgencyUpdateFormValidationValues = {
     agencyId?: ValidationFunction<string>;
     name?: ValidationFunction<string>;
+    accountType?: ValidationFunction<string>;
     email?: ValidationFunction<string>;
     abn?: ValidationFunction<string>;
     phone?: ValidationFunction<string>;
@@ -43,6 +45,7 @@ export declare type AgencyUpdateFormOverridesProps = {
     AgencyUpdateFormGrid?: PrimitiveOverrideProps<GridProps>;
     agencyId?: PrimitiveOverrideProps<TextFieldProps>;
     name?: PrimitiveOverrideProps<TextFieldProps>;
+    accountType?: PrimitiveOverrideProps<SelectFieldProps>;
     email?: PrimitiveOverrideProps<TextFieldProps>;
     abn?: PrimitiveOverrideProps<TextFieldProps>;
     phone?: PrimitiveOverrideProps<TextFieldProps>;

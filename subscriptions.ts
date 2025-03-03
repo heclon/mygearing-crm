@@ -12,6 +12,7 @@ export const onCreateAccount = /* GraphQL */ `subscription OnCreateAccount($filt
   onCreateAccount(filter: $filter) {
     abn
     accountId
+    accountType
     agencies {
       nextToken
       __typename
@@ -44,7 +45,6 @@ export const onCreateAccount = /* GraphQL */ `subscription OnCreateAccount($filt
     }
     phone
     remainingCredits
-    type
     updatedAt
     users {
       nextToken
@@ -66,6 +66,7 @@ export const onCreateAgency = /* GraphQL */ `subscription OnCreateAgency(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -73,11 +74,11 @@ export const onCreateAgency = /* GraphQL */ `subscription OnCreateAgency(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
     accountId
+    accountType
     address
     agencyId
     agents {
@@ -105,6 +106,7 @@ export const onCreateAgent = /* GraphQL */ `subscription OnCreateAgent($filter: 
     agency {
       abn
       accountId
+      accountType
       address
       agencyId
       createdAt
@@ -294,6 +296,7 @@ export const onCreateCustomer = /* GraphQL */ `subscription OnCreateCustomer($fi
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -301,7 +304,6 @@ export const onCreateCustomer = /* GraphQL */ `subscription OnCreateCustomer($fi
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -347,7 +349,7 @@ export const onCreateCustomer = /* GraphQL */ `subscription OnCreateCustomer($fi
 >;
 export const onCreateDeveloper = /* GraphQL */ `subscription OnCreateDeveloper($filter: ModelSubscriptionDeveloperFilterInput) {
   onCreateDeveloper(filter: $filter) {
-    account
+    accountId
     createdAt
     developerId
     email
@@ -358,6 +360,7 @@ export const onCreateDeveloper = /* GraphQL */ `subscription OnCreateDeveloper($
       __typename
     }
     updatedAt
+    website
     __typename
   }
 }
@@ -496,6 +499,7 @@ export const onCreateLegalEntity = /* GraphQL */ `subscription OnCreateLegalEnti
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -503,7 +507,6 @@ export const onCreateLegalEntity = /* GraphQL */ `subscription OnCreateLegalEnti
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -659,6 +662,7 @@ export const onCreatePaymentHistory = /* GraphQL */ `subscription OnCreatePaymen
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -666,7 +670,6 @@ export const onCreatePaymentHistory = /* GraphQL */ `subscription OnCreatePaymen
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -694,13 +697,14 @@ export const onCreateProject = /* GraphQL */ `subscription OnCreateProject($filt
     createdAt
     developerId
     developers {
-      account
+      accountId
       createdAt
       developerId
       email
       name
       phone
       updatedAt
+      website
       __typename
     }
     name
@@ -1076,6 +1080,7 @@ export const onCreateUser = /* GraphQL */ `subscription OnCreateUser($filter: Mo
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1083,7 +1088,6 @@ export const onCreateUser = /* GraphQL */ `subscription OnCreateUser($filter: Mo
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -1108,6 +1112,7 @@ export const onDeleteAccount = /* GraphQL */ `subscription OnDeleteAccount($filt
   onDeleteAccount(filter: $filter) {
     abn
     accountId
+    accountType
     agencies {
       nextToken
       __typename
@@ -1140,7 +1145,6 @@ export const onDeleteAccount = /* GraphQL */ `subscription OnDeleteAccount($filt
     }
     phone
     remainingCredits
-    type
     updatedAt
     users {
       nextToken
@@ -1162,6 +1166,7 @@ export const onDeleteAgency = /* GraphQL */ `subscription OnDeleteAgency(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1169,11 +1174,11 @@ export const onDeleteAgency = /* GraphQL */ `subscription OnDeleteAgency(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
     accountId
+    accountType
     address
     agencyId
     agents {
@@ -1201,6 +1206,7 @@ export const onDeleteAgent = /* GraphQL */ `subscription OnDeleteAgent($filter: 
     agency {
       abn
       accountId
+      accountType
       address
       agencyId
       createdAt
@@ -1390,6 +1396,7 @@ export const onDeleteCustomer = /* GraphQL */ `subscription OnDeleteCustomer($fi
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1397,7 +1404,6 @@ export const onDeleteCustomer = /* GraphQL */ `subscription OnDeleteCustomer($fi
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -1443,7 +1449,7 @@ export const onDeleteCustomer = /* GraphQL */ `subscription OnDeleteCustomer($fi
 >;
 export const onDeleteDeveloper = /* GraphQL */ `subscription OnDeleteDeveloper($filter: ModelSubscriptionDeveloperFilterInput) {
   onDeleteDeveloper(filter: $filter) {
-    account
+    accountId
     createdAt
     developerId
     email
@@ -1454,6 +1460,7 @@ export const onDeleteDeveloper = /* GraphQL */ `subscription OnDeleteDeveloper($
       __typename
     }
     updatedAt
+    website
     __typename
   }
 }
@@ -1592,6 +1599,7 @@ export const onDeleteLegalEntity = /* GraphQL */ `subscription OnDeleteLegalEnti
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1599,7 +1607,6 @@ export const onDeleteLegalEntity = /* GraphQL */ `subscription OnDeleteLegalEnti
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -1755,6 +1762,7 @@ export const onDeletePaymentHistory = /* GraphQL */ `subscription OnDeletePaymen
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1762,7 +1770,6 @@ export const onDeletePaymentHistory = /* GraphQL */ `subscription OnDeletePaymen
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -1790,13 +1797,14 @@ export const onDeleteProject = /* GraphQL */ `subscription OnDeleteProject($filt
     createdAt
     developerId
     developers {
-      account
+      accountId
       createdAt
       developerId
       email
       name
       phone
       updatedAt
+      website
       __typename
     }
     name
@@ -2172,6 +2180,7 @@ export const onDeleteUser = /* GraphQL */ `subscription OnDeleteUser($filter: Mo
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -2179,7 +2188,6 @@ export const onDeleteUser = /* GraphQL */ `subscription OnDeleteUser($filter: Mo
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -2204,6 +2212,7 @@ export const onUpdateAccount = /* GraphQL */ `subscription OnUpdateAccount($filt
   onUpdateAccount(filter: $filter) {
     abn
     accountId
+    accountType
     agencies {
       nextToken
       __typename
@@ -2236,7 +2245,6 @@ export const onUpdateAccount = /* GraphQL */ `subscription OnUpdateAccount($filt
     }
     phone
     remainingCredits
-    type
     updatedAt
     users {
       nextToken
@@ -2258,6 +2266,7 @@ export const onUpdateAgency = /* GraphQL */ `subscription OnUpdateAgency(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -2265,11 +2274,11 @@ export const onUpdateAgency = /* GraphQL */ `subscription OnUpdateAgency(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
     accountId
+    accountType
     address
     agencyId
     agents {
@@ -2297,6 +2306,7 @@ export const onUpdateAgent = /* GraphQL */ `subscription OnUpdateAgent($filter: 
     agency {
       abn
       accountId
+      accountType
       address
       agencyId
       createdAt
@@ -2486,6 +2496,7 @@ export const onUpdateCustomer = /* GraphQL */ `subscription OnUpdateCustomer($fi
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -2493,7 +2504,6 @@ export const onUpdateCustomer = /* GraphQL */ `subscription OnUpdateCustomer($fi
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -2539,7 +2549,7 @@ export const onUpdateCustomer = /* GraphQL */ `subscription OnUpdateCustomer($fi
 >;
 export const onUpdateDeveloper = /* GraphQL */ `subscription OnUpdateDeveloper($filter: ModelSubscriptionDeveloperFilterInput) {
   onUpdateDeveloper(filter: $filter) {
-    account
+    accountId
     createdAt
     developerId
     email
@@ -2550,6 +2560,7 @@ export const onUpdateDeveloper = /* GraphQL */ `subscription OnUpdateDeveloper($
       __typename
     }
     updatedAt
+    website
     __typename
   }
 }
@@ -2688,6 +2699,7 @@ export const onUpdateLegalEntity = /* GraphQL */ `subscription OnUpdateLegalEnti
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -2695,7 +2707,6 @@ export const onUpdateLegalEntity = /* GraphQL */ `subscription OnUpdateLegalEnti
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -2851,6 +2862,7 @@ export const onUpdatePaymentHistory = /* GraphQL */ `subscription OnUpdatePaymen
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -2858,7 +2870,6 @@ export const onUpdatePaymentHistory = /* GraphQL */ `subscription OnUpdatePaymen
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -2886,13 +2897,14 @@ export const onUpdateProject = /* GraphQL */ `subscription OnUpdateProject($filt
     createdAt
     developerId
     developers {
-      account
+      accountId
       createdAt
       developerId
       email
       name
       phone
       updatedAt
+      website
       __typename
     }
     name
@@ -3268,6 +3280,7 @@ export const onUpdateUser = /* GraphQL */ `subscription OnUpdateUser($filter: Mo
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -3275,7 +3288,6 @@ export const onUpdateUser = /* GraphQL */ `subscription OnUpdateUser($filter: Mo
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }

@@ -68,6 +68,7 @@ export const getAgency = /* GraphQL */ `
         __typename
       }
       accountId
+      accountType
       address
       agencyId
       agents {
@@ -93,6 +94,7 @@ export const getAgent = /* GraphQL */ `
       agency {
         abn
         accountId
+        accountType
         address
         agencyId
         createdAt
@@ -319,7 +321,7 @@ export const getCustomer = /* GraphQL */ `
 export const getDeveloper = /* GraphQL */ `
   query GetDeveloper($developerId: ID!) {
     getDeveloper(developerId: $developerId) {
-      account
+      accountId
       createdAt
       developerId
       email
@@ -330,6 +332,7 @@ export const getDeveloper = /* GraphQL */ `
         __typename
       }
       updatedAt
+      website
       __typename
     }
   }
@@ -638,13 +641,14 @@ export const getProject = /* GraphQL */ `
       createdAt
       developerId
       developers {
-        account
+        accountId
         createdAt
         developerId
         email
         name
         phone
         updatedAt
+        website
         __typename
       }
       name
@@ -1060,6 +1064,7 @@ export const listAgencies = /* GraphQL */ `
       items {
         abn
         accountId
+        accountType
         address
         agencyId
         createdAt
@@ -1312,13 +1317,14 @@ export const listDevelopers = /* GraphQL */ `
       sortDirection: $sortDirection
     ) {
       items {
-        account
+        accountId
         createdAt
         developerId
         email
         name
         phone
         updatedAt
+        website
         __typename
       }
       nextToken

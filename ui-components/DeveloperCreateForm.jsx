@@ -19,33 +19,37 @@ export default function DeveloperCreateForm(props) {
   } = props;
   const initialValues = {
     developerId: "",
-    account: "",
+    accountId: "",
     name: "",
     phone: "",
     email: "",
+    website: "",
   };
   const [developerId, setDeveloperId] = React.useState(
     initialValues.developerId
   );
-  const [account, setAccount] = React.useState(initialValues.account);
+  const [accountId, setAccountId] = React.useState(initialValues.accountId);
   const [name, setName] = React.useState(initialValues.name);
   const [phone, setPhone] = React.useState(initialValues.phone);
   const [email, setEmail] = React.useState(initialValues.email);
+  const [website, setWebsite] = React.useState(initialValues.website);
   const [errors, setErrors] = React.useState({});
   const resetStateValues = () => {
     setDeveloperId(initialValues.developerId);
-    setAccount(initialValues.account);
+    setAccountId(initialValues.accountId);
     setName(initialValues.name);
     setPhone(initialValues.phone);
     setEmail(initialValues.email);
+    setWebsite(initialValues.website);
     setErrors({});
   };
   const validations = {
     developerId: [{ type: "Required" }],
-    account: [],
+    accountId: [],
     name: [],
     phone: [],
     email: [],
+    website: [],
   };
   const runValidationTasks = async (
     fieldName,
@@ -74,10 +78,11 @@ export default function DeveloperCreateForm(props) {
         event.preventDefault();
         let modelFields = {
           developerId,
-          account,
+          accountId,
           name,
           phone,
           email,
+          website,
         };
         const validationResponses = await Promise.all(
           Object.keys(validations).reduce((promises, fieldName) => {
@@ -141,10 +146,11 @@ export default function DeveloperCreateForm(props) {
           if (onChange) {
             const modelFields = {
               developerId: value,
-              account,
+              accountId,
               name,
               phone,
               email,
+              website,
             };
             const result = onChange(modelFields);
             value = result?.developerId ?? value;
@@ -160,32 +166,33 @@ export default function DeveloperCreateForm(props) {
         {...getOverrideProps(overrides, "developerId")}
       ></TextField>
       <TextField
-        label="Account"
+        label="Account id"
         isRequired={false}
         isReadOnly={false}
-        value={account}
+        value={accountId}
         onChange={(e) => {
           let { value } = e.target;
           if (onChange) {
             const modelFields = {
               developerId,
-              account: value,
+              accountId: value,
               name,
               phone,
               email,
+              website,
             };
             const result = onChange(modelFields);
-            value = result?.account ?? value;
+            value = result?.accountId ?? value;
           }
-          if (errors.account?.hasError) {
-            runValidationTasks("account", value);
+          if (errors.accountId?.hasError) {
+            runValidationTasks("accountId", value);
           }
-          setAccount(value);
+          setAccountId(value);
         }}
-        onBlur={() => runValidationTasks("account", account)}
-        errorMessage={errors.account?.errorMessage}
-        hasError={errors.account?.hasError}
-        {...getOverrideProps(overrides, "account")}
+        onBlur={() => runValidationTasks("accountId", accountId)}
+        errorMessage={errors.accountId?.errorMessage}
+        hasError={errors.accountId?.hasError}
+        {...getOverrideProps(overrides, "accountId")}
       ></TextField>
       <TextField
         label="Name"
@@ -197,10 +204,11 @@ export default function DeveloperCreateForm(props) {
           if (onChange) {
             const modelFields = {
               developerId,
-              account,
+              accountId,
               name: value,
               phone,
               email,
+              website,
             };
             const result = onChange(modelFields);
             value = result?.name ?? value;
@@ -225,10 +233,11 @@ export default function DeveloperCreateForm(props) {
           if (onChange) {
             const modelFields = {
               developerId,
-              account,
+              accountId,
               name,
               phone: value,
               email,
+              website,
             };
             const result = onChange(modelFields);
             value = result?.phone ?? value;
@@ -253,10 +262,11 @@ export default function DeveloperCreateForm(props) {
           if (onChange) {
             const modelFields = {
               developerId,
-              account,
+              accountId,
               name,
               phone,
               email: value,
+              website,
             };
             const result = onChange(modelFields);
             value = result?.email ?? value;
@@ -270,6 +280,35 @@ export default function DeveloperCreateForm(props) {
         errorMessage={errors.email?.errorMessage}
         hasError={errors.email?.hasError}
         {...getOverrideProps(overrides, "email")}
+      ></TextField>
+      <TextField
+        label="Website"
+        isRequired={false}
+        isReadOnly={false}
+        value={website}
+        onChange={(e) => {
+          let { value } = e.target;
+          if (onChange) {
+            const modelFields = {
+              developerId,
+              accountId,
+              name,
+              phone,
+              email,
+              website: value,
+            };
+            const result = onChange(modelFields);
+            value = result?.website ?? value;
+          }
+          if (errors.website?.hasError) {
+            runValidationTasks("website", value);
+          }
+          setWebsite(value);
+        }}
+        onBlur={() => runValidationTasks("website", website)}
+        errorMessage={errors.website?.errorMessage}
+        hasError={errors.website?.hasError}
+        {...getOverrideProps(overrides, "website")}
       ></TextField>
       <Flex
         justifyContent="space-between"

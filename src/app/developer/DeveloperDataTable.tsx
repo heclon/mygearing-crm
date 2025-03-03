@@ -4,7 +4,6 @@ import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { FilterMatchMode } from "primereact/api";
 import { InputText } from "primereact/inputtext";
-import { Checkbox } from "primereact/checkbox";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
 import { SeverityType } from "@/components/Toast/Basic";
@@ -58,65 +57,101 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
 
     let { newData, index } = e;
 
-    // Validate required fields
-    if (!newData.name?.trim()) {
-      showToast(SeverityType.ERROR, "Validation Error", "Name is required");
-      return;
-    }
-
-    if (!newData.email?.trim()) {
-      showToast(SeverityType.ERROR, "Validation Error", "Email is required");
-      return;
-    }
-
-    // Validate email format
-    if (!validateEmail(newData.email)) {
-      showToast(SeverityType.ERROR, "Validation Error", "Invalid email format");
-      return;
-    }
-
-    // Validate phone format if provided
-    if (newData.phone && !validatePhone(newData.phone)) {
-      showToast(
-        SeverityType.ERROR,
-        "Validation Error",
-        "Phone should contain only digits, spaces, and common symbols",
-      );
-      return;
-    }
+    // Log the received data
+    console.log("Row edit event:", e);
+    console.log("New data received:", JSON.stringify(newData, null, 2));
+    console.log("Developer ID:", newData.developerId);
+    console.log("All available fields:", Object.keys(newData));
 
     try {
-      const developerToUpdate = {
-        developerId: newData.developerId,
-        name: newData.name,
-        description: newData.description,
-        phone: newData.phone,
-        email: newData.email,
-        website: newData.website,
-        // active: newData.active,
-      };
-
-      console.log("Updating Developer:", developerToUpdate);
-
-      const { data: updatedDeveloper, errors } =
-        await client.models.Developer.update(developerToUpdate);
-
-      if (errors) {
-        console.error("Errors updating developer:", errors);
-        showToast(SeverityType.ERROR, "Error", "Error updating Developer");
+      // Basic validation first
+      if (!newData.name?.trim()) {
+        showToast(SeverityType.ERROR, "Validation Error", "Name is required");
         return;
       }
 
-      console.log("Developer updated successfully:", updatedDeveloper);
+      if (!newData.email?.trim()) {
+        showToast(SeverityType.ERROR, "Validation Error", "Email is required");
+        return;
+      }
 
-      showToast(
-        SeverityType.SUCCESS,
-        "Success",
-        "Developer updated successfully!",
+      if (!validateEmail(newData.email)) {
+        showToast(
+          SeverityType.ERROR,
+          "Validation Error",
+          "Invalid email format",
+        );
+        return;
+      }
+
+      if (newData.phone && !validatePhone(newData.phone)) {
+        showToast(
+          SeverityType.ERROR,
+          "Validation Error",
+          "Phone should contain only digits, spaces, and common symbols",
+        );
+        return;
+      }
+
+      const developerToUpdate = {
+        developerId: newData.developerId,
+        name: newData.name,
+        phone: newData.phone,
+        email: newData.email,
+        website: newData.website,
+      };
+
+      console.log(
+        "Updating Developer object:",
+        JSON.stringify(developerToUpdate, null, 2),
       );
+      console.log(
+        "Developer schema fields available in model:",
+        Object.keys(client.models.Developer),
+      );
+
+      try {
+        console.log("Attempting update operation...");
+        const result = await client.models.Developer.update(developerToUpdate);
+        console.log("Update operation returned:", result);
+
+        const { data: updatedDeveloper, errors } = result;
+
+        if (errors) {
+          console.error("Errors updating developer:", errors);
+          console.error("Error details:", JSON.stringify(errors, null, 2));
+          showToast(SeverityType.ERROR, "Error", "Error updating Developer");
+          return;
+        }
+
+        console.log("Developer updated successfully:", updatedDeveloper);
+        showToast(
+          SeverityType.SUCCESS,
+          "Success",
+          "Developer updated successfully!",
+        );
+      } catch (updateError) {
+        console.error("Error during update operation:", updateError);
+        console.error("Error type:", typeof updateError);
+        console.error(
+          "Error stringified:",
+          JSON.stringify(updateError, null, 2),
+        );
+        if (updateError instanceof Error) {
+          console.error("Error name:", updateError.name);
+          console.error("Error message:", updateError.message);
+          console.error("Error stack:", updateError.stack);
+        }
+        showToast(SeverityType.ERROR, "Error", "Error during update operation");
+      }
     } catch (error) {
-      console.error("Error in onRowEditComplete:", error);
-      showToast(SeverityType.ERROR, "Error", "Error updating Developer");
+      console.error("Error in validation or preparation stage:", error);
+      if (error instanceof Error) {
+        console.error("Error name:", error.name);
+        console.error("Error message:", error.message);
+        console.error("Error stack:", error.stack);
+      }
+      showToast(SeverityType.ERROR, "Error", "Failed to process update");
     }
   };
 
@@ -145,9 +180,9 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
           }}
           className={`w-full ${!isValid ? "p-invalid" : ""}`}
         />
-        {!isValid && (
-          <InputIcon className="pi pi-exclamation-circle text-red-500" />
-        )}
+        <InputIcon
+          className={`${!isValid ? "pi pi-exclamation-circle text-red-500" : ""}`}
+        />
       </IconField>
     );
   };
@@ -165,9 +200,9 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
           }}
           className={`w-full ${!isValid ? "p-invalid" : ""}`}
         />
-        {!isValid && (
-          <InputIcon className="pi pi-exclamation-circle text-red-500" />
-        )}
+        <InputIcon
+          className={`${!isValid ? "pi pi-exclamation-circle text-red-500" : ""}`}
+        />
       </IconField>
     );
   };

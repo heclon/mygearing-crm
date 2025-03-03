@@ -17,26 +17,29 @@ export declare type ValidationResponse = {
 export declare type ValidationFunction<T> = (value: T, validationResponse: ValidationResponse) => ValidationResponse | Promise<ValidationResponse>;
 export declare type DeveloperCreateFormInputValues = {
     developerId?: string;
-    account?: string;
+    accountId?: string;
     name?: string;
     phone?: string;
     email?: string;
+    website?: string;
 };
 export declare type DeveloperCreateFormValidationValues = {
     developerId?: ValidationFunction<string>;
-    account?: ValidationFunction<string>;
+    accountId?: ValidationFunction<string>;
     name?: ValidationFunction<string>;
     phone?: ValidationFunction<string>;
     email?: ValidationFunction<string>;
+    website?: ValidationFunction<string>;
 };
 export declare type PrimitiveOverrideProps<T> = Partial<T> & React.DOMAttributes<HTMLDivElement>;
 export declare type DeveloperCreateFormOverridesProps = {
     DeveloperCreateFormGrid?: PrimitiveOverrideProps<GridProps>;
     developerId?: PrimitiveOverrideProps<TextFieldProps>;
-    account?: PrimitiveOverrideProps<TextFieldProps>;
+    accountId?: PrimitiveOverrideProps<TextFieldProps>;
     name?: PrimitiveOverrideProps<TextFieldProps>;
     phone?: PrimitiveOverrideProps<TextFieldProps>;
     email?: PrimitiveOverrideProps<TextFieldProps>;
+    website?: PrimitiveOverrideProps<TextFieldProps>;
 } & EscapeHatchProps;
 export declare type DeveloperCreateFormProps = React.PropsWithChildren<{
     overrides?: DeveloperCreateFormOverridesProps | undefined | null;

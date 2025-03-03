@@ -71,6 +71,7 @@ export const onCreateAgency = /* GraphQL */ `
         __typename
       }
       accountId
+      accountType
       address
       agencyId
       agents {
@@ -96,6 +97,7 @@ export const onCreateAgent = /* GraphQL */ `
       agency {
         abn
         accountId
+        accountType
         address
         agencyId
         createdAt
@@ -328,7 +330,7 @@ export const onCreateDeveloper = /* GraphQL */ `
     $filter: ModelSubscriptionDeveloperFilterInput
   ) {
     onCreateDeveloper(filter: $filter) {
-      account
+      accountId
       createdAt
       developerId
       email
@@ -339,6 +341,7 @@ export const onCreateDeveloper = /* GraphQL */ `
         __typename
       }
       updatedAt
+      website
       __typename
     }
   }
@@ -657,13 +660,14 @@ export const onCreateProject = /* GraphQL */ `
       createdAt
       developerId
       developers {
-        account
+        accountId
         createdAt
         developerId
         email
         name
         phone
         updatedAt
+        website
         __typename
       }
       name
@@ -1111,6 +1115,7 @@ export const onDeleteAgency = /* GraphQL */ `
         __typename
       }
       accountId
+      accountType
       address
       agencyId
       agents {
@@ -1136,6 +1141,7 @@ export const onDeleteAgent = /* GraphQL */ `
       agency {
         abn
         accountId
+        accountType
         address
         agencyId
         createdAt
@@ -1368,7 +1374,7 @@ export const onDeleteDeveloper = /* GraphQL */ `
     $filter: ModelSubscriptionDeveloperFilterInput
   ) {
     onDeleteDeveloper(filter: $filter) {
-      account
+      accountId
       createdAt
       developerId
       email
@@ -1379,6 +1385,7 @@ export const onDeleteDeveloper = /* GraphQL */ `
         __typename
       }
       updatedAt
+      website
       __typename
     }
   }
@@ -1697,13 +1704,14 @@ export const onDeleteProject = /* GraphQL */ `
       createdAt
       developerId
       developers {
-        account
+        accountId
         createdAt
         developerId
         email
         name
         phone
         updatedAt
+        website
         __typename
       }
       name
@@ -2151,6 +2159,7 @@ export const onUpdateAgency = /* GraphQL */ `
         __typename
       }
       accountId
+      accountType
       address
       agencyId
       agents {
@@ -2176,6 +2185,7 @@ export const onUpdateAgent = /* GraphQL */ `
       agency {
         abn
         accountId
+        accountType
         address
         agencyId
         createdAt
@@ -2408,7 +2418,7 @@ export const onUpdateDeveloper = /* GraphQL */ `
     $filter: ModelSubscriptionDeveloperFilterInput
   ) {
     onUpdateDeveloper(filter: $filter) {
-      account
+      accountId
       createdAt
       developerId
       email
@@ -2419,6 +2429,7 @@ export const onUpdateDeveloper = /* GraphQL */ `
         __typename
       }
       updatedAt
+      website
       __typename
     }
   }
@@ -2737,13 +2748,14 @@ export const onUpdateProject = /* GraphQL */ `
       createdAt
       developerId
       developers {
-        account
+        accountId
         createdAt
         developerId
         email
         name
         phone
         updatedAt
+        website
         __typename
       }
       name

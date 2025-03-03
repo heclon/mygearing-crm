@@ -27,10 +27,10 @@ export default function AccountCreateForm(props) {
     accountId: "",
     abn: "",
     name: "",
-    accountType: "",
     email: "",
     phone: "",
     mobile: "",
+    accountType: "",
     remainingCredits: "",
   };
   const [accountId, setAccountId] = React.useState(initialValues.accountId);
@@ -40,10 +40,10 @@ export default function AccountCreateForm(props) {
   const [phone, setPhone] = React.useState(initialValues.phone);
   const [mobile, setMobile] = React.useState(initialValues.mobile);
   const [accountType, setAccountType] = React.useState(
-    initialValues.accountType,
+    initialValues.accountType
   );
   const [remainingCredits, setRemainingCredits] = React.useState(
-    initialValues.remainingCredits,
+    initialValues.remainingCredits
   );
   const [errors, setErrors] = React.useState({});
   const resetStateValues = () => {
@@ -70,7 +70,7 @@ export default function AccountCreateForm(props) {
   const runValidationTasks = async (
     fieldName,
     currentValue,
-    getDisplayValue,
+    getDisplayValue
   ) => {
     const value =
       currentValue && getDisplayValue
@@ -107,16 +107,16 @@ export default function AccountCreateForm(props) {
             if (Array.isArray(modelFields[fieldName])) {
               promises.push(
                 ...modelFields[fieldName].map((item) =>
-                  runValidationTasks(fieldName, item),
-                ),
+                  runValidationTasks(fieldName, item)
+                )
               );
               return promises;
             }
             promises.push(
-              runValidationTasks(fieldName, modelFields[fieldName]),
+              runValidationTasks(fieldName, modelFields[fieldName])
             );
             return promises;
-          }, []),
+          }, [])
         );
         if (validationResponses.some((r) => r.hasError)) {
           return;
