@@ -155,11 +155,9 @@ const AgencyDataTable: React.FC<AgencyDataTableProps> = ({
             filters={filters}
             globalFilterFields={["name", "email", "abn", "phone"]}
             emptyMessage="No agencies found."
-            filterDisplay="row"
             header={header}
             removableSort
             stripedRows
-            showGridlines
             className="w-full"
             paginator
             rows={10}

@@ -16,7 +16,7 @@ const client = generateClient<Schema>();
 interface Account {
   accountId: string;
   name: string;
-  type: "Individual" | "Company" | "Trust" | "SMSF";
+  accountType: "Individual" | "Company" | "Trust" | "SMSF";
   email?: string;
   phone?: string;
   mobile?: string;
@@ -39,7 +39,7 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
     name: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
     email: { value: null, matchMode: FilterMatchMode.CONTAINS },
     phone: { value: null, matchMode: FilterMatchMode.CONTAINS },
-    type: { value: null, matchMode: FilterMatchMode.EQUALS },
+    accountType: { value: null, matchMode: FilterMatchMode.EQUALS },
     abn: { value: null, matchMode: FilterMatchMode.CONTAINS },
   });
   const [globalFilterValue, setGlobalFilterValue] = useState("");
@@ -53,7 +53,7 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
       const accountToUpdate = {
         accountId: newData.accountId,
         name: newData.name,
-        type: newData.type,
+        accountType: newData.accountType,
         email: newData.email,
         phone: newData.phone,
         mobile: newData.mobile,
@@ -137,23 +137,29 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
         </h4>
       </div>
 
-      <div className="flex flex-col">
+      <div className="p-4">
         {loading ? (
-          <Loader />
+          <div className="flex h-80 items-center justify-center">
+            <Loader />
+          </div>
         ) : (
           <DataTable
             value={accounts}
-            header={header}
+            dataKey="accountId"
             filters={filters}
-            filterDisplay="menu"
             globalFilterFields={["name", "email", "phone", "type", "abn"]}
+            emptyMessage="No accounst found."
+            editMode="row"
+            header={header}
+            removableSort
             stripedRows
+            className="w-full"
             paginator
             rows={10}
             rowsPerPageOptions={[5, 10, 25, 50]}
+            loading={loading}
             onRowEditComplete={onRowEditComplete}
             tableStyle={{ minWidth: "50rem" }}
-            className="w-full"
           >
             <Column
               field="name"
@@ -162,8 +168,8 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
               editor={(options) => textEditor(options)}
             ></Column>
             <Column
-              field="type"
-              header="Type"
+              field="accountType"
+              header="accountType"
               sortable
               editor={(options) => textEditor(options)}
             ></Column>

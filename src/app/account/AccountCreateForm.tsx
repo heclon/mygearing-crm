@@ -10,7 +10,7 @@ export interface AccountCreateFormInputValues {
   name: string;
   email: string;
   mobile: string;
-  type: "Individual" | "Company" | "Trust" | "SMSF";
+  accountType: "Individual" | "Company" | "Trust" | "SMSF";
   phone?: string;
 }
 
@@ -34,7 +34,7 @@ const AccountCreateForm: React.FC<AccountCreateFormProps> = ({
   const [formValues, setFormValues] = useState<AccountCreateFormInputValues>({
     accountId: "",
     name: "",
-    type: "Individual",
+    accountType: "Individual",
     email: "",
     phone: "",
     mobile: "",
@@ -92,9 +92,9 @@ const AccountCreateForm: React.FC<AccountCreateFormProps> = ({
               </label>
 
               <Dropdown
-                value={formValues.type}
+                value={formValues.accountType}
                 onChange={(e) => {
-                  setFormValues({ ...formValues, type: e.value });
+                  setFormValues({ ...formValues, accountType: e.value });
                 }}
                 options={accountTypes}
                 placeholder="Select type"

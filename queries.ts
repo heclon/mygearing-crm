@@ -12,6 +12,7 @@ export const getAccount = /* GraphQL */ `query GetAccount($accountId: ID!) {
   getAccount(accountId: $accountId) {
     abn
     accountId
+    accountType
     agencies {
       nextToken
       __typename
@@ -44,7 +45,6 @@ export const getAccount = /* GraphQL */ `query GetAccount($accountId: ID!) {
     }
     phone
     remainingCredits
-    type
     updatedAt
     users {
       nextToken
@@ -63,6 +63,7 @@ export const getAgency = /* GraphQL */ `query GetAgency($agencyId: ID!) {
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -70,7 +71,6 @@ export const getAgency = /* GraphQL */ `query GetAgency($agencyId: ID!) {
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -277,6 +277,7 @@ export const getCustomer = /* GraphQL */ `query GetCustomer($customerId: ID!) {
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -284,7 +285,6 @@ export const getCustomer = /* GraphQL */ `query GetCustomer($customerId: ID!) {
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -472,6 +472,7 @@ export const getLegalEntity = /* GraphQL */ `query GetLegalEntity($legalEntityId
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -479,7 +480,6 @@ export const getLegalEntity = /* GraphQL */ `query GetLegalEntity($legalEntityId
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -623,6 +623,7 @@ export const getPaymentHistory = /* GraphQL */ `query GetPaymentHistory($payment
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -630,7 +631,6 @@ export const getPaymentHistory = /* GraphQL */ `query GetPaymentHistory($payment
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -1016,6 +1016,7 @@ export const getUser = /* GraphQL */ `query GetUser($userId: ID!) {
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1023,7 +1024,6 @@ export const getUser = /* GraphQL */ `query GetUser($userId: ID!) {
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -1058,6 +1058,7 @@ export const listAccounts = /* GraphQL */ `query ListAccounts(
     items {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1065,7 +1066,6 @@ export const listAccounts = /* GraphQL */ `query ListAccounts(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
