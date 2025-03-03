@@ -2,12 +2,10 @@
 import React, { useState, useRef } from "react";
 import Loader from "@/components/common/Loader";
 import { InputText } from "primereact/inputtext";
-import { Checkbox } from "primereact/checkbox";
 
 export interface DeveloperCreateFormInputValues {
   developerId?: string;
   name: string;
-  description?: string;
   phone: string;
   email: string;
   website?: string;
@@ -42,7 +40,6 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
   const [formValues, setFormValues] = useState<DeveloperCreateFormInputValues>({
     developerId: "",
     name: "",
-    description: "",
     phone: "",
     email: "",
     website: "",
@@ -54,6 +51,7 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
     name: false,
     email: false,
     phone: false,
+    website: false,
   });
 
   const formRef = useRef<HTMLFormElement>(null);
@@ -76,6 +74,7 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
       name: true,
       email: true,
       phone: true,
+      website: true,
     });
 
     const newErrors: Record<string, string> = {};
@@ -101,7 +100,6 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
       setFormValues({
         developerId: "",
         name: "",
-        description: "",
         phone: "",
         email: "",
         website: "",
@@ -110,6 +108,7 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
         name: false,
         email: false,
         phone: false,
+        website: false,
       });
       setErrors({});
     } catch (error) {
@@ -151,19 +150,6 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
             {touched.name && errors.name && (
               <span className="text-sm text-danger">{errors.name}</span>
             )}
-          </div>
-
-          <div className="mb-4.5">
-            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-              Description
-            </label>
-            <InputText
-              value={formValues.description}
-              onChange={(e) => {
-                setFormValues({ ...formValues, description: e.target.value });
-              }}
-              className={getInputClassName("description")}
-            />
           </div>
 
           <div className="mb-4.5 grid grid-cols-2 gap-6">
