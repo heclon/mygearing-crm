@@ -88,11 +88,8 @@ const DeveloperPage = () => {
       const result = await client.models.Developer.create({
         developerId: uuidv4(),
         name: formData.name,
-        description: formData.description || null,
-        phone: formData.phone,
         email: formData.email,
         website: formData.website || null,
-        active: formData.active ?? true,
       });
 
       if (result.errors) {
