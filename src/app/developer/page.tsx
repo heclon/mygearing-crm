@@ -88,9 +88,11 @@ const DeveloperPage = () => {
       const result = await client.models.Developer.create({
         developerId: uuidv4(),
         name: formData.name,
+        description: formData.description || null,
         phone: formData.phone,
         email: formData.email,
         website: formData.website || null,
+        active: formData.active ?? true,
       });
 
       if (result.errors) {
@@ -147,17 +149,20 @@ const DeveloperPage = () => {
                       isLoading={isLoading}
                     />
 
-                    {isLoading ? (
-                      <div className="rounded-sm border border-stroke bg-white p-10 shadow-default dark:border-strokedark dark:bg-boxdark">
-                        <Loader />
-                      </div>
-                    ) : (
-                      <DeveloperDataTable
-                        developers={developers}
-                        loading={isLoading}
-                        showToast={showToast}
-                      />
-                    )}
+                    {/* Fixed container to prevent white band */}
+                    <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+                      {isLoading ? (
+                        <div className="flex h-80 items-center justify-center p-10">
+                          <Loader />
+                        </div>
+                      ) : (
+                        <DeveloperDataTable
+                          developers={developers}
+                          loading={false}
+                          showToast={showToast}
+                        />
+                      )}
+                    </div>
                   </div>
                 </PrimeReactProvider>
               </div>

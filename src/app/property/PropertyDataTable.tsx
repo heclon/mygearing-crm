@@ -175,7 +175,6 @@ const PropertyDataTable: React.FC<PropertyDataTableProps> = ({
             header={header}
             removableSort
             stripedRows
-            showGridlines
             className="w-full"
             paginator
             rows={10}

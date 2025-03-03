@@ -156,7 +156,6 @@ export default function InvestorProfileDataTable({
             header={header}
             removableSort
             stripedRows
-            showGridlines
             className="w-full"
             paginator
             rows={10}

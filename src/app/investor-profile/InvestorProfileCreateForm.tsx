@@ -11,7 +11,6 @@ export interface InvestorProfileCreateFormInputValues {
   email: string;
   mobile: string;
   accountId?: string;
-  accountType?: string;
 }
 
 interface InvestorProfileCreateFormProps {
@@ -27,7 +26,6 @@ const validateField = (fieldName: string, value: any) => {
       return !value ? "Email is required" : "";
     case "mobile":
       return !value ? "Mobile is required" : "";
-
     default:
       return "";
   }
