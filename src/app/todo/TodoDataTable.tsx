@@ -159,40 +159,36 @@ export default function TodoDataTable({
         <Column
           field="name"
           header="Name"
-          filter
           sortable
           editor={(options) => textEditor(options)}
           style={{ width: "20%" }}
-        ></Column>
+        />
         <Column
           field="content"
           header="Content"
-          filter
           sortable
           editor={(options) => textEditor(options)}
           style={{ width: "20%" }}
-        ></Column>
+        />
         <Column
           field="account"
           header="Account"
-          filter
           sortable
           editor={(options) => textEditor(options)}
           style={{ width: "20%" }}
-        ></Column>
+        />
         <Column
           field="user"
           header="User"
-          filter
           sortable
           editor={(options) => textEditor(options)}
           style={{ width: "20%" }}
-        ></Column>
+        />
         <Column
           rowEditor
           headerStyle={{ width: "10%", minWidth: "8rem" }}
           bodyStyle={{ textAlign: "center" }}
-        ></Column>
+        />
       </DataTable>
     </div>
   );

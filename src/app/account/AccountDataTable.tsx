@@ -133,7 +133,7 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
     <div className="rounded-sm border border-stroke bg-white px-5 pb-2.5 pt-6 shadow-default dark:border-strokedark dark:bg-boxdark sm:px-7.5 xl:pb-1">
       <div className="mb-6 flex items-center justify-between">
         <h4 className="text-xl font-semibold text-black dark:text-white">
-          All Accounts
+          Accounts
         </h4>
       </div>
 
@@ -166,42 +166,42 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
               header="Name"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               field="accountType"
               header="accountType"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               field="email"
               header="Email"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               field="phone"
               header="Phone"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               field="mobile"
               header="Mobile"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               field="abn"
               header="ABN"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               rowEditor
               headerStyle={{ width: "10%", minWidth: "8rem" }}
               bodyStyle={{ textAlign: "center" }}
-            ></Column>
+            />
           </DataTable>
         )}
       </div>

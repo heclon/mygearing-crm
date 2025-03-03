@@ -138,7 +138,7 @@ export default function InvestorProfileDataTable({
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
         <h3 className="font-medium text-black dark:text-white">
-          Investor Profile Management
+          Investor Profiles
         </h3>
       </div>
       <div className="p-4">
@@ -156,7 +156,6 @@ export default function InvestorProfileDataTable({
             header={header}
             removableSort
             stripedRows
-            showGridlines
             className="w-full"
             paginator
             rows={10}
@@ -169,30 +168,30 @@ export default function InvestorProfileDataTable({
               header="Full Name"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               field="abn"
               header="ABN"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               field="email"
               header="Email"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               field="mobile"
               header="Mobile"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               rowEditor
               headerStyle={{ width: "10%", minWidth: "8rem" }}
               bodyStyle={{ textAlign: "center" }}
-            ></Column>
+            />
           </DataTable>
         )}
       </div>

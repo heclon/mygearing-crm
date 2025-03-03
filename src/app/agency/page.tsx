@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
@@ -8,7 +8,6 @@ import { Amplify } from "aws-amplify";
 import { Authenticator } from "@aws-amplify/ui-react";
 import outputs from "../../../amplify_outputs.json";
 import { v4 as uuidv4 } from "uuid";
-import { Toast } from "primereact/toast";
 import AgencyDataTable from "./AgencyDataTable";
 import { PrimeReactProvider } from "primereact/api";
 import Tailwind from "primereact/passthrough/tailwind";
@@ -25,7 +24,6 @@ const AgencyPage = () => {
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
-  const toast = useRef<Toast>(null);
 
   function listAgencies() {
     setIsLoading(true); // Set loading to true when fetching data
@@ -41,7 +39,7 @@ const AgencyPage = () => {
     });
   }
 
-  React.useEffect(() => {
+  useEffect(() => {
     console.log("Agency page mounted, fetching agencies...");
     listAgencies();
   }, []);
@@ -86,10 +84,6 @@ const AgencyPage = () => {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleEdit = (agency: any) => {
-    console.log("Edit agency:", agency);
   };
 
   return (

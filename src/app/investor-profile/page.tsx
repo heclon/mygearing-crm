@@ -1,11 +1,9 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
-import InvestorProfileCreateForm, {
-  InvestorProfileCreateFormInputValues,
-} from "./InvestorProfileCreateForm";
+import InvestorProfileCreateForm from "./InvestorProfileCreateForm";
 import { Amplify } from "aws-amplify";
 import { Authenticator } from "@aws-amplify/ui-react";
 import outputs from "../../../amplify_outputs.json";
@@ -22,48 +20,83 @@ const client = generateClient<Schema>();
 const InvestorProfilePage = () => {
   const [customers, setCustomers] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [showToast, setShowToast] = useState(false);
+  const [showToastMessage, setShowToastMessage] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
 
   function listCustomers() {
     client.models.Customer.observeQuery().subscribe({
       next: (data: { items: any }) => setCustomers([...data.items]),
+      error: (error) => {
+        console.error("Error fetching customers:", error);
+        setIsLoading(false);
+        showToast(
+          SeverityType.ERROR,
+          "Error",
+          "Failed to load customers. Please try again.",
+        );
+      },
     });
   }
 
-  React.useEffect(() => {
+  useEffect(() => {
     console.log("Investor Profile page mounted, fetching customers...");
     listCustomers();
   }, []);
 
-  const handleCreateInvestorProfile = async (
-    formData: InvestorProfileCreateFormInputValues,
+  const showToast = (
+    severity: SeverityType,
+    summary: string,
+    detail: string,
   ) => {
+    setToastSeverity(severity);
+    setToastMessage(detail);
+    setShowToastMessage(true);
+  };
+
+  // In the handleCreateInvestor function
+  const handleCreateInvestor = async (formData: any) => {
     setIsLoading(true);
     try {
-      // Then create the Customer
-      const customerResult = await client.models.Customer.create({
+      console.log("Creating investor with data:", formData);
+
+      const result = await client.models.Customer.create({
         customerId: uuidv4(),
-        fullName: formData.fullName || "",
-        abn: formData.abn || "",
-        email: formData.email || "",
-        mobile: formData.mobile || "",
+        fullName: formData.fullName,
+        phone: formData.phone || null,
+        email: formData.email,
+        mobile: formData.mobile,
       });
 
-      if (customerResult.errors) {
-        throw new Error("Error creating Customer");
+      if (result.errors) {
+        console.error("API Errors:", result.errors);
+        const errorMessage = result.errors.map((e) => e.message).join(", ");
+        showToast(
+          SeverityType.ERROR,
+          "Error",
+          `Error creating Investor: ${errorMessage}`,
+        );
+        return;
       }
 
-      await listCustomers();
-      setToastMessage("Investor Profile created successfully!");
-      setToastSeverity(SeverityType.SUCCESS);
-      setShowToast(true);
+      // Fix: Only show toast once here, not in the form component
+      showToast(
+        SeverityType.SUCCESS,
+        "Success",
+        "Investor created successfully!",
+      );
+
+      // Reset form via the form reference instead of internally
+      // This part depends on how your form is implemented
     } catch (error) {
-      console.error("Error creating Investor Profile: ", error);
-      setToastMessage("Error creating Investor Profile");
-      setToastSeverity(SeverityType.ERROR);
-      setShowToast(true);
+      console.error("Exception when creating Investor:", error);
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      showToast(
+        SeverityType.ERROR,
+        "Error",
+        `Error creating Investor: ${errorMessage}`,
+      );
     } finally {
       setIsLoading(false);
     }
@@ -75,7 +108,7 @@ const InvestorProfilePage = () => {
         {({ signOut, user }) => (
           <DefaultLayout user={user} signOut={signOut}>
             <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
-              {showToast && (
+              {showToastMessage && (
                 <Basic
                   item={toastMessage}
                   severity={toastSeverity}
@@ -84,7 +117,7 @@ const InvestorProfilePage = () => {
               )}
               <div className="flex flex-col gap-4">
                 <InvestorProfileCreateForm
-                  onSubmit={handleCreateInvestorProfile}
+                  onSubmit={handleCreateInvestor}
                   isLoading={isLoading}
                 />
                 <InvestorProfileDataTable
@@ -92,7 +125,7 @@ const InvestorProfilePage = () => {
                   loading={isLoading}
                   setToastMessage={setToastMessage}
                   setToastSeverity={setToastSeverity}
-                  setShowToast={setShowToast}
+                  setShowToast={setShowToastMessage}
                 />
               </div>
             </PrimeReactProvider>

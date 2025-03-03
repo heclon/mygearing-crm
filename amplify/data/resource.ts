@@ -77,6 +77,7 @@ const schema = a.schema({
       name: a.string(),
       phone: a.string(),
       email: a.string(),
+      website: a.string(),
       projects: a.hasMany("Project", "developerId"),
     })
     .identifier(["developerId"])
