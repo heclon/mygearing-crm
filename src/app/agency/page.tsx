@@ -49,11 +49,10 @@ const AgencyPage = () => {
   const handleCreateAgency = async (formData: any) => {
     setIsLoading(true);
     try {
-      const result = await client.models.Agency.create({
+      const agencyData = {
         agencyId: uuidv4(),
         accountId: formData?.accountId || "777",
         name: formData.name || "",
-        accountType: formData.accountType || "",
         email: formData.email || "",
         abn: formData.abn || "",
         phone: formData.phone || "",
@@ -61,7 +60,11 @@ const AgencyPage = () => {
         address: formData.address || "",
         isBranch: formData.isBranch || false,
         parentAgencyId: formData.parentAgencyId || "",
-      });
+      };
+
+      console.log("Data being sent to API:", agencyData);
+
+      const result = await client.models.Agency.create(agencyData);
 
       if (result.errors) {
         console.error("Errors:", result.errors);
