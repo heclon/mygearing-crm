@@ -13,6 +13,7 @@ import { PrimeReactProvider } from "primereact/api";
 import Tailwind from "primereact/passthrough/tailwind";
 import { Toast } from "primereact/toast";
 import { SeverityType } from "@/components/Toast/Basic";
+import Loader from "@/components/common/Loader";
 
 Amplify.configure(outputs);
 
@@ -20,7 +21,7 @@ const client = generateClient<Schema>();
 
 const AccountPage = () => {
   const [accounts, setAccounts] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); // Set initially to true
   const toastRef = useRef<Toast>(null);
   const [subscription, setSubscription] = useState<any>(null);
 
@@ -30,8 +31,16 @@ const AccountPage = () => {
       subscription.unsubscribe();
     }
 
+    setIsLoading(true); // Set loading to true when fetching data
     const newSubscription = client.models.Account.observeQuery().subscribe({
-      next: (data: { items: any }) => setAccounts([...data.items]),
+      next: (data: { items: any }) => {
+        setAccounts([...data.items]);
+        setIsLoading(false); // Set loading to false when data is loaded
+      },
+      error: (error) => {
+        console.error("Error fetching accounts:", error);
+        setIsLoading(false); // Also set loading to false on error
+      },
     });
 
     setSubscription(newSubscription);
@@ -95,11 +104,7 @@ const AccountPage = () => {
       const result = await client.models.Account.create({
         accountId: uuidv4(),
         name: formData.name,
-        accountType: formData.type as
-          | "INDIVIDUAL"
-          | "COMPANY"
-          | "TRUST"
-          | "SMSF",
+        accountType: accountType as "INDIVIDUAL" | "COMPANY" | "TRUST" | "SMSF",
         email: formData.email,
         phone: formData.phone || null,
         mobile: formData.mobile || null,
@@ -107,6 +112,24 @@ const AccountPage = () => {
       });
 
       console.log("Account creation result:", result);
+
+      if (result.errors) {
+        console.error("API Errors:", result.errors);
+        const errorMessage = result.errors.map((e) => e.message).join(", ");
+        showToast(
+          SeverityType.ERROR,
+          "Error",
+          `Error creating Account: ${errorMessage}`,
+        );
+        return;
+      }
+
+      // Show success toast
+      showToast(
+        SeverityType.SUCCESS,
+        "Success",
+        "Account created successfully!",
+      );
     } catch (error) {
       console.error("Exception when creating Account:", error);
       const errorMessage =
@@ -121,10 +144,6 @@ const AccountPage = () => {
     }
   };
 
-  // ... existing code ...
-
-  // ... existing code ...
-
   return (
     <>
       <Authenticator>
@@ -138,11 +157,17 @@ const AccountPage = () => {
                   onSubmit={handleCreateAccount}
                   isLoading={isLoading}
                 />
-                <AccountDataTable
-                  accounts={accounts}
-                  loading={isLoading}
-                  showToast={showToast}
-                />
+                {isLoading ? (
+                  <div className="rounded-sm border border-stroke bg-white p-10 shadow-default dark:border-strokedark dark:bg-boxdark">
+                    <Loader />
+                  </div>
+                ) : (
+                  <AccountDataTable
+                    accounts={accounts}
+                    loading={isLoading}
+                    showToast={showToast}
+                  />
+                )}
               </div>
             </PrimeReactProvider>
           </DefaultLayout>
