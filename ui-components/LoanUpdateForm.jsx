@@ -9,7 +9,7 @@ import { updateLoan } from "./graphql/mutations";
 const client = generateClient();
 export default function LoanUpdateForm(props) {
   const {
-    id: idProp,
+    loanId: loanIdProp,
     loan: loanModelProp,
     onSuccess,
     onError,
@@ -70,18 +70,18 @@ export default function LoanUpdateForm(props) {
   const [loanRecord, setLoanRecord] = React.useState(loanModelProp);
   React.useEffect(() => {
     const queryData = async () => {
-      const record = idProp
+      const record = loanIdProp
         ? (
             await client.graphql({
               query: getLoan.replaceAll("__typename", ""),
-              variables: { id: idProp },
+              variables: { loanId: loanIdProp },
             })
           )?.data?.getLoan
         : loanModelProp;
       setLoanRecord(record);
     };
     queryData();
-  }, [idProp, loanModelProp]);
+  }, [loanIdProp, loanModelProp]);
   React.useEffect(resetStateValues, [loanRecord]);
   const validations = {
     loanId: [{ type: "Required" }],
@@ -164,7 +164,7 @@ export default function LoanUpdateForm(props) {
             query: updateLoan.replaceAll("__typename", ""),
             variables: {
               input: {
-                id: loanRecord.id,
+                loanId: loanRecord.loanId,
                 ...modelFields,
               },
             },
@@ -185,7 +185,7 @@ export default function LoanUpdateForm(props) {
       <TextField
         label="Loan id"
         isRequired={true}
-        isReadOnly={false}
+        isReadOnly={true}
         value={loanId}
         onChange={(e) => {
           let { value } = e.target;
@@ -561,7 +561,7 @@ export default function LoanUpdateForm(props) {
             event.preventDefault();
             resetStateValues();
           }}
-          isDisabled={!(idProp || loanModelProp)}
+          isDisabled={!(loanIdProp || loanModelProp)}
           {...getOverrideProps(overrides, "ResetButton")}
         ></Button>
         <Flex
@@ -573,7 +573,7 @@ export default function LoanUpdateForm(props) {
             type="submit"
             variation="primary"
             isDisabled={
-              !(idProp || loanModelProp) ||
+              !(loanIdProp || loanModelProp) ||
               Object.values(errors).some((e) => e?.hasError)
             }
             {...getOverrideProps(overrides, "SubmitButton")}

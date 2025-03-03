@@ -12,6 +12,7 @@ export const onCreateAccount = /* GraphQL */ `subscription OnCreateAccount($filt
   onCreateAccount(filter: $filter) {
     abn
     accountId
+    accountType
     agencies {
       nextToken
       __typename
@@ -65,6 +66,7 @@ export const onCreateAgency = /* GraphQL */ `subscription OnCreateAgency(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -292,6 +294,7 @@ export const onCreateCustomer = /* GraphQL */ `subscription OnCreateCustomer($fi
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -414,6 +417,7 @@ export const onCreateInvestmentPlan = /* GraphQL */ `subscription OnCreateInvest
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -464,6 +468,7 @@ export const onCreateLead = /* GraphQL */ `subscription OnCreateLead($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -491,6 +496,7 @@ export const onCreateLegalEntity = /* GraphQL */ `subscription OnCreateLegalEnti
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -653,6 +659,7 @@ export const onCreatePaymentHistory = /* GraphQL */ `subscription OnCreatePaymen
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -719,6 +726,7 @@ export const onCreateProperty = /* GraphQL */ `subscription OnCreateProperty($fi
     bedrooms
     createdAt
     garage
+    garden
     investmentPlan {
       nextToken
       __typename
@@ -793,6 +801,7 @@ export const onCreatePropertyLoan = /* GraphQL */ `subscription OnCreateProperty
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -826,6 +835,7 @@ export const onCreatePropertyReport = /* GraphQL */ `subscription OnCreateProper
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -937,6 +947,7 @@ export const onCreateSale = /* GraphQL */ `subscription OnCreateSale($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1065,6 +1076,7 @@ export const onCreateUser = /* GraphQL */ `subscription OnCreateUser($filter: Mo
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1096,6 +1108,7 @@ export const onDeleteAccount = /* GraphQL */ `subscription OnDeleteAccount($filt
   onDeleteAccount(filter: $filter) {
     abn
     accountId
+    accountType
     agencies {
       nextToken
       __typename
@@ -1149,6 +1162,7 @@ export const onDeleteAgency = /* GraphQL */ `subscription OnDeleteAgency(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1376,6 +1390,7 @@ export const onDeleteCustomer = /* GraphQL */ `subscription OnDeleteCustomer($fi
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1498,6 +1513,7 @@ export const onDeleteInvestmentPlan = /* GraphQL */ `subscription OnDeleteInvest
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1548,6 +1564,7 @@ export const onDeleteLead = /* GraphQL */ `subscription OnDeleteLead($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1575,6 +1592,7 @@ export const onDeleteLegalEntity = /* GraphQL */ `subscription OnDeleteLegalEnti
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1737,6 +1755,7 @@ export const onDeletePaymentHistory = /* GraphQL */ `subscription OnDeletePaymen
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1803,6 +1822,7 @@ export const onDeleteProperty = /* GraphQL */ `subscription OnDeleteProperty($fi
     bedrooms
     createdAt
     garage
+    garden
     investmentPlan {
       nextToken
       __typename
@@ -1877,6 +1897,7 @@ export const onDeletePropertyLoan = /* GraphQL */ `subscription OnDeleteProperty
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -1910,6 +1931,7 @@ export const onDeletePropertyReport = /* GraphQL */ `subscription OnDeleteProper
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2021,6 +2043,7 @@ export const onDeleteSale = /* GraphQL */ `subscription OnDeleteSale($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2149,6 +2172,7 @@ export const onDeleteUser = /* GraphQL */ `subscription OnDeleteUser($filter: Mo
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -2180,6 +2204,7 @@ export const onUpdateAccount = /* GraphQL */ `subscription OnUpdateAccount($filt
   onUpdateAccount(filter: $filter) {
     abn
     accountId
+    accountType
     agencies {
       nextToken
       __typename
@@ -2233,6 +2258,7 @@ export const onUpdateAgency = /* GraphQL */ `subscription OnUpdateAgency(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -2460,6 +2486,7 @@ export const onUpdateCustomer = /* GraphQL */ `subscription OnUpdateCustomer($fi
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -2582,6 +2609,7 @@ export const onUpdateInvestmentPlan = /* GraphQL */ `subscription OnUpdateInvest
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2632,6 +2660,7 @@ export const onUpdateLead = /* GraphQL */ `subscription OnUpdateLead($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2659,6 +2688,7 @@ export const onUpdateLegalEntity = /* GraphQL */ `subscription OnUpdateLegalEnti
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -2821,6 +2851,7 @@ export const onUpdatePaymentHistory = /* GraphQL */ `subscription OnUpdatePaymen
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -2887,6 +2918,7 @@ export const onUpdateProperty = /* GraphQL */ `subscription OnUpdateProperty($fi
     bedrooms
     createdAt
     garage
+    garden
     investmentPlan {
       nextToken
       __typename
@@ -2961,6 +2993,7 @@ export const onUpdatePropertyLoan = /* GraphQL */ `subscription OnUpdateProperty
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -2994,6 +3027,7 @@ export const onUpdatePropertyReport = /* GraphQL */ `subscription OnUpdateProper
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -3105,6 +3139,7 @@ export const onUpdateSale = /* GraphQL */ `subscription OnUpdateSale($filter: Mo
       bedrooms
       createdAt
       garage
+      garden
       openLiving
       parking
       projectId
@@ -3233,6 +3268,7 @@ export const onUpdateUser = /* GraphQL */ `subscription OnUpdateUser($filter: Mo
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId

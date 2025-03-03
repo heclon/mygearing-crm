@@ -13,6 +13,7 @@ import AgencyDataTable from "./AgencyDataTable";
 import { PrimeReactProvider } from "primereact/api";
 import Tailwind from "primereact/passthrough/tailwind";
 import Basic, { SeverityType } from "@/components/Toast/Basic";
+import Loader from "@/components/common/Loader";
 
 Amplify.configure(outputs);
 
@@ -20,15 +21,23 @@ const client = generateClient<Schema>();
 
 const AgencyPage = () => {
   const [agencies, setAgencies] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); // Set initially to true
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
   const toast = useRef<Toast>(null);
 
   function listAgencies() {
+    setIsLoading(true); // Set loading to true when fetching data
     client.models.Agency.observeQuery().subscribe({
-      next: (data: { items: any }) => setAgencies([...data.items]),
+      next: (data: { items: any }) => {
+        setAgencies([...data.items]);
+        setIsLoading(false); // Set loading to false when data is loaded
+      },
+      error: (error) => {
+        console.error("Error fetching agencies:", error);
+        setIsLoading(false); // Also set loading to false on error
+      },
     });
   }
 
@@ -40,7 +49,7 @@ const AgencyPage = () => {
   const handleCreateAgency = async (formData: any) => {
     setIsLoading(true);
     try {
-      const result = await client.models.Agency.create({
+      const agencyData = {
         agencyId: uuidv4(),
         accountId: formData?.accountId || "777",
         name: formData.name || "",
@@ -51,7 +60,11 @@ const AgencyPage = () => {
         address: formData.address || "",
         isBranch: formData.isBranch || false,
         parentAgencyId: formData.parentAgencyId || "",
-      });
+      };
+
+      console.log("Data being sent to API:", agencyData);
+
+      const result = await client.models.Agency.create(agencyData);
 
       if (result.errors) {
         console.error("Errors:", result.errors);
@@ -97,13 +110,19 @@ const AgencyPage = () => {
                   onSubmit={handleCreateAgency}
                   isLoading={isLoading}
                 />
-                <AgencyDataTable
-                  agencies={agencies}
-                  loading={isLoading}
-                  setToastMessage={setToastMessage}
-                  setToastSeverity={setToastSeverity}
-                  setShowToast={setShowToast}
-                />
+                {isLoading ? (
+                  <div className="rounded-sm border border-stroke bg-white p-10 shadow-default dark:border-strokedark dark:bg-boxdark">
+                    <Loader />
+                  </div>
+                ) : (
+                  <AgencyDataTable
+                    agencies={agencies}
+                    loading={isLoading}
+                    setToastMessage={setToastMessage}
+                    setToastSeverity={setToastSeverity}
+                    setShowToast={setShowToast}
+                  />
+                )}
               </div>
             </PrimeReactProvider>
           </DefaultLayout>

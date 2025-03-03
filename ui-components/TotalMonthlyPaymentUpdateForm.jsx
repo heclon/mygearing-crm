@@ -9,7 +9,7 @@ import { updateTotalMonthlyPayment } from "./graphql/mutations";
 const client = generateClient();
 export default function TotalMonthlyPaymentUpdateForm(props) {
   const {
-    id: idProp,
+    totalMonthlyPaymentId: totalMonthlyPaymentIdProp,
     totalMonthlyPayment: totalMonthlyPaymentModelProp,
     onSuccess,
     onError,
@@ -46,18 +46,18 @@ export default function TotalMonthlyPaymentUpdateForm(props) {
     React.useState(totalMonthlyPaymentModelProp);
   React.useEffect(() => {
     const queryData = async () => {
-      const record = idProp
+      const record = totalMonthlyPaymentIdProp
         ? (
             await client.graphql({
               query: getTotalMonthlyPayment.replaceAll("__typename", ""),
-              variables: { id: idProp },
+              variables: { totalMonthlyPaymentId: totalMonthlyPaymentIdProp },
             })
           )?.data?.getTotalMonthlyPayment
         : totalMonthlyPaymentModelProp;
       setTotalMonthlyPaymentRecord(record);
     };
     queryData();
-  }, [idProp, totalMonthlyPaymentModelProp]);
+  }, [totalMonthlyPaymentIdProp, totalMonthlyPaymentModelProp]);
   React.useEffect(resetStateValues, [totalMonthlyPaymentRecord]);
   const validations = {
     totalMonthlyPaymentId: [{ type: "Required" }],
@@ -128,7 +128,8 @@ export default function TotalMonthlyPaymentUpdateForm(props) {
             query: updateTotalMonthlyPayment.replaceAll("__typename", ""),
             variables: {
               input: {
-                id: totalMonthlyPaymentRecord.id,
+                totalMonthlyPaymentId:
+                  totalMonthlyPaymentRecord.totalMonthlyPaymentId,
                 ...modelFields,
               },
             },
@@ -149,7 +150,7 @@ export default function TotalMonthlyPaymentUpdateForm(props) {
       <TextField
         label="Total monthly payment id"
         isRequired={true}
-        isReadOnly={false}
+        isReadOnly={true}
         value={totalMonthlyPaymentId}
         onChange={(e) => {
           let { value } = e.target;
@@ -279,7 +280,9 @@ export default function TotalMonthlyPaymentUpdateForm(props) {
             event.preventDefault();
             resetStateValues();
           }}
-          isDisabled={!(idProp || totalMonthlyPaymentModelProp)}
+          isDisabled={
+            !(totalMonthlyPaymentIdProp || totalMonthlyPaymentModelProp)
+          }
           {...getOverrideProps(overrides, "ResetButton")}
         ></Button>
         <Flex
@@ -291,7 +294,7 @@ export default function TotalMonthlyPaymentUpdateForm(props) {
             type="submit"
             variation="primary"
             isDisabled={
-              !(idProp || totalMonthlyPaymentModelProp) ||
+              !(totalMonthlyPaymentIdProp || totalMonthlyPaymentModelProp) ||
               Object.values(errors).some((e) => e?.hasError)
             }
             {...getOverrideProps(overrides, "SubmitButton")}

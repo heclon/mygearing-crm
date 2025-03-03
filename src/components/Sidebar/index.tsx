@@ -75,7 +75,7 @@ const menuGroups = [
       {
         icon: <Home05Icon size={24} color={"white"} />,
         label: "Property details",
-        route: "/property-details",
+        route: "/property",
       },
       {
         icon: <DiscoverCircleIcon size={24} color={"white"} />,
@@ -365,6 +365,12 @@ const menuGroups = [
         label: "Settings",
         route: "/settings",
       },
+      {
+        icon: <UserAccountIcon size={24} color={"white"} />,
+        label: "Account",
+        route: "/account",
+      },
+
       {
         icon: <UserAccountIcon size={24} color={"white"} />,
         label: "Membership",

@@ -1,7 +1,13 @@
 /* eslint-disable */
 "use client";
 import * as React from "react";
-import { Button, Flex, Grid, TextField } from "@aws-amplify/ui-react";
+import {
+  Button,
+  Flex,
+  Grid,
+  SelectField,
+  TextField,
+} from "@aws-amplify/ui-react";
 import { fetchByPath, getOverrideProps, validateField } from "./utils";
 import { generateClient } from "aws-amplify/api";
 import { getAccount } from "./graphql/queries";
@@ -9,7 +15,7 @@ import { updateAccount } from "./graphql/mutations";
 const client = generateClient();
 export default function AccountUpdateForm(props) {
   const {
-    id: idProp,
+    accountId: accountIdProp,
     account: accountModelProp,
     onSuccess,
     onError,
@@ -26,6 +32,7 @@ export default function AccountUpdateForm(props) {
     email: "",
     phone: "",
     mobile: "",
+    accountType: "",
     remainingCredits: "",
   };
   const [accountId, setAccountId] = React.useState(initialValues.accountId);
@@ -34,6 +41,9 @@ export default function AccountUpdateForm(props) {
   const [email, setEmail] = React.useState(initialValues.email);
   const [phone, setPhone] = React.useState(initialValues.phone);
   const [mobile, setMobile] = React.useState(initialValues.mobile);
+  const [accountType, setAccountType] = React.useState(
+    initialValues.accountType
+  );
   const [remainingCredits, setRemainingCredits] = React.useState(
     initialValues.remainingCredits
   );
@@ -48,24 +58,25 @@ export default function AccountUpdateForm(props) {
     setEmail(cleanValues.email);
     setPhone(cleanValues.phone);
     setMobile(cleanValues.mobile);
+    setAccountType(cleanValues.accountType);
     setRemainingCredits(cleanValues.remainingCredits);
     setErrors({});
   };
   const [accountRecord, setAccountRecord] = React.useState(accountModelProp);
   React.useEffect(() => {
     const queryData = async () => {
-      const record = idProp
+      const record = accountIdProp
         ? (
             await client.graphql({
               query: getAccount.replaceAll("__typename", ""),
-              variables: { id: idProp },
+              variables: { accountId: accountIdProp },
             })
           )?.data?.getAccount
         : accountModelProp;
       setAccountRecord(record);
     };
     queryData();
-  }, [idProp, accountModelProp]);
+  }, [accountIdProp, accountModelProp]);
   React.useEffect(resetStateValues, [accountRecord]);
   const validations = {
     accountId: [{ type: "Required" }],
@@ -74,6 +85,7 @@ export default function AccountUpdateForm(props) {
     email: [{ type: "Required" }],
     phone: [],
     mobile: [],
+    accountType: [],
     remainingCredits: [],
   };
   const runValidationTasks = async (
@@ -108,6 +120,7 @@ export default function AccountUpdateForm(props) {
           email,
           phone: phone ?? null,
           mobile: mobile ?? null,
+          accountType: accountType ?? null,
           remainingCredits: remainingCredits ?? null,
         };
         const validationResponses = await Promise.all(
@@ -142,7 +155,7 @@ export default function AccountUpdateForm(props) {
             query: updateAccount.replaceAll("__typename", ""),
             variables: {
               input: {
-                id: accountRecord.id,
+                accountId: accountRecord.accountId,
                 ...modelFields,
               },
             },
@@ -163,7 +176,7 @@ export default function AccountUpdateForm(props) {
       <TextField
         label="Account id"
         isRequired={true}
-        isReadOnly={false}
+        isReadOnly={true}
         value={accountId}
         onChange={(e) => {
           let { value } = e.target;
@@ -175,6 +188,7 @@ export default function AccountUpdateForm(props) {
               email,
               phone,
               mobile,
+              accountType,
               remainingCredits,
             };
             const result = onChange(modelFields);
@@ -205,6 +219,7 @@ export default function AccountUpdateForm(props) {
               email,
               phone,
               mobile,
+              accountType,
               remainingCredits,
             };
             const result = onChange(modelFields);
@@ -235,6 +250,7 @@ export default function AccountUpdateForm(props) {
               email,
               phone,
               mobile,
+              accountType,
               remainingCredits,
             };
             const result = onChange(modelFields);
@@ -265,6 +281,7 @@ export default function AccountUpdateForm(props) {
               email: value,
               phone,
               mobile,
+              accountType,
               remainingCredits,
             };
             const result = onChange(modelFields);
@@ -295,6 +312,7 @@ export default function AccountUpdateForm(props) {
               email,
               phone: value,
               mobile,
+              accountType,
               remainingCredits,
             };
             const result = onChange(modelFields);
@@ -325,6 +343,7 @@ export default function AccountUpdateForm(props) {
               email,
               phone,
               mobile: value,
+              accountType,
               remainingCredits,
             };
             const result = onChange(modelFields);
@@ -340,6 +359,58 @@ export default function AccountUpdateForm(props) {
         hasError={errors.mobile?.hasError}
         {...getOverrideProps(overrides, "mobile")}
       ></TextField>
+      <SelectField
+        label="Account type"
+        placeholder="Please select an option"
+        isDisabled={false}
+        value={accountType}
+        onChange={(e) => {
+          let { value } = e.target;
+          if (onChange) {
+            const modelFields = {
+              accountId,
+              abn,
+              name,
+              email,
+              phone,
+              mobile,
+              accountType: value,
+              remainingCredits,
+            };
+            const result = onChange(modelFields);
+            value = result?.accountType ?? value;
+          }
+          if (errors.accountType?.hasError) {
+            runValidationTasks("accountType", value);
+          }
+          setAccountType(value);
+        }}
+        onBlur={() => runValidationTasks("accountType", accountType)}
+        errorMessage={errors.accountType?.errorMessage}
+        hasError={errors.accountType?.hasError}
+        {...getOverrideProps(overrides, "accountType")}
+      >
+        <option
+          children="Individual"
+          value="INDIVIDUAL"
+          {...getOverrideProps(overrides, "accountTypeoption0")}
+        ></option>
+        <option
+          children="Company"
+          value="COMPANY"
+          {...getOverrideProps(overrides, "accountTypeoption1")}
+        ></option>
+        <option
+          children="Trust"
+          value="TRUST"
+          {...getOverrideProps(overrides, "accountTypeoption2")}
+        ></option>
+        <option
+          children="Smsf"
+          value="SMSF"
+          {...getOverrideProps(overrides, "accountTypeoption3")}
+        ></option>
+      </SelectField>
       <TextField
         label="Remaining credits"
         isRequired={false}
@@ -359,6 +430,7 @@ export default function AccountUpdateForm(props) {
               email,
               phone,
               mobile,
+              accountType,
               remainingCredits: value,
             };
             const result = onChange(modelFields);
@@ -385,7 +457,7 @@ export default function AccountUpdateForm(props) {
             event.preventDefault();
             resetStateValues();
           }}
-          isDisabled={!(idProp || accountModelProp)}
+          isDisabled={!(accountIdProp || accountModelProp)}
           {...getOverrideProps(overrides, "ResetButton")}
         ></Button>
         <Flex
@@ -397,7 +469,7 @@ export default function AccountUpdateForm(props) {
             type="submit"
             variation="primary"
             isDisabled={
-              !(idProp || accountModelProp) ||
+              !(accountIdProp || accountModelProp) ||
               Object.values(errors).some((e) => e?.hasError)
             }
             {...getOverrideProps(overrides, "SubmitButton")}

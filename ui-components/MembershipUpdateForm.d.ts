@@ -39,7 +39,7 @@ export declare type MembershipUpdateFormOverridesProps = {
 export declare type MembershipUpdateFormProps = React.PropsWithChildren<{
     overrides?: MembershipUpdateFormOverridesProps | undefined | null;
 } & {
-    id?: string;
+    membershipId?: string;
     membership?: Membership;
     onSubmit?: (fields: MembershipUpdateFormInputValues) => MembershipUpdateFormInputValues;
     onSuccess?: (fields: MembershipUpdateFormInputValues) => void;

@@ -51,7 +51,7 @@ export declare type UpfrontCostUpdateFormOverridesProps = {
 export declare type UpfrontCostUpdateFormProps = React.PropsWithChildren<{
     overrides?: UpfrontCostUpdateFormOverridesProps | undefined | null;
 } & {
-    id?: string;
+    upfrontCostId?: string;
     upfrontCost?: UpfrontCost;
     onSubmit?: (fields: UpfrontCostUpdateFormInputValues) => UpfrontCostUpdateFormInputValues;
     onSuccess?: (fields: UpfrontCostUpdateFormInputValues) => void;
