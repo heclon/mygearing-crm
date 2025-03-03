@@ -1,5 +1,5 @@
 import * as React from "react";
-import { GridProps, TextFieldProps } from "@aws-amplify/ui-react";
+import { GridProps, SelectFieldProps, TextFieldProps } from "@aws-amplify/ui-react";
 import { Account } from "./graphql/types";
 export declare type EscapeHatchProps = {
     [elementHierarchy: string]: Record<string, unknown>;
@@ -23,6 +23,7 @@ export declare type AccountUpdateFormInputValues = {
     email?: string;
     phone?: string;
     mobile?: string;
+    accountType?: string;
     remainingCredits?: number;
 };
 export declare type AccountUpdateFormValidationValues = {
@@ -32,6 +33,7 @@ export declare type AccountUpdateFormValidationValues = {
     email?: ValidationFunction<string>;
     phone?: ValidationFunction<string>;
     mobile?: ValidationFunction<string>;
+    accountType?: ValidationFunction<string>;
     remainingCredits?: ValidationFunction<number>;
 };
 export declare type PrimitiveOverrideProps<T> = Partial<T> & React.DOMAttributes<HTMLDivElement>;
@@ -43,12 +45,13 @@ export declare type AccountUpdateFormOverridesProps = {
     email?: PrimitiveOverrideProps<TextFieldProps>;
     phone?: PrimitiveOverrideProps<TextFieldProps>;
     mobile?: PrimitiveOverrideProps<TextFieldProps>;
+    accountType?: PrimitiveOverrideProps<SelectFieldProps>;
     remainingCredits?: PrimitiveOverrideProps<TextFieldProps>;
 } & EscapeHatchProps;
 export declare type AccountUpdateFormProps = React.PropsWithChildren<{
     overrides?: AccountUpdateFormOverridesProps | undefined | null;
 } & {
-    id?: string;
+    accountId?: string;
     account?: Account;
     onSubmit?: (fields: AccountUpdateFormInputValues) => AccountUpdateFormInputValues;
     onSuccess?: (fields: AccountUpdateFormInputValues) => void;

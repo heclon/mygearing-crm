@@ -39,7 +39,7 @@ export declare type TotalMonthlyPaymentUpdateFormOverridesProps = {
 export declare type TotalMonthlyPaymentUpdateFormProps = React.PropsWithChildren<{
     overrides?: TotalMonthlyPaymentUpdateFormOverridesProps | undefined | null;
 } & {
-    id?: string;
+    totalMonthlyPaymentId?: string;
     totalMonthlyPayment?: TotalMonthlyPayment;
     onSubmit?: (fields: TotalMonthlyPaymentUpdateFormInputValues) => TotalMonthlyPaymentUpdateFormInputValues;
     onSuccess?: (fields: TotalMonthlyPaymentUpdateFormInputValues) => void;

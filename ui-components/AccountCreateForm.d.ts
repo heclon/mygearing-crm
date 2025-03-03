@@ -1,5 +1,5 @@
 import * as React from "react";
-import { GridProps, TextFieldProps } from "@aws-amplify/ui-react";
+import { GridProps, SelectFieldProps, TextFieldProps } from "@aws-amplify/ui-react";
 export declare type EscapeHatchProps = {
     [elementHierarchy: string]: Record<string, unknown>;
 } | null;
@@ -22,6 +22,7 @@ export declare type AccountCreateFormInputValues = {
     email?: string;
     phone?: string;
     mobile?: string;
+    accountType?: string;
     remainingCredits?: number;
 };
 export declare type AccountCreateFormValidationValues = {
@@ -31,6 +32,7 @@ export declare type AccountCreateFormValidationValues = {
     email?: ValidationFunction<string>;
     phone?: ValidationFunction<string>;
     mobile?: ValidationFunction<string>;
+    accountType?: ValidationFunction<string>;
     remainingCredits?: ValidationFunction<number>;
 };
 export declare type PrimitiveOverrideProps<T> = Partial<T> & React.DOMAttributes<HTMLDivElement>;
@@ -42,6 +44,7 @@ export declare type AccountCreateFormOverridesProps = {
     email?: PrimitiveOverrideProps<TextFieldProps>;
     phone?: PrimitiveOverrideProps<TextFieldProps>;
     mobile?: PrimitiveOverrideProps<TextFieldProps>;
+    accountType?: PrimitiveOverrideProps<SelectFieldProps>;
     remainingCredits?: PrimitiveOverrideProps<TextFieldProps>;
 } & EscapeHatchProps;
 export declare type AccountCreateFormProps = React.PropsWithChildren<{

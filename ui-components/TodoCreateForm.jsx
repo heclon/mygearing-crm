@@ -1,140 +1,263 @@
-import React, { useState } from "react";
-
-const validateField = (fieldName, value) => {
-  switch (fieldName) {
-    case "name":
-      return value.trim() === "" ? "Name is required" : "";
-    case "content":
-      return value.trim() === "" ? "Content is required" : "";
-    case "account":
-      return value.trim() === "" ? "Account is required" : "";
-    case "user":
-      return value.trim() === "" ? "User is required" : "";
-    default:
-      return "";
-  }
-};
-
-const TodoForm = () => {
-  const [formValues, setFormValues] = useState({
+/* eslint-disable */
+"use client";
+import * as React from "react";
+import { Button, Flex, Grid, TextField } from "@aws-amplify/ui-react";
+import { fetchByPath, getOverrideProps, validateField } from "./utils";
+import { generateClient } from "aws-amplify/api";
+import { createTodo } from "./graphql/mutations";
+const client = generateClient();
+export default function TodoCreateForm(props) {
+  const {
+    clearOnSuccess = true,
+    onSuccess,
+    onError,
+    onSubmit,
+    onValidate,
+    onChange,
+    overrides,
+    ...rest
+  } = props;
+  const initialValues = {
     name: "",
     content: "",
     account: "",
     user: "",
-  });
-  const [errors, setErrors] = useState({});
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormValues({ ...formValues, [name]: value });
-    setErrors({ ...errors, [name]: validateField(name, value) });
   };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const newErrors = {};
-    Object.keys(formValues).forEach((key) => {
-      newErrors[key] = validateField(key, formValues[key]);
-    });
-    setErrors(newErrors);
-    if (Object.values(newErrors).every((error) => error === "")) {
-      console.log("Form submitted", formValues);
+  const [name, setName] = React.useState(initialValues.name);
+  const [content, setContent] = React.useState(initialValues.content);
+  const [account, setAccount] = React.useState(initialValues.account);
+  const [user, setUser] = React.useState(initialValues.user);
+  const [errors, setErrors] = React.useState({});
+  const resetStateValues = () => {
+    setName(initialValues.name);
+    setContent(initialValues.content);
+    setAccount(initialValues.account);
+    setUser(initialValues.user);
+    setErrors({});
+  };
+  const validations = {
+    name: [],
+    content: [],
+    account: [],
+    user: [],
+  };
+  const runValidationTasks = async (
+    fieldName,
+    currentValue,
+    getDisplayValue
+  ) => {
+    const value =
+      currentValue && getDisplayValue
+        ? getDisplayValue(currentValue)
+        : currentValue;
+    let validationResponse = validateField(value, validations[fieldName]);
+    const customValidator = fetchByPath(onValidate, fieldName);
+    if (customValidator) {
+      validationResponse = await customValidator(value, validationResponse);
     }
+    setErrors((errors) => ({ ...errors, [fieldName]: validationResponse }));
+    return validationResponse;
   };
-
   return (
-    <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
-      <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
-        <h3 className="font-medium text-black dark:text-white">
-          Todo Registration Form
-        </h3>
-      </div>
-      <form className="flex flex-col gap-5.5 p-6.5" onSubmit={handleSubmit}>
-        <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2">
-          <div>
-            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-              Name
-            </label>
-            <input
-              type="text"
-              name="name"
-              value={formValues.name}
-              onChange={handleChange}
-              className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${errors.name ? "border-danger" : "border-stroke"}`}
-            />
-            {errors.name && (
-              <span className="text-sm text-danger">{errors.name}</span>
-            )}
-          </div>
-
-          <div>
-            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-              Content
-            </label>
-            <textarea
-              name="content"
-              value={formValues.content}
-              onChange={handleChange}
-              className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${errors.content ? "border-danger" : "border-stroke"}`}
-            ></textarea>
-            {errors.content && (
-              <span className="text-sm text-danger">{errors.content}</span>
-            )}
-          </div>
-
-          <div>
-            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-              Account
-            </label>
-            <input
-              type="text"
-              name="account"
-              value={formValues.account}
-              onChange={handleChange}
-              className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${errors.account ? "border-danger" : "border-stroke"}`}
-            />
-            {errors.account && (
-              <span className="text-sm text-danger">{errors.account}</span>
-            )}
-          </div>
-
-          <div>
-            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-              User
-            </label>
-            <input
-              type="text"
-              name="user"
-              value={formValues.user}
-              onChange={handleChange}
-              className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary ${errors.user ? "border-danger" : "border-stroke"}`}
-            />
-            {errors.user && (
-              <span className="text-sm text-danger">{errors.user}</span>
-            )}
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-4.5">
-          <button
-            type="button"
-            onClick={() =>
-              setFormValues({ name: "", content: "", account: "", user: "" })
+    <Grid
+      as="form"
+      rowGap="15px"
+      columnGap="15px"
+      padding="20px"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        let modelFields = {
+          name,
+          content,
+          account,
+          user,
+        };
+        const validationResponses = await Promise.all(
+          Object.keys(validations).reduce((promises, fieldName) => {
+            if (Array.isArray(modelFields[fieldName])) {
+              promises.push(
+                ...modelFields[fieldName].map((item) =>
+                  runValidationTasks(fieldName, item)
+                )
+              );
+              return promises;
             }
-            className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"
-          >
-            Clear
-          </button>
-          <button
+            promises.push(
+              runValidationTasks(fieldName, modelFields[fieldName])
+            );
+            return promises;
+          }, [])
+        );
+        if (validationResponses.some((r) => r.hasError)) {
+          return;
+        }
+        if (onSubmit) {
+          modelFields = onSubmit(modelFields);
+        }
+        try {
+          Object.entries(modelFields).forEach(([key, value]) => {
+            if (typeof value === "string" && value === "") {
+              modelFields[key] = null;
+            }
+          });
+          await client.graphql({
+            query: createTodo.replaceAll("__typename", ""),
+            variables: {
+              input: {
+                ...modelFields,
+              },
+            },
+          });
+          if (onSuccess) {
+            onSuccess(modelFields);
+          }
+          if (clearOnSuccess) {
+            resetStateValues();
+          }
+        } catch (err) {
+          if (onError) {
+            const messages = err.errors.map((e) => e.message).join("\n");
+            onError(modelFields, messages);
+          }
+        }
+      }}
+      {...getOverrideProps(overrides, "TodoCreateForm")}
+      {...rest}
+    >
+      <TextField
+        label="Name"
+        isRequired={false}
+        isReadOnly={false}
+        value={name}
+        onChange={(e) => {
+          let { value } = e.target;
+          if (onChange) {
+            const modelFields = {
+              name: value,
+              content,
+              account,
+              user,
+            };
+            const result = onChange(modelFields);
+            value = result?.name ?? value;
+          }
+          if (errors.name?.hasError) {
+            runValidationTasks("name", value);
+          }
+          setName(value);
+        }}
+        onBlur={() => runValidationTasks("name", name)}
+        errorMessage={errors.name?.errorMessage}
+        hasError={errors.name?.hasError}
+        {...getOverrideProps(overrides, "name")}
+      ></TextField>
+      <TextField
+        label="Content"
+        isRequired={false}
+        isReadOnly={false}
+        value={content}
+        onChange={(e) => {
+          let { value } = e.target;
+          if (onChange) {
+            const modelFields = {
+              name,
+              content: value,
+              account,
+              user,
+            };
+            const result = onChange(modelFields);
+            value = result?.content ?? value;
+          }
+          if (errors.content?.hasError) {
+            runValidationTasks("content", value);
+          }
+          setContent(value);
+        }}
+        onBlur={() => runValidationTasks("content", content)}
+        errorMessage={errors.content?.errorMessage}
+        hasError={errors.content?.hasError}
+        {...getOverrideProps(overrides, "content")}
+      ></TextField>
+      <TextField
+        label="Account"
+        isRequired={false}
+        isReadOnly={false}
+        value={account}
+        onChange={(e) => {
+          let { value } = e.target;
+          if (onChange) {
+            const modelFields = {
+              name,
+              content,
+              account: value,
+              user,
+            };
+            const result = onChange(modelFields);
+            value = result?.account ?? value;
+          }
+          if (errors.account?.hasError) {
+            runValidationTasks("account", value);
+          }
+          setAccount(value);
+        }}
+        onBlur={() => runValidationTasks("account", account)}
+        errorMessage={errors.account?.errorMessage}
+        hasError={errors.account?.hasError}
+        {...getOverrideProps(overrides, "account")}
+      ></TextField>
+      <TextField
+        label="User"
+        isRequired={false}
+        isReadOnly={false}
+        value={user}
+        onChange={(e) => {
+          let { value } = e.target;
+          if (onChange) {
+            const modelFields = {
+              name,
+              content,
+              account,
+              user: value,
+            };
+            const result = onChange(modelFields);
+            value = result?.user ?? value;
+          }
+          if (errors.user?.hasError) {
+            runValidationTasks("user", value);
+          }
+          setUser(value);
+        }}
+        onBlur={() => runValidationTasks("user", user)}
+        errorMessage={errors.user?.errorMessage}
+        hasError={errors.user?.hasError}
+        {...getOverrideProps(overrides, "user")}
+      ></TextField>
+      <Flex
+        justifyContent="space-between"
+        {...getOverrideProps(overrides, "CTAFlex")}
+      >
+        <Button
+          children="Clear"
+          type="reset"
+          onClick={(event) => {
+            event.preventDefault();
+            resetStateValues();
+          }}
+          {...getOverrideProps(overrides, "ClearButton")}
+        ></Button>
+        <Flex
+          gap="15px"
+          {...getOverrideProps(overrides, "RightAlignCTASubFlex")}
+        >
+          <Button
+            children="Submit"
             type="submit"
-            className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90 disabled:cursor-not-allowed disabled:bg-opacity-50"
-          >
-            Submit
-          </button>
-        </div>
-      </form>
-    </div>
+            variation="primary"
+            isDisabled={Object.values(errors).some((e) => e?.hasError)}
+            {...getOverrideProps(overrides, "SubmitButton")}
+          ></Button>
+        </Flex>
+      </Flex>
+    </Grid>
   );
-};
-
-export default TodoForm;
+}

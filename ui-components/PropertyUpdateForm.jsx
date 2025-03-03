@@ -36,6 +36,7 @@ export default function PropertyUpdateForm(props) {
     garage: "",
     balcony: false,
     airCon: false,
+    garden: false,
     openLiving: false,
     value: "",
     sizeSquareMeters: "",
@@ -49,6 +50,7 @@ export default function PropertyUpdateForm(props) {
   const [garage, setGarage] = React.useState(initialValues.garage);
   const [balcony, setBalcony] = React.useState(initialValues.balcony);
   const [airCon, setAirCon] = React.useState(initialValues.airCon);
+  const [garden, setGarden] = React.useState(initialValues.garden);
   const [openLiving, setOpenLiving] = React.useState(initialValues.openLiving);
   const [value, setValue] = React.useState(initialValues.value);
   const [sizeSquareMeters, setSizeSquareMeters] = React.useState(
@@ -68,6 +70,7 @@ export default function PropertyUpdateForm(props) {
     setGarage(cleanValues.garage);
     setBalcony(cleanValues.balcony);
     setAirCon(cleanValues.airCon);
+    setGarden(cleanValues.garden);
     setOpenLiving(cleanValues.openLiving);
     setValue(cleanValues.value);
     setSizeSquareMeters(cleanValues.sizeSquareMeters);
@@ -99,6 +102,7 @@ export default function PropertyUpdateForm(props) {
     garage: [],
     balcony: [],
     airCon: [],
+    garden: [],
     openLiving: [],
     value: [],
     sizeSquareMeters: [],
@@ -138,6 +142,7 @@ export default function PropertyUpdateForm(props) {
           garage: garage ?? null,
           balcony: balcony ?? null,
           airCon: airCon ?? null,
+          garden: garden ?? null,
           openLiving: openLiving ?? null,
           value: value ?? null,
           sizeSquareMeters: sizeSquareMeters ?? null,
@@ -210,6 +215,7 @@ export default function PropertyUpdateForm(props) {
               garage,
               balcony,
               airCon,
+              garden,
               openLiving,
               value,
               sizeSquareMeters,
@@ -245,6 +251,7 @@ export default function PropertyUpdateForm(props) {
               garage,
               balcony,
               airCon,
+              garden,
               openLiving,
               value,
               sizeSquareMeters,
@@ -296,6 +303,7 @@ export default function PropertyUpdateForm(props) {
               garage,
               balcony,
               airCon,
+              garden,
               openLiving,
               value,
               sizeSquareMeters,
@@ -335,6 +343,7 @@ export default function PropertyUpdateForm(props) {
               garage,
               balcony,
               airCon,
+              garden,
               openLiving,
               value,
               sizeSquareMeters,
@@ -374,6 +383,7 @@ export default function PropertyUpdateForm(props) {
               garage,
               balcony,
               airCon,
+              garden,
               openLiving,
               value,
               sizeSquareMeters,
@@ -413,6 +423,7 @@ export default function PropertyUpdateForm(props) {
               garage,
               balcony,
               airCon,
+              garden,
               openLiving,
               value,
               sizeSquareMeters,
@@ -452,6 +463,7 @@ export default function PropertyUpdateForm(props) {
               garage: value,
               balcony,
               airCon,
+              garden,
               openLiving,
               value,
               sizeSquareMeters,
@@ -487,6 +499,7 @@ export default function PropertyUpdateForm(props) {
               garage,
               balcony: value,
               airCon,
+              garden,
               openLiving,
               value,
               sizeSquareMeters,
@@ -522,6 +535,7 @@ export default function PropertyUpdateForm(props) {
               garage,
               balcony,
               airCon: value,
+              garden,
               openLiving,
               value,
               sizeSquareMeters,
@@ -538,6 +552,42 @@ export default function PropertyUpdateForm(props) {
         errorMessage={errors.airCon?.errorMessage}
         hasError={errors.airCon?.hasError}
         {...getOverrideProps(overrides, "airCon")}
+      ></SwitchField>
+      <SwitchField
+        label="Garden"
+        defaultChecked={false}
+        isDisabled={false}
+        isChecked={garden}
+        onChange={(e) => {
+          let value = e.target.checked;
+          if (onChange) {
+            const modelFields = {
+              propertyId,
+              type,
+              address,
+              bedrooms,
+              bathrooms,
+              parking,
+              garage,
+              balcony,
+              airCon,
+              garden: value,
+              openLiving,
+              value,
+              sizeSquareMeters,
+            };
+            const result = onChange(modelFields);
+            value = result?.garden ?? value;
+          }
+          if (errors.garden?.hasError) {
+            runValidationTasks("garden", value);
+          }
+          setGarden(value);
+        }}
+        onBlur={() => runValidationTasks("garden", garden)}
+        errorMessage={errors.garden?.errorMessage}
+        hasError={errors.garden?.hasError}
+        {...getOverrideProps(overrides, "garden")}
       ></SwitchField>
       <SwitchField
         label="Open living"
@@ -557,6 +607,7 @@ export default function PropertyUpdateForm(props) {
               garage,
               balcony,
               airCon,
+              garden,
               openLiving: value,
               value,
               sizeSquareMeters,
@@ -596,6 +647,7 @@ export default function PropertyUpdateForm(props) {
               garage,
               balcony,
               airCon,
+              garden,
               openLiving,
               value: value,
               sizeSquareMeters,
@@ -635,6 +687,7 @@ export default function PropertyUpdateForm(props) {
               garage,
               balcony,
               airCon,
+              garden,
               openLiving,
               value,
               sizeSquareMeters: value,

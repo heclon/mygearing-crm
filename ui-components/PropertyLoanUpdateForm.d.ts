@@ -30,7 +30,7 @@ export declare type PropertyLoanUpdateFormOverridesProps = {
 export declare type PropertyLoanUpdateFormProps = React.PropsWithChildren<{
     overrides?: PropertyLoanUpdateFormOverridesProps | undefined | null;
 } & {
-    id?: string;
+    propertyLoanId?: string;
     propertyLoan?: PropertyLoan;
     onSubmit?: (fields: PropertyLoanUpdateFormInputValues) => PropertyLoanUpdateFormInputValues;
     onSuccess?: (fields: PropertyLoanUpdateFormInputValues) => void;

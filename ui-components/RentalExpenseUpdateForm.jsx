@@ -9,7 +9,7 @@ import { updateRentalExpense } from "./graphql/mutations";
 const client = generateClient();
 export default function RentalExpenseUpdateForm(props) {
   const {
-    id: idProp,
+    rentalExpenseId: rentalExpenseIdProp,
     rentalExpense: rentalExpenseModelProp,
     onSuccess,
     onError,
@@ -47,18 +47,18 @@ export default function RentalExpenseUpdateForm(props) {
   );
   React.useEffect(() => {
     const queryData = async () => {
-      const record = idProp
+      const record = rentalExpenseIdProp
         ? (
             await client.graphql({
               query: getRentalExpense.replaceAll("__typename", ""),
-              variables: { id: idProp },
+              variables: { rentalExpenseId: rentalExpenseIdProp },
             })
           )?.data?.getRentalExpense
         : rentalExpenseModelProp;
       setRentalExpenseRecord(record);
     };
     queryData();
-  }, [idProp, rentalExpenseModelProp]);
+  }, [rentalExpenseIdProp, rentalExpenseModelProp]);
   React.useEffect(resetStateValues, [rentalExpenseRecord]);
   const validations = {
     rentalExpenseId: [{ type: "Required" }],
@@ -129,7 +129,7 @@ export default function RentalExpenseUpdateForm(props) {
             query: updateRentalExpense.replaceAll("__typename", ""),
             variables: {
               input: {
-                id: rentalExpenseRecord.id,
+                rentalExpenseId: rentalExpenseRecord.rentalExpenseId,
                 ...modelFields,
               },
             },
@@ -150,7 +150,7 @@ export default function RentalExpenseUpdateForm(props) {
       <TextField
         label="Rental expense id"
         isRequired={true}
-        isReadOnly={false}
+        isReadOnly={true}
         value={rentalExpenseId}
         onChange={(e) => {
           let { value } = e.target;
@@ -270,7 +270,7 @@ export default function RentalExpenseUpdateForm(props) {
             event.preventDefault();
             resetStateValues();
           }}
-          isDisabled={!(idProp || rentalExpenseModelProp)}
+          isDisabled={!(rentalExpenseIdProp || rentalExpenseModelProp)}
           {...getOverrideProps(overrides, "ResetButton")}
         ></Button>
         <Flex
@@ -282,7 +282,7 @@ export default function RentalExpenseUpdateForm(props) {
             type="submit"
             variation="primary"
             isDisabled={
-              !(idProp || rentalExpenseModelProp) ||
+              !(rentalExpenseIdProp || rentalExpenseModelProp) ||
               Object.values(errors).some((e) => e?.hasError)
             }
             {...getOverrideProps(overrides, "SubmitButton")}

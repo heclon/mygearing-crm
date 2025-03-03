@@ -39,7 +39,7 @@ export declare type PaymentHistoryUpdateFormOverridesProps = {
 export declare type PaymentHistoryUpdateFormProps = React.PropsWithChildren<{
     overrides?: PaymentHistoryUpdateFormOverridesProps | undefined | null;
 } & {
-    id?: string;
+    paymentHistoryId?: string;
     paymentHistory?: PaymentHistory;
     onSubmit?: (fields: PaymentHistoryUpdateFormInputValues) => PaymentHistoryUpdateFormInputValues;
     onSuccess?: (fields: PaymentHistoryUpdateFormInputValues) => void;

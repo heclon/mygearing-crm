@@ -47,7 +47,7 @@ export default function BrokerageCreateForm(props) {
     setErrors({});
   };
   const validations = {
-    brokerageId: [],
+    brokerageId: [{ type: "Required" }],
     account: [],
     name: [{ type: "Required" }],
     abn: [],
@@ -143,7 +143,7 @@ export default function BrokerageCreateForm(props) {
     >
       <TextField
         label="Brokerage id"
-        isRequired={false}
+        isRequired={true}
         isReadOnly={false}
         value={brokerageId}
         onChange={(e) => {

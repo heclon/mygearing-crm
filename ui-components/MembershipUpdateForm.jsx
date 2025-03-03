@@ -15,7 +15,7 @@ import { updateMembership } from "./graphql/mutations";
 const client = generateClient();
 export default function MembershipUpdateForm(props) {
   const {
-    id: idProp,
+    membershipId: membershipIdProp,
     membership: membershipModelProp,
     onSuccess,
     onError,
@@ -32,7 +32,7 @@ export default function MembershipUpdateForm(props) {
     credits: "",
   };
   const [membershipId, setMembershipId] = React.useState(
-    initialValues.membershipId,
+    initialValues.membershipId
   );
   const [name, setName] = React.useState(initialValues.name);
   const [priceAUD, setPriceAUD] = React.useState(initialValues.priceAUD);
@@ -52,18 +52,18 @@ export default function MembershipUpdateForm(props) {
     React.useState(membershipModelProp);
   React.useEffect(() => {
     const queryData = async () => {
-      const record = idProp
+      const record = membershipIdProp
         ? (
             await client.graphql({
               query: getMembership.replaceAll("__typename", ""),
-              variables: { id: idProp },
+              variables: { membershipId: membershipIdProp },
             })
           )?.data?.getMembership
         : membershipModelProp;
       setMembershipRecord(record);
     };
     queryData();
-  }, [idProp, membershipModelProp]);
+  }, [membershipIdProp, membershipModelProp]);
   React.useEffect(resetStateValues, [membershipRecord]);
   const validations = {
     membershipId: [{ type: "Required" }],
@@ -74,7 +74,7 @@ export default function MembershipUpdateForm(props) {
   const runValidationTasks = async (
     fieldName,
     currentValue,
-    getDisplayValue,
+    getDisplayValue
   ) => {
     const value =
       currentValue && getDisplayValue
@@ -107,16 +107,16 @@ export default function MembershipUpdateForm(props) {
             if (Array.isArray(modelFields[fieldName])) {
               promises.push(
                 ...modelFields[fieldName].map((item) =>
-                  runValidationTasks(fieldName, item),
-                ),
+                  runValidationTasks(fieldName, item)
+                )
               );
               return promises;
             }
             promises.push(
-              runValidationTasks(fieldName, modelFields[fieldName]),
+              runValidationTasks(fieldName, modelFields[fieldName])
             );
             return promises;
-          }, []),
+          }, [])
         );
         if (validationResponses.some((r) => r.hasError)) {
           return;
@@ -134,7 +134,7 @@ export default function MembershipUpdateForm(props) {
             query: updateMembership.replaceAll("__typename", ""),
             variables: {
               input: {
-                id: membershipRecord.id,
+                membershipId: membershipRecord.membershipId,
                 ...modelFields,
               },
             },
@@ -155,7 +155,7 @@ export default function MembershipUpdateForm(props) {
       <TextField
         label="Membership id"
         isRequired={true}
-        isReadOnly={false}
+        isReadOnly={true}
         value={membershipId}
         onChange={(e) => {
           let { value } = e.target;
@@ -295,7 +295,7 @@ export default function MembershipUpdateForm(props) {
             event.preventDefault();
             resetStateValues();
           }}
-          isDisabled={!(idProp || membershipModelProp)}
+          isDisabled={!(membershipIdProp || membershipModelProp)}
           {...getOverrideProps(overrides, "ResetButton")}
         ></Button>
         <Flex
@@ -307,7 +307,7 @@ export default function MembershipUpdateForm(props) {
             type="submit"
             variation="primary"
             isDisabled={
-              !(idProp || membershipModelProp) ||
+              !(membershipIdProp || membershipModelProp) ||
               Object.values(errors).some((e) => e?.hasError)
             }
             {...getOverrideProps(overrides, "SubmitButton")}

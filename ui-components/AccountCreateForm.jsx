@@ -1,7 +1,13 @@
 /* eslint-disable */
 "use client";
 import * as React from "react";
-import { Button, Flex, Grid, TextField } from "@aws-amplify/ui-react";
+import {
+  Button,
+  Flex,
+  Grid,
+  SelectField,
+  TextField,
+} from "@aws-amplify/ui-react";
 import { fetchByPath, getOverrideProps, validateField } from "./utils";
 import { generateClient } from "aws-amplify/api";
 import { createAccount } from "./graphql/mutations";
@@ -24,6 +30,7 @@ export default function AccountCreateForm(props) {
     email: "",
     phone: "",
     mobile: "",
+    accountType: "",
     remainingCredits: "",
   };
   const [accountId, setAccountId] = React.useState(initialValues.accountId);
@@ -32,6 +39,9 @@ export default function AccountCreateForm(props) {
   const [email, setEmail] = React.useState(initialValues.email);
   const [phone, setPhone] = React.useState(initialValues.phone);
   const [mobile, setMobile] = React.useState(initialValues.mobile);
+  const [accountType, setAccountType] = React.useState(
+    initialValues.accountType
+  );
   const [remainingCredits, setRemainingCredits] = React.useState(
     initialValues.remainingCredits
   );
@@ -43,6 +53,7 @@ export default function AccountCreateForm(props) {
     setEmail(initialValues.email);
     setPhone(initialValues.phone);
     setMobile(initialValues.mobile);
+    setAccountType(initialValues.accountType);
     setRemainingCredits(initialValues.remainingCredits);
     setErrors({});
   };
@@ -53,6 +64,7 @@ export default function AccountCreateForm(props) {
     email: [{ type: "Required" }],
     phone: [],
     mobile: [],
+    accountType: [],
     remainingCredits: [],
   };
   const runValidationTasks = async (
@@ -87,6 +99,7 @@ export default function AccountCreateForm(props) {
           email,
           phone,
           mobile,
+          accountType,
           remainingCredits,
         };
         const validationResponses = await Promise.all(
@@ -156,6 +169,7 @@ export default function AccountCreateForm(props) {
               email,
               phone,
               mobile,
+              accountType,
               remainingCredits,
             };
             const result = onChange(modelFields);
@@ -186,6 +200,7 @@ export default function AccountCreateForm(props) {
               email,
               phone,
               mobile,
+              accountType,
               remainingCredits,
             };
             const result = onChange(modelFields);
@@ -216,6 +231,7 @@ export default function AccountCreateForm(props) {
               email,
               phone,
               mobile,
+              accountType,
               remainingCredits,
             };
             const result = onChange(modelFields);
@@ -246,6 +262,7 @@ export default function AccountCreateForm(props) {
               email: value,
               phone,
               mobile,
+              accountType,
               remainingCredits,
             };
             const result = onChange(modelFields);
@@ -276,6 +293,7 @@ export default function AccountCreateForm(props) {
               email,
               phone: value,
               mobile,
+              accountType,
               remainingCredits,
             };
             const result = onChange(modelFields);
@@ -306,6 +324,7 @@ export default function AccountCreateForm(props) {
               email,
               phone,
               mobile: value,
+              accountType,
               remainingCredits,
             };
             const result = onChange(modelFields);
@@ -321,6 +340,58 @@ export default function AccountCreateForm(props) {
         hasError={errors.mobile?.hasError}
         {...getOverrideProps(overrides, "mobile")}
       ></TextField>
+      <SelectField
+        label="Account type"
+        placeholder="Please select an option"
+        isDisabled={false}
+        value={accountType}
+        onChange={(e) => {
+          let { value } = e.target;
+          if (onChange) {
+            const modelFields = {
+              accountId,
+              abn,
+              name,
+              email,
+              phone,
+              mobile,
+              accountType: value,
+              remainingCredits,
+            };
+            const result = onChange(modelFields);
+            value = result?.accountType ?? value;
+          }
+          if (errors.accountType?.hasError) {
+            runValidationTasks("accountType", value);
+          }
+          setAccountType(value);
+        }}
+        onBlur={() => runValidationTasks("accountType", accountType)}
+        errorMessage={errors.accountType?.errorMessage}
+        hasError={errors.accountType?.hasError}
+        {...getOverrideProps(overrides, "accountType")}
+      >
+        <option
+          children="Individual"
+          value="INDIVIDUAL"
+          {...getOverrideProps(overrides, "accountTypeoption0")}
+        ></option>
+        <option
+          children="Company"
+          value="COMPANY"
+          {...getOverrideProps(overrides, "accountTypeoption1")}
+        ></option>
+        <option
+          children="Trust"
+          value="TRUST"
+          {...getOverrideProps(overrides, "accountTypeoption2")}
+        ></option>
+        <option
+          children="Smsf"
+          value="SMSF"
+          {...getOverrideProps(overrides, "accountTypeoption3")}
+        ></option>
+      </SelectField>
       <TextField
         label="Remaining credits"
         isRequired={false}
@@ -340,6 +411,7 @@ export default function AccountCreateForm(props) {
               email,
               phone,
               mobile,
+              accountType,
               remainingCredits: value,
             };
             const result = onChange(modelFields);

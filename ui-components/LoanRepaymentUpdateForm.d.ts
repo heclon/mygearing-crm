@@ -42,7 +42,7 @@ export declare type LoanRepaymentUpdateFormOverridesProps = {
 export declare type LoanRepaymentUpdateFormProps = React.PropsWithChildren<{
     overrides?: LoanRepaymentUpdateFormOverridesProps | undefined | null;
 } & {
-    id?: string;
+    loanRepaymentId?: string;
     loanRepayment?: LoanRepayment;
     onSubmit?: (fields: LoanRepaymentUpdateFormInputValues) => LoanRepaymentUpdateFormInputValues;
     onSuccess?: (fields: LoanRepaymentUpdateFormInputValues) => void;

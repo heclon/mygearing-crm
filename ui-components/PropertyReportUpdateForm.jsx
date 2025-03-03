@@ -9,7 +9,7 @@ import { updatePropertyReport } from "./graphql/mutations";
 const client = generateClient();
 export default function PropertyReportUpdateForm(props) {
   const {
-    id: idProp,
+    propertyReportId: propertyReportIdProp,
     propertyReport: propertyReportModelProp,
     onSuccess,
     onError,
@@ -38,18 +38,18 @@ export default function PropertyReportUpdateForm(props) {
   );
   React.useEffect(() => {
     const queryData = async () => {
-      const record = idProp
+      const record = propertyReportIdProp
         ? (
             await client.graphql({
               query: getPropertyReport.replaceAll("__typename", ""),
-              variables: { id: idProp },
+              variables: { propertyReportId: propertyReportIdProp },
             })
           )?.data?.getPropertyReport
         : propertyReportModelProp;
       setPropertyReportRecord(record);
     };
     queryData();
-  }, [idProp, propertyReportModelProp]);
+  }, [propertyReportIdProp, propertyReportModelProp]);
   React.useEffect(resetStateValues, [propertyReportRecord]);
   const validations = {
     propertyReportId: [{ type: "Required" }],
@@ -114,7 +114,7 @@ export default function PropertyReportUpdateForm(props) {
             query: updatePropertyReport.replaceAll("__typename", ""),
             variables: {
               input: {
-                id: propertyReportRecord.id,
+                propertyReportId: propertyReportRecord.propertyReportId,
                 ...modelFields,
               },
             },
@@ -135,7 +135,7 @@ export default function PropertyReportUpdateForm(props) {
       <TextField
         label="Property report id"
         isRequired={true}
-        isReadOnly={false}
+        isReadOnly={true}
         value={propertyReportId}
         onChange={(e) => {
           let { value } = e.target;
@@ -167,7 +167,7 @@ export default function PropertyReportUpdateForm(props) {
             event.preventDefault();
             resetStateValues();
           }}
-          isDisabled={!(idProp || propertyReportModelProp)}
+          isDisabled={!(propertyReportIdProp || propertyReportModelProp)}
           {...getOverrideProps(overrides, "ResetButton")}
         ></Button>
         <Flex
@@ -179,7 +179,7 @@ export default function PropertyReportUpdateForm(props) {
             type="submit"
             variation="primary"
             isDisabled={
-              !(idProp || propertyReportModelProp) ||
+              !(propertyReportIdProp || propertyReportModelProp) ||
               Object.values(errors).some((e) => e?.hasError)
             }
             {...getOverrideProps(overrides, "SubmitButton")}

@@ -358,19 +358,24 @@ export default function UserCreateForm(props) {
         {...getOverrideProps(overrides, "role")}
       >
         <option
-          children="Customer"
-          value="CUSTOMER"
+          children="Administrators"
+          value="ADMINISTRATORS"
           {...getOverrideProps(overrides, "roleoption0")}
         ></option>
         <option
-          children="Manager"
-          value="MANAGER"
+          children="Managers"
+          value="MANAGERS"
           {...getOverrideProps(overrides, "roleoption1")}
         ></option>
         <option
-          children="Admin"
-          value="ADMIN"
+          children="Agents"
+          value="AGENTS"
           {...getOverrideProps(overrides, "roleoption2")}
+        ></option>
+        <option
+          children="Customers"
+          value="CUSTOMERS"
+          {...getOverrideProps(overrides, "roleoption3")}
         ></option>
       </SelectField>
       <Flex
