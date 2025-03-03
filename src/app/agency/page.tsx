@@ -44,6 +44,7 @@ const AgencyPage = () => {
         agencyId: uuidv4(),
         accountId: formData?.accountId || "777",
         name: formData.name || "",
+        accountType: formData.accountType || "",
         email: formData.email || "",
         abn: formData.abn || "",
         phone: formData.phone || "",

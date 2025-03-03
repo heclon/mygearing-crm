@@ -95,7 +95,11 @@ const AccountPage = () => {
       const result = await client.models.Account.create({
         accountId: uuidv4(),
         name: formData.name,
-        type: formData.type as "INDIVIDUAL" | "COMPANY" | "TRUST" | "SMSF",
+        accountType: formData.type as
+          | "INDIVIDUAL"
+          | "COMPANY"
+          | "TRUST"
+          | "SMSF",
         email: formData.email,
         phone: formData.phone || null,
         mobile: formData.mobile || null,

@@ -178,7 +178,7 @@ const AccountCreateForm: React.FC<AccountCreateFormProps> = ({
                 setFormValues({
                   accountId: "",
                   name: "",
-                  type: "Individual",
+                  accountType: "Individual",
                   email: "",
                   phone: "",
                   mobile: "",

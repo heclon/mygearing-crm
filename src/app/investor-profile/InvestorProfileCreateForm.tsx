@@ -11,6 +11,7 @@ export interface InvestorProfileCreateFormInputValues {
   email: string;
   mobile: string;
   accountId?: string;
+  accountType?: string;
 }
 
 interface InvestorProfileCreateFormProps {

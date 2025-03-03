@@ -16,6 +16,7 @@ const schema = a.schema({
       accountId: a.id(),
       account: a.belongsTo("Account", "accountId"),
       name: a.string().required(),
+      accountType: a.enum(["INDIVIDUAL", "COMPANY", "TRUST", "SMSF"]),
       email: a.string().required(),
       abn: a.string().required(),
       phone: a.string().required(),
