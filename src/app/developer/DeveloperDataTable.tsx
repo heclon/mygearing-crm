@@ -4,6 +4,7 @@ import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { FilterMatchMode } from "primereact/api";
 import { InputText } from "primereact/inputtext";
+import { Checkbox } from "primereact/checkbox";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
 import { SeverityType } from "@/components/Toast/Basic";
@@ -20,6 +21,7 @@ interface Developer {
   phone: string;
   email: string;
   website?: string;
+  active?: boolean;
 }
 
 interface DeveloperDataTableProps {
@@ -38,14 +40,50 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
     name: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
     email: { value: null, matchMode: FilterMatchMode.CONTAINS },
     phone: { value: null, matchMode: FilterMatchMode.CONTAINS },
-    foundedYear: { value: null, matchMode: FilterMatchMode.EQUALS },
   });
   const [globalFilterValue, setGlobalFilterValue] = useState("");
+
+  // Validate email format
+  const validateEmail = (email: string): boolean => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
+
+  // Validate phone (numbers only)
+  const validatePhone = (phone: string): boolean => {
+    return !phone || /^[0-9\s()+\-]*$/.test(phone);
+  };
 
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!developers) return;
 
     let { newData, index } = e;
+
+    // Validate required fields
+    if (!newData.name?.trim()) {
+      showToast(SeverityType.ERROR, "Validation Error", "Name is required");
+      return;
+    }
+
+    if (!newData.email?.trim()) {
+      showToast(SeverityType.ERROR, "Validation Error", "Email is required");
+      return;
+    }
+
+    // Validate email format
+    if (!validateEmail(newData.email)) {
+      showToast(SeverityType.ERROR, "Validation Error", "Invalid email format");
+      return;
+    }
+
+    // Validate phone format if provided
+    if (newData.phone && !validatePhone(newData.phone)) {
+      showToast(
+        SeverityType.ERROR,
+        "Validation Error",
+        "Phone should contain only digits, spaces, and common symbols",
+      );
+      return;
+    }
 
     try {
       const developerToUpdate = {
@@ -55,9 +93,7 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
         phone: newData.phone,
         email: newData.email,
         website: newData.website,
-        foundedYear: newData.foundedYear,
         active: newData.active,
-        logoUrl: newData.logoUrl,
       };
 
       console.log("Updating Developer:", developerToUpdate);
@@ -96,6 +132,63 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
     );
   };
 
+  const emailEditor = (options: ColumnEditorOptions) => {
+    const isValid = !options.value || validateEmail(options.value);
+
+    return (
+      <IconField iconPosition="right" className="w-full">
+        <InputText
+          type="text"
+          value={options.value}
+          onChange={(e) => {
+            options.editorCallback!(e.target.value);
+          }}
+          className={`w-full ${!isValid ? "p-invalid" : ""}`}
+        />
+        {!isValid && (
+          <InputIcon className="pi pi-exclamation-circle text-red-500" />
+        )}
+      </IconField>
+    );
+  };
+
+  const phoneEditor = (options: ColumnEditorOptions) => {
+    const isValid = !options.value || validatePhone(options.value);
+
+    return (
+      <IconField iconPosition="right" className="w-full">
+        <InputText
+          type="text"
+          value={options.value}
+          onChange={(e) => {
+            options.editorCallback!(e.target.value);
+          }}
+          className={`w-full ${!isValid ? "p-invalid" : ""}`}
+        />
+        {!isValid && (
+          <InputIcon className="pi pi-exclamation-circle text-red-500" />
+        )}
+      </IconField>
+    );
+  };
+
+  // Active status template
+  const activeBodyTemplate = (rowData: Developer) => {
+    return (
+      <div className="flex justify-center">
+        <span
+          className={`rounded-full px-3 py-1 text-xs font-medium ${
+            rowData.active
+              ? "bg-success/10 text-success"
+              : "bg-danger/10 text-danger"
+          }`}
+        >
+          {rowData.active ? "Active" : "Inactive"}
+        </span>
+      </div>
+    );
+  };
+
   const onGlobalFilterChange = (e: { target: { value: any } }) => {
     const value = e.target.value;
     let _filters = { ...filters };
@@ -119,10 +212,6 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
         </IconField>
       </div>
     );
-  };
-
-  const activeBodyTemplate = (rowData: Developer) => {
-    return rowData.active ? "Yes" : "No";
   };
 
   const header = renderHeader();
@@ -168,19 +257,25 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
               field="email"
               header="Email"
               sortable
-              editor={(options) => textEditor(options)}
+              editor={(options) => emailEditor(options)}
             ></Column>
             <Column
               field="phone"
               header="Phone"
               sortable
-              editor={(options) => textEditor(options)}
+              editor={(options) => phoneEditor(options)}
             ></Column>
             <Column
               field="website"
               header="Website"
               sortable
               editor={(options) => textEditor(options)}
+            ></Column>
+            <Column
+              field="active"
+              header="Status"
+              body={activeBodyTemplate}
+              sortable
             ></Column>
             <Column
               rowEditor
