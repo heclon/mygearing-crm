@@ -163,7 +163,6 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
             header={header}
             removableSort
             stripedRows
-            showGridlines
             className="w-full"
             paginator
             rows={10}
