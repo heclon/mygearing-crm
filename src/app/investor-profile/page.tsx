@@ -26,7 +26,10 @@ const InvestorProfilePage = () => {
 
   function listCustomers() {
     client.models.Customer.observeQuery().subscribe({
-      next: (data: { items: any }) => setCustomers([...data.items]),
+      next: (data: { items: any }) => {
+        setCustomers([...data.items]);
+        setIsLoading(false);
+      },
       error: (error) => {
         console.error("Error fetching customers:", error);
         setIsLoading(false);
@@ -54,7 +57,6 @@ const InvestorProfilePage = () => {
     setShowToastMessage(true);
   };
 
-  // In the handleCreateInvestor function
   const handleCreateInvestor = async (formData: any) => {
     setIsLoading(true);
     try {
@@ -79,15 +81,11 @@ const InvestorProfilePage = () => {
         return;
       }
 
-      // Fix: Only show toast once here, not in the form component
       showToast(
         SeverityType.SUCCESS,
         "Success",
         "Investor created successfully!",
       );
-
-      // Reset form via the form reference instead of internally
-      // This part depends on how your form is implemented
     } catch (error) {
       console.error("Exception when creating Investor:", error);
       const errorMessage =

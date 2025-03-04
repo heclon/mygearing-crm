@@ -26,14 +26,18 @@ interface Developer {
 interface DeveloperDataTableProps {
   developers: Developer[];
   loading: boolean;
-  showToast: (severity: SeverityType, summary: string, detail: string) => void;
+  setToastMessage: (message: string) => void;
+  setToastSeverity: (severity: SeverityType) => void;
+  setShowToast: (show: boolean) => void;
 }
 
-const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
+export default function DeveloperDataTable({
   developers,
   loading,
-  showToast,
-}) => {
+  setToastMessage,
+  setToastSeverity,
+  setShowToast,
+}: DeveloperDataTableProps) {
   const [filters, setFilters] = useState({
     global: { value: null, matchMode: FilterMatchMode.CONTAINS },
     name: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
@@ -42,93 +46,93 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
   });
   const [globalFilterValue, setGlobalFilterValue] = useState("");
 
-  // Validate email format
   const validateEmail = (email: string): boolean => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   };
 
-  // Validate phone (numbers only)
   const validatePhone = (phone: string): boolean => {
-    return !phone || /^[0-9\s()+\-]*$/.test(phone);
+    return !phone || /^[0-9]+$/.test(phone);
+  };
+
+  const validateWebsite = (website: string): boolean => {
+    if (!website) return true; // Empty websites are valid (optional field)
+    return /^(https?:\/\/)?(www\.)?[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+(\/[a-zA-Z0-9-._~:/?#[\]@!$&'()*+,;=]*)?$/.test(
+      website,
+    );
   };
 
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!developers) return;
 
-    let { newData, index } = e;
+    let { newData } = e;
 
     console.log("Row edit event:", e);
     console.log("New data received:", JSON.stringify(newData, null, 2));
 
+    // Validate data before saving
+    const isEmailValid = validateEmail(newData.email);
+    const isPhoneValid = validatePhone(newData.phone);
+    const isWebsiteValid = validateWebsite(newData.website || "");
+
+    if (!isEmailValid || !isPhoneValid || !isWebsiteValid) {
+      let errorMessage = "Please correct the following:";
+      if (!isEmailValid) errorMessage += "\n- Invalid email format";
+      if (!isPhoneValid)
+        errorMessage +=
+          "\n- Phone number should only contain numbers, spaces, and symbols ()+-";
+      if (!isWebsiteValid) errorMessage += "\n- Invalid website URL format";
+
+      console.error("Validation errors:", errorMessage);
+      setToastMessage(errorMessage);
+      setToastSeverity(SeverityType.ERROR);
+      setShowToast(false);
+      setTimeout(() => setShowToast(true), 0);
+      return;
+    }
+
     try {
-      // Basic validation first
-      if (!newData.name?.trim()) {
-        showToast(SeverityType.ERROR, "Validation Error", "Name is required");
-        return;
-      }
-
-      if (!newData.email?.trim()) {
-        showToast(SeverityType.ERROR, "Validation Error", "Email is required");
-        return;
-      }
-
-      if (!validateEmail(newData.email)) {
-        showToast(
-          SeverityType.ERROR,
-          "Validation Error",
-          "Invalid email format",
-        );
-        return;
-      }
-
-      if (newData.phone && !validatePhone(newData.phone)) {
-        showToast(
-          SeverityType.ERROR,
-          "Validation Error",
-          "Phone should contain only digits, spaces, and common symbols",
-        );
-        return;
-      }
-
-      // Create update object
       const developerToUpdate = {
         developerId: newData.developerId,
         name: newData.name,
-        description: newData.description,
-        phone: newData.phone,
+        phone: newData.phone || "123",
         email: newData.email,
+        accountId: newData.accountId || "123",
         website: newData.website,
       };
 
       console.log("Updating Developer:", developerToUpdate);
 
-      try {
-        const { data: updatedDeveloper, errors } =
-          await client.models.Developer.update(developerToUpdate);
+      const { data: updatedDeveloper, errors } =
+        await client.models.Developer.update(developerToUpdate);
 
-        if (errors) {
-          console.error("Errors updating developer:", errors);
-          showToast(SeverityType.ERROR, "Error", "Error updating Developer");
-          return;
-        }
-
-        console.log("Developer updated successfully:", updatedDeveloper);
-
-        // Show toast only once after successful update
-        setTimeout(() => {
-          showToast(
-            SeverityType.SUCCESS,
-            "Success",
-            "Developer updated successfully!",
-          );
-        }, 100); // Small delay to prevent duplicate toasts
-      } catch (updateError) {
-        console.error("Error during update operation:", updateError);
-        showToast(SeverityType.ERROR, "Error", "Error updating Developer");
+      if (errors) {
+        console.error("Errors updating developer:", errors);
+        setToastMessage("Error updating Developer");
+        setToastSeverity(SeverityType.ERROR);
+        setShowToast(false);
+        setTimeout(() => setShowToast(true), 0);
+        return;
       }
+
+      console.log("Developer updated successfully:", updatedDeveloper);
+
+      setShowToast(false);
+      setToastMessage("");
+
+      setTimeout(() => {
+        setToastMessage("Developer updated successfully!");
+        setToastSeverity(SeverityType.SUCCESS);
+      }, 100);
+      setShowToast(true);
     } catch (error) {
       console.error("Error in onRowEditComplete:", error);
-      showToast(SeverityType.ERROR, "Error", "Failed to process update");
+      setShowToast(false);
+      setToastMessage("");
+      setTimeout(() => {
+        setToastMessage("Error updating Developer");
+        setToastSeverity(SeverityType.ERROR);
+      }, 100);
+      setShowToast(true);
     }
   };
 
@@ -136,7 +140,7 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
     return (
       <InputText
         type="text"
-        value={options.value}
+        value={options.value || ""}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
           options.editorCallback!(e.target.value)
         }
@@ -151,7 +155,7 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
       <IconField iconPosition="right" className="w-full">
         <InputText
           type="text"
-          value={options.value}
+          value={options.value || ""}
           onChange={(e) => {
             options.editorCallback!(e.target.value);
           }}
@@ -171,11 +175,34 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
       <IconField iconPosition="right" className="w-full">
         <InputText
           type="text"
-          value={options.value}
+          value={options.value || ""}
+          onChange={(e) => {
+            // Only allow numeric characters
+            const numericValue = e.target.value.replace(/[^0-9]/g, "");
+            options.editorCallback!(numericValue);
+          }}
+          className={`w-full ${!isValid ? "p-invalid" : ""}`}
+        />
+        <InputIcon
+          className={`${!isValid ? "pi pi-exclamation-circle text-red-500" : ""}`}
+        />
+      </IconField>
+    );
+  };
+
+  const websiteEditor = (options: ColumnEditorOptions) => {
+    const isValid = !options.value || validateWebsite(options.value);
+
+    return (
+      <IconField iconPosition="right" className="w-full">
+        <InputText
+          type="text"
+          value={options.value || ""}
           onChange={(e) => {
             options.editorCallback!(e.target.value);
           }}
           className={`w-full ${!isValid ? "p-invalid" : ""}`}
+          placeholder="https://example.com"
         />
         <InputIcon
           className={`${!isValid ? "pi pi-exclamation-circle text-red-500" : ""}`}
@@ -235,9 +262,7 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
       </div>
       <div className="p-4">
         {loading ? (
-          <div className="flex h-80 items-center justify-center">
-            <Loader />
-          </div>
+          <Loader />
         ) : (
           <DataTable
             value={developers}
@@ -279,14 +304,14 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
               field="website"
               header="Website"
               sortable
-              editor={(options) => textEditor(options)}
+              editor={(options) => websiteEditor(options)}
             />
             {/* <Column
-              field="active"
-              header="Status"
-              body={activeBodyTemplate}
-              sortable
-            ></Column> */}
+            field="active"
+            header="Status"
+            body={activeBodyTemplate}
+            sortable
+          ></Column> */}
             <Column
               rowEditor
               headerStyle={{ width: "10%", minWidth: "8rem" }}
@@ -297,6 +322,4 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
       </div>
     </div>
   );
-};
-
-export default DeveloperDataTable;
+}

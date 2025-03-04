@@ -48,7 +48,7 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!accounts) return;
 
-    let { newData, index } = e;
+    let { newData } = e;
 
     try {
       const accountToUpdate = {
@@ -201,7 +201,10 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
                   TRUST: "Trust",
                   SMSF: "SMSF",
                 };
-                return mapping[rowData.accountType] || rowData.accountType;
+                return (
+                  mapping[rowData.accountType as keyof typeof mapping] ||
+                  rowData.accountType
+                );
               }}
             />
             <Column
