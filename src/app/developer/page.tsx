@@ -24,7 +24,6 @@ const DeveloperPage = () => {
   const [showToastMessage, setShowToastMessage] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
-  const userRef = useRef<any>(null);
 
   function listDevelopers() {
     client.models.Developer.observeQuery().subscribe({
@@ -68,6 +67,8 @@ const DeveloperPage = () => {
         developerId: uuidv4(),
         name: formData.name,
         email: formData.email,
+        // phone: formData.phone || "123",
+        // accountId: formData.accountId || "123",
         website: formData.website || null,
       });
 
@@ -82,14 +83,11 @@ const DeveloperPage = () => {
         return;
       }
 
-      // Show success toast
       showToast(
         SeverityType.SUCCESS,
         "Success",
         "Developer created successfully!",
       );
-
-      // Reset form if needed
     } catch (error) {
       console.error("Exception when creating Developer:", error);
       const errorMessage =
@@ -106,7 +104,7 @@ const DeveloperPage = () => {
 
   return (
     <>
-      <Authenticator>
+      <Authenticator className="auth-wrapper">
         {({ signOut, user }) => (
           <DefaultLayout user={user} signOut={signOut}>
             <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
@@ -125,7 +123,9 @@ const DeveloperPage = () => {
                 <DeveloperDataTable
                   developers={developers}
                   loading={false}
-                  showToast={showToast}
+                  setToastMessage={setToastMessage}
+                  setToastSeverity={setToastSeverity}
+                  setShowToast={setShowToastMessage}
                 />
               </div>
             </PrimeReactProvider>

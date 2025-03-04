@@ -5,6 +5,7 @@ import {
   Button,
   Flex,
   Grid,
+  SelectField,
   SwitchField,
   TextField,
 } from "@aws-amplify/ui-react";
@@ -26,6 +27,7 @@ export default function AgencyCreateForm(props) {
   const initialValues = {
     agencyId: "",
     name: "",
+    accountType: "",
     email: "",
     abn: "",
     phone: "",
@@ -36,6 +38,9 @@ export default function AgencyCreateForm(props) {
   };
   const [agencyId, setAgencyId] = React.useState(initialValues.agencyId);
   const [name, setName] = React.useState(initialValues.name);
+  const [accountType, setAccountType] = React.useState(
+    initialValues.accountType
+  );
   const [email, setEmail] = React.useState(initialValues.email);
   const [abn, setAbn] = React.useState(initialValues.abn);
   const [phone, setPhone] = React.useState(initialValues.phone);
@@ -49,6 +54,7 @@ export default function AgencyCreateForm(props) {
   const resetStateValues = () => {
     setAgencyId(initialValues.agencyId);
     setName(initialValues.name);
+    setAccountType(initialValues.accountType);
     setEmail(initialValues.email);
     setAbn(initialValues.abn);
     setPhone(initialValues.phone);
@@ -61,6 +67,7 @@ export default function AgencyCreateForm(props) {
   const validations = {
     agencyId: [{ type: "Required" }],
     name: [{ type: "Required" }],
+    accountType: [],
     email: [{ type: "Required" }],
     abn: [{ type: "Required" }],
     phone: [{ type: "Required" }],
@@ -97,6 +104,7 @@ export default function AgencyCreateForm(props) {
         let modelFields = {
           agencyId,
           name,
+          accountType,
           email,
           abn,
           phone,
@@ -168,6 +176,7 @@ export default function AgencyCreateForm(props) {
             const modelFields = {
               agencyId: value,
               name,
+              accountType,
               email,
               abn,
               phone,
@@ -200,6 +209,7 @@ export default function AgencyCreateForm(props) {
             const modelFields = {
               agencyId,
               name: value,
+              accountType,
               email,
               abn,
               phone,
@@ -221,6 +231,60 @@ export default function AgencyCreateForm(props) {
         hasError={errors.name?.hasError}
         {...getOverrideProps(overrides, "name")}
       ></TextField>
+      <SelectField
+        label="Account type"
+        placeholder="Please select an option"
+        isDisabled={false}
+        value={accountType}
+        onChange={(e) => {
+          let { value } = e.target;
+          if (onChange) {
+            const modelFields = {
+              agencyId,
+              name,
+              accountType: value,
+              email,
+              abn,
+              phone,
+              logo,
+              address,
+              isBranch,
+              parentAgencyId,
+            };
+            const result = onChange(modelFields);
+            value = result?.accountType ?? value;
+          }
+          if (errors.accountType?.hasError) {
+            runValidationTasks("accountType", value);
+          }
+          setAccountType(value);
+        }}
+        onBlur={() => runValidationTasks("accountType", accountType)}
+        errorMessage={errors.accountType?.errorMessage}
+        hasError={errors.accountType?.hasError}
+        {...getOverrideProps(overrides, "accountType")}
+      >
+        <option
+          children="Individual"
+          value="INDIVIDUAL"
+          {...getOverrideProps(overrides, "accountTypeoption0")}
+        ></option>
+        <option
+          children="Company"
+          value="COMPANY"
+          {...getOverrideProps(overrides, "accountTypeoption1")}
+        ></option>
+        <option
+          children="Trust"
+          value="TRUST"
+          {...getOverrideProps(overrides, "accountTypeoption2")}
+        ></option>
+        <option
+          children="Smsf"
+          value="SMSF"
+          {...getOverrideProps(overrides, "accountTypeoption3")}
+        ></option>
+      </SelectField>
       <TextField
         label="Email"
         isRequired={true}
@@ -232,6 +296,7 @@ export default function AgencyCreateForm(props) {
             const modelFields = {
               agencyId,
               name,
+              accountType,
               email: value,
               abn,
               phone,
@@ -264,6 +329,7 @@ export default function AgencyCreateForm(props) {
             const modelFields = {
               agencyId,
               name,
+              accountType,
               email,
               abn: value,
               phone,
@@ -296,6 +362,7 @@ export default function AgencyCreateForm(props) {
             const modelFields = {
               agencyId,
               name,
+              accountType,
               email,
               abn,
               phone: value,
@@ -328,6 +395,7 @@ export default function AgencyCreateForm(props) {
             const modelFields = {
               agencyId,
               name,
+              accountType,
               email,
               abn,
               phone,
@@ -360,6 +428,7 @@ export default function AgencyCreateForm(props) {
             const modelFields = {
               agencyId,
               name,
+              accountType,
               email,
               abn,
               phone,
@@ -392,6 +461,7 @@ export default function AgencyCreateForm(props) {
             const modelFields = {
               agencyId,
               name,
+              accountType,
               email,
               abn,
               phone,
@@ -424,6 +494,7 @@ export default function AgencyCreateForm(props) {
             const modelFields = {
               agencyId,
               name,
+              accountType,
               email,
               abn,
               phone,

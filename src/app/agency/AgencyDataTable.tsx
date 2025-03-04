@@ -10,6 +10,8 @@ import { SeverityType } from "@/components/Toast/Basic";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
+import { Checkbox } from "primereact/checkbox";
+
 const client = generateClient<Schema>();
 interface Agency {
   agencyId: string;
@@ -134,7 +136,21 @@ const AgencyDataTable: React.FC<AgencyDataTableProps> = ({
       />
     );
   };
+
+  const isBranchEditor = (options: ColumnEditorOptions) => {
+    return (
+      <Checkbox
+        inputId="isBranch"
+        checked={options.value}
+        onChange={(e) =>
+          options.editorCallback && options.editorCallback(e.checked)
+        }
+      />
+    );
+  };
+
   const header = renderHeader();
+
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
@@ -198,7 +214,7 @@ const AgencyDataTable: React.FC<AgencyDataTableProps> = ({
               body={(rowData) => (rowData.isBranch ? "Yes" : "No")}
               sortable
               style={{ width: "15%" }}
-              editor={(options) => textEditor(options)}
+              editor={(options) => isBranchEditor(options)}
             />
             <Column
               rowEditor

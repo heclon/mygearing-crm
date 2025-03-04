@@ -48,7 +48,7 @@ export default function InvestorProfileDataTable({
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!customers) return;
 
-    let { newData, index } = e;
+    let { newData } = e;
 
     try {
       const investorProfileToUpdate = {
@@ -68,23 +68,21 @@ export default function InvestorProfileDataTable({
         console.error("Errors updating customer:", errors);
         setToastMessage("Error updating Customer");
         setToastSeverity(SeverityType.ERROR);
-        setShowToast(false); // Reset first
-        setTimeout(() => setShowToast(true), 0); // Then show
+        setShowToast(false);
+        setTimeout(() => setShowToast(true), 0);
         return;
       }
 
       console.log("Investor Profile updated successfully:", updatedCustomer);
 
-      // Reset toast state first
       setShowToast(false);
       setToastMessage("");
 
-      // Then set new toast values in next tick
       setTimeout(() => {
         setToastMessage("Investor Profile updated successfully!");
         setToastSeverity(SeverityType.SUCCESS);
-        setShowToast(true);
       }, 100);
+      setShowToast(true);
     } catch (error) {
       console.error("Error in onRowEditComplete:", error);
       setShowToast(false);
@@ -92,8 +90,8 @@ export default function InvestorProfileDataTable({
       setTimeout(() => {
         setToastMessage("Error updating Customer");
         setToastSeverity(SeverityType.ERROR);
-        setShowToast(true);
       }, 100);
+      setShowToast(true);
     }
   };
 
@@ -133,7 +131,9 @@ export default function InvestorProfileDataTable({
       </div>
     );
   };
+
   const header = renderHeader();
+
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">

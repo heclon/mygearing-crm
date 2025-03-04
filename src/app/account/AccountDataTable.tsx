@@ -10,6 +10,7 @@ import { SeverityType } from "@/components/Toast/Basic";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
+import { Dropdown } from "primereact/dropdown";
 
 const client = generateClient<Schema>();
 
@@ -47,7 +48,7 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!accounts) return;
 
-    let { newData, index } = e;
+    let { newData } = e;
 
     try {
       const accountToUpdate = {
@@ -99,6 +100,27 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
         value={options.value}
         onChange={(e) => options.editorCallback!(e.target.value)}
       />
+    );
+  };
+
+  const accountTypeEditor = (options: ColumnEditorOptions) => {
+    const accountTypeOptions = [
+      { label: "Individual", value: "INDIVIDUAL" },
+      { label: "Company", value: "COMPANY" },
+      { label: "Trust", value: "TRUST" },
+      { label: "SMSF", value: "SMSF" },
+    ];
+
+    return (
+      <div className="flex justify-center">
+        <Dropdown
+          value={options.value}
+          options={accountTypeOptions}
+          onChange={(e) => options.editorCallback!(e.value)}
+          placeholder="Select Type"
+          className="w-1/2"
+        />
+      </div>
     );
   };
 
@@ -169,9 +191,21 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
             />
             <Column
               field="accountType"
-              header="accountType"
+              header="Account Type"
               sortable
-              editor={(options) => textEditor(options)}
+              editor={(options) => accountTypeEditor(options)}
+              body={(rowData) => {
+                const mapping = {
+                  INDIVIDUAL: "Individual",
+                  COMPANY: "Company",
+                  TRUST: "Trust",
+                  SMSF: "SMSF",
+                };
+                return (
+                  mapping[rowData.accountType as keyof typeof mapping] ||
+                  rowData.accountType
+                );
+              }}
             />
             <Column
               field="email"

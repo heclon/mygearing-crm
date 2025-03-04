@@ -2,7 +2,6 @@
 import React, { useState, useRef } from "react";
 import Loader from "@/components/common/Loader";
 import { InputText } from "primereact/inputtext";
-import { Dropdown } from "primereact/dropdown";
 
 export interface InvestorProfileCreateFormInputValues {
   customerId?: string;

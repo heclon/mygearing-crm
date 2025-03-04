@@ -15,6 +15,7 @@ export const createAccount = /* GraphQL */ `mutation CreateAccount(
   createAccount(condition: $condition, input: $input) {
     abn
     accountId
+    accountType
     agencies {
       nextToken
       __typename
@@ -47,7 +48,6 @@ export const createAccount = /* GraphQL */ `mutation CreateAccount(
     }
     phone
     remainingCredits
-    type
     updatedAt
     users {
       nextToken
@@ -69,6 +69,7 @@ export const createAgency = /* GraphQL */ `mutation CreateAgency(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -76,11 +77,11 @@ export const createAgency = /* GraphQL */ `mutation CreateAgency(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
     accountId
+    accountType
     address
     agencyId
     agents {
@@ -111,6 +112,7 @@ export const createAgent = /* GraphQL */ `mutation CreateAgent(
     agency {
       abn
       accountId
+      accountType
       address
       agencyId
       createdAt
@@ -316,6 +318,7 @@ export const createCustomer = /* GraphQL */ `mutation CreateCustomer(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -323,7 +326,6 @@ export const createCustomer = /* GraphQL */ `mutation CreateCustomer(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -372,7 +374,7 @@ export const createDeveloper = /* GraphQL */ `mutation CreateDeveloper(
   $input: CreateDeveloperInput!
 ) {
   createDeveloper(condition: $condition, input: $input) {
-    account
+    accountId
     createdAt
     developerId
     email
@@ -383,6 +385,7 @@ export const createDeveloper = /* GraphQL */ `mutation CreateDeveloper(
       __typename
     }
     updatedAt
+    website
     __typename
   }
 }
@@ -526,6 +529,7 @@ export const createLegalEntity = /* GraphQL */ `mutation CreateLegalEntity(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -533,7 +537,6 @@ export const createLegalEntity = /* GraphQL */ `mutation CreateLegalEntity(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -698,6 +701,7 @@ export const createPaymentHistory = /* GraphQL */ `mutation CreatePaymentHistory
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -705,7 +709,6 @@ export const createPaymentHistory = /* GraphQL */ `mutation CreatePaymentHistory
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -736,13 +739,14 @@ export const createProject = /* GraphQL */ `mutation CreateProject(
     createdAt
     developerId
     developers {
-      account
+      accountId
       createdAt
       developerId
       email
       name
       phone
       updatedAt
+      website
       __typename
     }
     name
@@ -1136,6 +1140,7 @@ export const createUser = /* GraphQL */ `mutation CreateUser(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1143,7 +1148,6 @@ export const createUser = /* GraphQL */ `mutation CreateUser(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -1171,6 +1175,7 @@ export const deleteAccount = /* GraphQL */ `mutation DeleteAccount(
   deleteAccount(condition: $condition, input: $input) {
     abn
     accountId
+    accountType
     agencies {
       nextToken
       __typename
@@ -1203,7 +1208,6 @@ export const deleteAccount = /* GraphQL */ `mutation DeleteAccount(
     }
     phone
     remainingCredits
-    type
     updatedAt
     users {
       nextToken
@@ -1225,6 +1229,7 @@ export const deleteAgency = /* GraphQL */ `mutation DeleteAgency(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1232,11 +1237,11 @@ export const deleteAgency = /* GraphQL */ `mutation DeleteAgency(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
     accountId
+    accountType
     address
     agencyId
     agents {
@@ -1267,6 +1272,7 @@ export const deleteAgent = /* GraphQL */ `mutation DeleteAgent(
     agency {
       abn
       accountId
+      accountType
       address
       agencyId
       createdAt
@@ -1472,6 +1478,7 @@ export const deleteCustomer = /* GraphQL */ `mutation DeleteCustomer(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1479,7 +1486,6 @@ export const deleteCustomer = /* GraphQL */ `mutation DeleteCustomer(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -1528,7 +1534,7 @@ export const deleteDeveloper = /* GraphQL */ `mutation DeleteDeveloper(
   $input: DeleteDeveloperInput!
 ) {
   deleteDeveloper(condition: $condition, input: $input) {
-    account
+    accountId
     createdAt
     developerId
     email
@@ -1539,6 +1545,7 @@ export const deleteDeveloper = /* GraphQL */ `mutation DeleteDeveloper(
       __typename
     }
     updatedAt
+    website
     __typename
   }
 }
@@ -1682,6 +1689,7 @@ export const deleteLegalEntity = /* GraphQL */ `mutation DeleteLegalEntity(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1689,7 +1697,6 @@ export const deleteLegalEntity = /* GraphQL */ `mutation DeleteLegalEntity(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -1854,6 +1861,7 @@ export const deletePaymentHistory = /* GraphQL */ `mutation DeletePaymentHistory
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -1861,7 +1869,6 @@ export const deletePaymentHistory = /* GraphQL */ `mutation DeletePaymentHistory
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -1892,13 +1899,14 @@ export const deleteProject = /* GraphQL */ `mutation DeleteProject(
     createdAt
     developerId
     developers {
-      account
+      accountId
       createdAt
       developerId
       email
       name
       phone
       updatedAt
+      website
       __typename
     }
     name
@@ -2292,6 +2300,7 @@ export const deleteUser = /* GraphQL */ `mutation DeleteUser(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -2299,7 +2308,6 @@ export const deleteUser = /* GraphQL */ `mutation DeleteUser(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -2327,6 +2335,7 @@ export const updateAccount = /* GraphQL */ `mutation UpdateAccount(
   updateAccount(condition: $condition, input: $input) {
     abn
     accountId
+    accountType
     agencies {
       nextToken
       __typename
@@ -2359,7 +2368,6 @@ export const updateAccount = /* GraphQL */ `mutation UpdateAccount(
     }
     phone
     remainingCredits
-    type
     updatedAt
     users {
       nextToken
@@ -2381,6 +2389,7 @@ export const updateAgency = /* GraphQL */ `mutation UpdateAgency(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -2388,11 +2397,11 @@ export const updateAgency = /* GraphQL */ `mutation UpdateAgency(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
     accountId
+    accountType
     address
     agencyId
     agents {
@@ -2423,6 +2432,7 @@ export const updateAgent = /* GraphQL */ `mutation UpdateAgent(
     agency {
       abn
       accountId
+      accountType
       address
       agencyId
       createdAt
@@ -2628,6 +2638,7 @@ export const updateCustomer = /* GraphQL */ `mutation UpdateCustomer(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -2635,7 +2646,6 @@ export const updateCustomer = /* GraphQL */ `mutation UpdateCustomer(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -2684,7 +2694,7 @@ export const updateDeveloper = /* GraphQL */ `mutation UpdateDeveloper(
   $input: UpdateDeveloperInput!
 ) {
   updateDeveloper(condition: $condition, input: $input) {
-    account
+    accountId
     createdAt
     developerId
     email
@@ -2695,6 +2705,7 @@ export const updateDeveloper = /* GraphQL */ `mutation UpdateDeveloper(
       __typename
     }
     updatedAt
+    website
     __typename
   }
 }
@@ -2838,6 +2849,7 @@ export const updateLegalEntity = /* GraphQL */ `mutation UpdateLegalEntity(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -2845,7 +2857,6 @@ export const updateLegalEntity = /* GraphQL */ `mutation UpdateLegalEntity(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -3010,6 +3021,7 @@ export const updatePaymentHistory = /* GraphQL */ `mutation UpdatePaymentHistory
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -3017,7 +3029,6 @@ export const updatePaymentHistory = /* GraphQL */ `mutation UpdatePaymentHistory
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }
@@ -3048,13 +3059,14 @@ export const updateProject = /* GraphQL */ `mutation UpdateProject(
     createdAt
     developerId
     developers {
-      account
+      accountId
       createdAt
       developerId
       email
       name
       phone
       updatedAt
+      website
       __typename
     }
     name
@@ -3448,6 +3460,7 @@ export const updateUser = /* GraphQL */ `mutation UpdateUser(
     account {
       abn
       accountId
+      accountType
       createdAt
       email
       membershipId
@@ -3455,7 +3468,6 @@ export const updateUser = /* GraphQL */ `mutation UpdateUser(
       name
       phone
       remainingCredits
-      type
       updatedAt
       __typename
     }

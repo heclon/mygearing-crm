@@ -10,6 +10,8 @@ import { SeverityType } from "@/components/Toast/Basic";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
+import { InputNumber } from "primereact/inputnumber";
+import { Dropdown } from "primereact/dropdown";
 
 const client = generateClient<Schema>();
 
@@ -59,15 +61,15 @@ const PropertyDataTable: React.FC<PropertyDataTableProps> = ({
         propertyId: newData.propertyId,
         type: newData.type,
         address: newData.address,
-        bedrooms: newData.bedrooms,
-        bathrooms: newData.bathrooms,
-        parking: newData.parking,
-        garage: newData.garage,
+        bedrooms: newData.bedrooms || 0,
+        bathrooms: newData.bathrooms || 0,
+        parking: newData.parking || 0,
+        garage: newData.garage || 0,
         balcony: newData.balcony,
         airCon: newData.airCon,
         openLiving: newData.openLiving,
-        value: newData.value,
-        sizeSquareMeters: newData.sizeSquareMeters,
+        value: newData.value || 0,
+        sizeSquareMeters: newData.sizeSquareMeters || 0,
         projectId: newData.projectId,
       };
 
@@ -104,6 +106,42 @@ const PropertyDataTable: React.FC<PropertyDataTableProps> = ({
           options.editorCallback!(e.target.value)
         }
       />
+    );
+  };
+
+  const numberEditor = (options: ColumnEditorOptions, field: string) => {
+    return (
+      <InputNumber
+        value={options.rowData[field]}
+        onValueChange={(e) => {
+          const intValue = Math.round(e.value ?? 0);
+          options.editorCallback?.(intValue);
+        }}
+        mode="decimal"
+        useGrouping={false}
+        minFractionDigits={0}
+        maxFractionDigits={0}
+      />
+    );
+  };
+
+  const typeEditor = (options: ColumnEditorOptions) => {
+    const propertyTypeOptions = [
+      { label: "House", value: "House" },
+      { label: "Apartment", value: "Apartment" },
+      { label: "Commercial", value: "Commercial" },
+    ];
+
+    return (
+      <div className="flex justify-center">
+        <Dropdown
+          value={options.value}
+          options={propertyTypeOptions}
+          onChange={(e) => options.editorCallback!(e.value)}
+          placeholder="Select Type"
+          className="w-full"
+        />
+      </div>
     );
   };
 
@@ -184,7 +222,7 @@ const PropertyDataTable: React.FC<PropertyDataTableProps> = ({
               field="type"
               header="Type"
               sortable
-              editor={(options) => textEditor(options)}
+              editor={(options) => typeEditor(options)}
             />
             <Column
               field="address"
@@ -197,25 +235,25 @@ const PropertyDataTable: React.FC<PropertyDataTableProps> = ({
               header="Value"
               sortable
               body={priceBodyTemplate}
-              editor={(options) => textEditor(options)}
+              editor={(options) => numberEditor(options, "value")}
             />
             <Column
               field="bedrooms"
               header="Beds"
               sortable
-              editor={(options) => textEditor(options)}
+              editor={(options) => numberEditor(options, "bedrooms")}
             />
             <Column
               field="bathrooms"
               header="Baths"
               sortable
-              editor={(options) => textEditor(options)}
+              editor={(options) => numberEditor(options, "bathrooms")}
             />
             <Column
               field="sizeSquareMeters"
               header="Size (m²)"
               sortable
-              editor={(options) => textEditor(options)}
+              editor={(options) => numberEditor(options, "sizeSquareMeters")}
             />
             <Column
               rowEditor

@@ -35,7 +35,7 @@ const validateField = (fieldName: string, value: any) => {
 
 const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
   onSubmit,
-  isLoading = false,
+  isLoading,
 }) => {
   const [formValues, setFormValues] = useState<DeveloperCreateFormInputValues>({
     developerId: "",
@@ -55,18 +55,6 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
   });
 
   const formRef = useRef<HTMLFormElement>(null);
-
-  const handleBlur = (field: string) => {
-    setTouched({ ...touched, [field]: true });
-  };
-
-  const getInputClassName = (field: string) => {
-    return `w-full rounded border-[1.5px] border-stroke bg-transparent py-3 px-5 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary ${
-      touched[field as keyof typeof touched] && errors[field]
-        ? "border-danger"
-        : "border-stroke"
-    }`;
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,12 +99,30 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
         website: false,
       });
       setErrors({});
+      formRef.current?.reset();
     } catch (error) {
       console.error("Error submitting form:", error);
     } finally {
       setLoading(false);
     }
   };
+
+  const handleBlur = (fieldName: string) => {
+    setTouched((prev) => ({
+      ...prev,
+      [fieldName]: true,
+    }));
+  };
+
+  const getInputClassName = (fieldName: string) => `
+  w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition
+  ${
+    touched[fieldName as keyof typeof touched] &&
+    errors[fieldName as keyof typeof errors]
+      ? "border-danger focus:border-danger active:border-danger"
+      : "border-stroke focus:border-primary active:border-primary dark:border-form-strokedark dark:focus:border-primary"
+  }
+`;
 
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
@@ -126,30 +132,42 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
         </h3>
       </div>
       {isLoading ? (
-        <div className="flex h-60 items-center justify-center">
-          <Loader />
-        </div>
+        <Loader />
       ) : (
         <form onSubmit={handleSubmit} ref={formRef} className="p-6.5">
-          <div className="mb-4.5">
-            <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-              Company Name <span className="text-danger">*</span>
-            </label>
-            <InputText
-              value={formValues.name}
-              onChange={(e) => {
-                setFormValues({ ...formValues, name: e.target.value });
-                setErrors({
-                  ...errors,
-                  name: validateField("name", e.target.value),
-                });
-              }}
-              onBlur={() => handleBlur("name")}
-              className={getInputClassName("name")}
-            />
-            {touched.name && errors.name && (
-              <span className="text-sm text-danger">{errors.name}</span>
-            )}
+          <div className="mb-4.5 grid grid-cols-2 gap-6">
+            <div>
+              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                Company Name <span className="text-danger">*</span>
+              </label>
+              <InputText
+                value={formValues.name}
+                onChange={(e) => {
+                  setFormValues({ ...formValues, name: e.target.value });
+                  setErrors({
+                    ...errors,
+                    name: validateField("name", e.target.value),
+                  });
+                }}
+                onBlur={() => handleBlur("name")}
+                className={getInputClassName("name")}
+              />
+              {touched.name && errors.name && (
+                <span className="text-sm text-danger">{errors.name}</span>
+              )}
+            </div>
+            <div>
+              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                Website
+              </label>
+              <InputText
+                value={formValues.website}
+                onChange={(e) => {
+                  setFormValues({ ...formValues, website: e.target.value });
+                }}
+                className={getInputClassName("website")}
+              />
+            </div>
           </div>
 
           <div className="mb-4.5 grid grid-cols-2 gap-6">
@@ -193,21 +211,6 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
               {touched.phone && errors.phone && (
                 <span className="text-sm text-danger">{errors.phone}</span>
               )}
-            </div>
-          </div>
-
-          <div className="mb-4.5 grid grid-cols-2 gap-6">
-            <div>
-              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Website
-              </label>
-              <InputText
-                value={formValues.website}
-                onChange={(e) => {
-                  setFormValues({ ...formValues, website: e.target.value });
-                }}
-                className={getInputClassName("website")}
-              />
             </div>
           </div>
 
