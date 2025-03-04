@@ -21,25 +21,24 @@ const client = generateClient<Schema>();
 
 const AccountPage = () => {
   const [accounts, setAccounts] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true); // Set initially to true
+  const [isLoading, setIsLoading] = useState(true);
   const toastRef = useRef<Toast>(null);
   const [subscription, setSubscription] = useState<any>(null);
 
   function listAccounts() {
-    // Clean up previous subscription if exists
     if (subscription) {
       subscription.unsubscribe();
     }
 
-    setIsLoading(true); // Set loading to true when fetching data
+    setIsLoading(true);
     const newSubscription = client.models.Account.observeQuery().subscribe({
       next: (data: { items: any }) => {
         setAccounts([...data.items]);
-        setIsLoading(false); // Set loading to false when data is loaded
+        setIsLoading(false);
       },
       error: (error) => {
         console.error("Error fetching accounts:", error);
-        setIsLoading(false); // Also set loading to false on error
+        setIsLoading(false);
       },
     });
 
@@ -50,7 +49,6 @@ const AccountPage = () => {
     console.log("Account page mounted, fetching accounts...");
     listAccounts();
 
-    // Cleanup subscription on unmount
     return () => {
       if (subscription) {
         subscription.unsubscribe();
@@ -58,7 +56,6 @@ const AccountPage = () => {
     };
   }, []);
 
-  // Function to show toast using the ref
   const showToast = (
     severity: SeverityType,
     summary: string,
@@ -82,7 +79,6 @@ const AccountPage = () => {
     console.log("Creating account with data:", formData);
     setIsLoading(true);
     try {
-      // Map frontend type values to the correct enum values expected by the API
       let accountType;
       switch (formData.type) {
         case "Individual":
@@ -124,7 +120,6 @@ const AccountPage = () => {
         return;
       }
 
-      // Show success toast
       showToast(
         SeverityType.SUCCESS,
         "Success",
