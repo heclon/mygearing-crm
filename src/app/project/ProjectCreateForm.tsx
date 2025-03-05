@@ -2,11 +2,13 @@
 import React, { useState, useRef } from "react";
 import Loader from "@/components/common/Loader";
 import { InputText } from "primereact/inputtext";
+import { InputNumber } from "primereact/inputnumber";
 
 export interface ProjectCreateFormInputValues {
   projectId?: string;
   name: string;
   address?: string;
+  units?: number;
   developerId?: string;
 }
 
@@ -24,7 +26,8 @@ const ProjectCreateForm: React.FC<ProjectCreateFormProps> = ({
     projectId: "",
     name: "",
     address: "",
-    // developerId: "123",
+    units: 0,
+    developerId: "123",
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -36,18 +39,23 @@ const ProjectCreateForm: React.FC<ProjectCreateFormProps> = ({
     setLoading(false);
   };
 
-  const fieldStyle = {
-    backgroundColor: "#F9FAFB",
-    borderRadius: "0.5rem",
-    padding: "0.75rem",
-    border: "1px solid #E5E7EB",
-    boxShadow: "0 1px 2px rgba(0, 0, 0, 0.05)",
+  const validateField = (fieldName: string, value: any) => {
+    switch (fieldName) {
+      case "number":
+        return !value ? "Units is required" : "";
+      case "address":
+        return !value ? "Address is required" : "";
+      case "value":
+        return value === undefined || value < 0 ? "Value is required" : "";
+      default:
+        return "";
+    }
   };
 
   return (
     <div className="rounded-sm border border-stroke bg-white px-5 pb-2.5 pt-6 shadow-default dark:border-strokedark dark:bg-boxdark sm:px-7.5 xl:pb-1">
       <h4 className="mb-6 text-xl font-semibold text-black dark:text-white">
-        Create New Project
+        Create New Real Estate Project
       </h4>
 
       {isLoading ? (
@@ -85,6 +93,25 @@ const ProjectCreateForm: React.FC<ProjectCreateFormProps> = ({
                   setFormValues({ ...formValues, address: e.target.value });
                 }}
                 placeholder="Address"
+                required
+                className="w-full"
+                style={{ width: "100%" }}
+              />
+            </div>
+          </div>
+
+          <div className="mb-6 grid grid-cols-2 gap-4">
+            <div className="col-span-1">
+              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                Units <span className="text-red-500">*</span>
+              </label>
+
+              <InputNumber
+                value={formValues.units}
+                onValueChange={(e) =>
+                  setFormValues({ ...formValues, units: e.value || 0 })
+                }
+                placeholder="Units"
                 required
                 className="w-full"
                 style={{ width: "100%" }}

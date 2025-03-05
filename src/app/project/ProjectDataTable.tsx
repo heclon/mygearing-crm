@@ -8,6 +8,7 @@ import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
 import { SeverityType } from "@/components/Toast/Basic";
 import { IconField } from "primereact/iconfield";
+import { InputNumber } from "primereact/inputnumber";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
 import { Dropdown } from "primereact/dropdown";
@@ -139,6 +140,22 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
     );
   };
 
+  const numberEditor = (options: ColumnEditorOptions, field: string) => {
+    return (
+      <InputNumber
+        value={options.rowData[field]}
+        onValueChange={(e) => {
+          const intValue = Math.round(e.value ?? 0);
+          options.editorCallback?.(intValue);
+        }}
+        mode="decimal"
+        useGrouping={false}
+        minFractionDigits={0}
+        maxFractionDigits={0}
+      />
+    );
+  };
+
   const header = renderHeader();
 
   return (
@@ -190,6 +207,12 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
               header="Developer ID"
               sortable
               editor={(options) => textEditor(options)}
+            />
+            <Column
+              field="units"
+              header="Units"
+              sortable
+              editor={(options) => numberEditor(options, "units")}
             />
             <Column
               rowEditor

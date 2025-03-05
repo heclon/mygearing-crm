@@ -187,6 +187,7 @@ export const getAssignment = /* GraphQL */ `query GetAssignment($assignmentId: I
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -677,6 +678,7 @@ export const getProject = /* GraphQL */ `query GetProject($projectId: ID!) {
       nextToken
       __typename
     }
+    units
     updatedAt
     __typename
   }
@@ -711,6 +713,7 @@ export const getProperty = /* GraphQL */ `query GetProperty($propertyId: ID!) {
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -1667,6 +1670,7 @@ export const listProjects = /* GraphQL */ `query ListProjects(
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }

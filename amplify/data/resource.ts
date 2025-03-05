@@ -91,6 +91,7 @@ const schema = a.schema({
       projectId: a.id().required(),
       name: a.string().required(),
       address: a.string().required(),
+      units: a.integer(),
       developerId: a.id(),
       developers: a.belongsTo("Developer", "developerId"),
       assignments: a.hasMany("Assignment", "projectId"),

@@ -165,7 +165,7 @@ const menuGroups = [
       },
       {
         icon: <SaleTag01Icon size={24} color={"white"} />,
-        label: "Project",
+        label: "Real estate project",
         route: "/project",
       },
     ],

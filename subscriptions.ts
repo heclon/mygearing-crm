@@ -201,6 +201,7 @@ export const onCreateAssignment = /* GraphQL */ `subscription OnCreateAssignment
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -713,6 +714,7 @@ export const onCreateProject = /* GraphQL */ `subscription OnCreateProject($filt
       nextToken
       __typename
     }
+    units
     updatedAt
     __typename
   }
@@ -747,6 +749,7 @@ export const onCreateProperty = /* GraphQL */ `subscription OnCreateProperty($fi
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -1301,6 +1304,7 @@ export const onDeleteAssignment = /* GraphQL */ `subscription OnDeleteAssignment
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -1813,6 +1817,7 @@ export const onDeleteProject = /* GraphQL */ `subscription OnDeleteProject($filt
       nextToken
       __typename
     }
+    units
     updatedAt
     __typename
   }
@@ -1847,6 +1852,7 @@ export const onDeleteProperty = /* GraphQL */ `subscription OnDeleteProperty($fi
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -2401,6 +2407,7 @@ export const onUpdateAssignment = /* GraphQL */ `subscription OnUpdateAssignment
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -2913,6 +2920,7 @@ export const onUpdateProject = /* GraphQL */ `subscription OnUpdateProject($filt
       nextToken
       __typename
     }
+    units
     updatedAt
     __typename
   }
@@ -2947,6 +2955,7 @@ export const onUpdateProperty = /* GraphQL */ `subscription OnUpdateProperty($fi
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }

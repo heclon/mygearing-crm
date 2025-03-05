@@ -79,28 +79,11 @@ const ProjectPage = () => {
     console.log("Creating Project with data:", formData);
     setIsLoading(true);
     try {
-      let ProjectType;
-      switch (formData.type) {
-        case "Individual":
-          ProjectType = "INDIVIDUAL";
-          break;
-        case "Company":
-          ProjectType = "COMPANY";
-          break;
-        case "Trust":
-          ProjectType = "TRUST";
-          break;
-        case "SMSF":
-          ProjectType = "SMSF";
-          break;
-        default:
-          ProjectType = "INDIVIDUAL";
-      }
-
       const result = await client.models.Project.create({
         projectId: uuidv4(),
         name: formData.name,
         address: formData.address,
+        units: formData.units,
         developerId: formData.developerId || "123",
         // assignments: [],
         // properties: [],
