@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, useRef, useEffect } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
-import Breadcrumb from "@/components/Breadcrumbs/Breadcrumb";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
 import DeveloperCreateForm from "./DeveloperCreateForm";
@@ -13,6 +12,7 @@ import DeveloperDataTable from "./DeveloperDataTable";
 import { PrimeReactProvider } from "primereact/api";
 import Tailwind from "primereact/passthrough/tailwind";
 import Basic, { SeverityType } from "@/components/Toast/Basic";
+import Loader from "@/components/common/Loader";
 
 Amplify.configure(outputs);
 
@@ -44,7 +44,7 @@ const DeveloperPage = () => {
   }
 
   useEffect(() => {
-    console.log("Developers page mounted, fetching developers...");
+    // console.log("Developers page mounted, fetching developers...");
     listDevelopers();
   }, []);
 
@@ -120,13 +120,19 @@ const DeveloperPage = () => {
                   onSubmit={handleCreateDeveloper}
                   isLoading={isLoading}
                 />
-                <DeveloperDataTable
-                  developers={developers}
-                  loading={false}
-                  setToastMessage={setToastMessage}
-                  setToastSeverity={setToastSeverity}
-                  setShowToast={setShowToastMessage}
-                />
+                {isLoading ? (
+                  <div className="rounded-sm border border-stroke bg-white p-10 shadow-default dark:border-strokedark dark:bg-boxdark">
+                    <Loader />
+                  </div>
+                ) : (
+                  <DeveloperDataTable
+                    developers={developers}
+                    loading={false}
+                    setToastMessage={setToastMessage}
+                    setToastSeverity={setToastSeverity}
+                    setShowToast={setShowToastMessage}
+                  />
+                )}
               </div>
             </PrimeReactProvider>
           </DefaultLayout>

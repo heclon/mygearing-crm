@@ -2,6 +2,8 @@
 import React, { useState, useRef } from "react";
 import Loader from "@/components/common/Loader";
 import { InputText } from "primereact/inputtext";
+import { IconField } from "primereact/iconfield";
+import { InputIcon } from "primereact/inputicon";
 
 export interface DeveloperCreateFormInputValues {
   developerId?: string;
@@ -31,6 +33,18 @@ const validateField = (fieldName: string, value: any) => {
     default:
       return "";
   }
+};
+
+const validateWebsite = (website: string): boolean => {
+  if (!website) return true; // Empty websites are valid (optional field)
+
+  // Simple URL validation pattern that requires http:// or https://
+  const urlPattern = /^(https?:\/\/)(www\.)?[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+/;
+  return urlPattern.test(website);
+};
+
+const validatePhone = (phone: string): boolean => {
+  return /^[0-9]*$/.test(phone);
 };
 
 const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
@@ -79,6 +93,27 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length > 0) {
+      return;
+    }
+
+    // Auto-prefix website with https:// if missing and not empty
+    let websiteValue = formValues.website;
+    if (websiteValue && !websiteValue.match(/^https?:\/\//)) {
+      websiteValue = "https://" + websiteValue;
+      setFormValues({ ...formValues, website: websiteValue });
+    }
+
+    // Validate website
+    const isWebsiteValid = validateWebsite(websiteValue || "");
+    if (!isWebsiteValid) {
+      setErrors({ ...errors, website: "Please enter a valid website URL" });
+      return;
+    }
+
+    // Validate phone
+    const isPhoneValid = validatePhone(formValues.phone || "");
+    if (!isPhoneValid) {
+      setErrors({ ...errors, phone: "Please enter a valid phone number" });
       return;
     }
 
@@ -160,13 +195,26 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                 Website
               </label>
-              <InputText
-                value={formValues.website}
-                onChange={(e) => {
-                  setFormValues({ ...formValues, website: e.target.value });
-                }}
-                className={getInputClassName("website")}
-              />
+              <IconField iconPosition="right" className="w-full">
+                <InputText
+                  type="text"
+                  value={formValues.website || ""}
+                  onChange={(e) => {
+                    setFormValues({ ...formValues, website: e.target.value });
+                  }}
+                  onBlur={() => handleBlur("website")}
+                  className={`w-full ${!validateWebsite(formValues.website || "") ? "p-invalid" : ""}`}
+                  placeholder="https://example.com"
+                />
+                <InputIcon
+                  className={`${!validateWebsite(formValues.website || "") ? "pi pi-exclamation-circle text-red-500" : ""}`}
+                />
+              </IconField>
+              {formValues.website && !validateWebsite(formValues.website) && (
+                <span className="text-sm  text-danger">
+                  Website must start with http:// or https:// and be a valid URL
+                </span>
+              )}
             </div>
           </div>
 
@@ -196,21 +244,23 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                 Phone <span className="text-danger">*</span>
               </label>
-              <InputText
-                value={formValues.phone}
-                onChange={(e) => {
-                  setFormValues({ ...formValues, phone: e.target.value });
-                  setErrors({
-                    ...errors,
-                    phone: validateField("phone", e.target.value),
-                  });
-                }}
-                onBlur={() => handleBlur("phone")}
-                className={getInputClassName("phone")}
-              />
-              {touched.phone && errors.phone && (
-                <span className="text-sm text-danger">{errors.phone}</span>
-              )}
+              <IconField iconPosition="right" className="w-full">
+                <InputText
+                  type="text"
+                  value={formValues.phone || ""}
+                  onChange={(e) => {
+                    // Only allow numeric characters
+                    const numericValue = e.target.value.replace(/[^0-9]/g, "");
+                    setFormValues({ ...formValues, phone: numericValue });
+                  }}
+                  onBlur={() => handleBlur("phone")}
+                  className={`w-full ${!validatePhone(formValues.phone || "") ? "p-invalid" : ""}`}
+                  placeholder="Enter phone number"
+                />
+                <InputIcon
+                  className={`${!validatePhone(formValues.phone || "") ? "pi pi-exclamation-circle text-red-500" : ""}`}
+                />
+              </IconField>
             </div>
           </div>
 

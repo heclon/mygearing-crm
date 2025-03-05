@@ -20,27 +20,27 @@ const client = generateClient<Schema>();
 
 const AgencyPage = () => {
   const [agencies, setAgencies] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true); // Set initially to true
+  const [isLoading, setIsLoading] = useState(true);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
 
   function listAgencies() {
-    setIsLoading(true); // Set loading to true when fetching data
+    setIsLoading(true);
     client.models.Agency.observeQuery().subscribe({
       next: (data: { items: any }) => {
         setAgencies([...data.items]);
-        setIsLoading(false); // Set loading to false when data is loaded
+        setIsLoading(false);
       },
       error: (error) => {
         console.error("Error fetching agencies:", error);
-        setIsLoading(false); // Also set loading to false on error
+        setIsLoading(false);
       },
     });
   }
 
   useEffect(() => {
-    console.log("Agency page mounted, fetching agencies...");
+    // console.log("Agency page mounted, fetching agencies...");
     listAgencies();
   }, []);
 
