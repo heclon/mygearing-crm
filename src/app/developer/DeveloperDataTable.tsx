@@ -122,8 +122,8 @@ export default function DeveloperDataTable({
       setTimeout(() => {
         setToastMessage("Developer updated successfully!");
         setToastSeverity(SeverityType.SUCCESS);
+        setShowToast(true);
       }, 100);
-      setShowToast(true);
     } catch (error) {
       console.error("Error in onRowEditComplete:", error);
       setShowToast(false);
@@ -131,8 +131,8 @@ export default function DeveloperDataTable({
       setTimeout(() => {
         setToastMessage("Error updating Developer");
         setToastSeverity(SeverityType.ERROR);
+        setShowToast(true);
       }, 100);
-      setShowToast(true);
     }
   };
 

@@ -71,10 +71,25 @@ const AgencyDataTable: React.FC<AgencyDataTableProps> = ({
     );
   };
 
+  const validateEmail = (email: string): boolean => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
+
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!agencies) return;
 
     let { newData, index } = e;
+
+    // Validate email before saving
+    const isEmailValid = validateEmail(newData.email);
+
+    if (!isEmailValid) {
+      setToastMessage("Invalid email format");
+      setToastSeverity(SeverityType.ERROR);
+      setShowToast(false); // Reset first
+      setTimeout(() => setShowToast(true), 0); // Then show
+      return;
+    }
 
     try {
       const agencyToUpdate = {
@@ -137,6 +152,26 @@ const AgencyDataTable: React.FC<AgencyDataTableProps> = ({
     );
   };
 
+  const emailEditor = (options: ColumnEditorOptions) => {
+    const isValid = !options.value || validateEmail(options.value);
+
+    return (
+      <IconField iconPosition="right" className="w-full">
+        <InputText
+          type="text"
+          value={options.value || ""}
+          onChange={(e) => {
+            options.editorCallback!(e.target.value);
+          }}
+          className={`w-full ${!isValid ? "p-invalid" : ""}`}
+        />
+        <InputIcon
+          className={`${!isValid ? "pi pi-exclamation-circle text-red-500" : ""}`}
+        />
+      </IconField>
+    );
+  };
+
   const isBranchEditor = (options: ColumnEditorOptions) => {
     return (
       <Checkbox
@@ -192,7 +227,7 @@ const AgencyDataTable: React.FC<AgencyDataTableProps> = ({
               header="Email"
               sortable
               style={{ width: "20%" }}
-              editor={(options) => textEditor(options)}
+              editor={(options) => emailEditor(options)}
             />
             <Column
               field="abn"
