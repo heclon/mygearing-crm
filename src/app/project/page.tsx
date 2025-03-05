@@ -101,7 +101,7 @@ const ProjectPage = () => {
         projectId: uuidv4(),
         name: formData.name,
         address: formData.address,
-        developerId: formData.developerId,
+        developerId: formData.developerId || "123",
         // assignments: [],
         // properties: [],
       });

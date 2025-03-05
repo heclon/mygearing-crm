@@ -180,44 +180,14 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
               editor={(options) => textEditor(options)}
             />
             <Column
-              field="accountType"
-              header="Project Type"
-              sortable
-              editor={(options) => accountTypeEditor(options)}
-              body={(rowData) => {
-                const mapping = {
-                  INDIVIDUAL: "Individual",
-                  COMPANY: "Company",
-                  TRUST: "Trust",
-                  SMSF: "SMSF",
-                };
-                return (
-                  mapping[rowData.accountType as keyof typeof mapping] ||
-                  rowData.accountType
-                );
-              }}
-            />
-            <Column
-              field="email"
-              header="Email"
+              field="address"
+              header="address"
               sortable
               editor={(options) => textEditor(options)}
             />
             <Column
-              field="phone"
-              header="Phone"
-              sortable
-              editor={(options) => textEditor(options)}
-            />
-            <Column
-              field="mobile"
-              header="Mobile"
-              sortable
-              editor={(options) => textEditor(options)}
-            />
-            <Column
-              field="abn"
-              header="ABN"
+              field="developerId"
+              header="Developer ID"
               sortable
               editor={(options) => textEditor(options)}
             />

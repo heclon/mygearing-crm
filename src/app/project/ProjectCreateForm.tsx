@@ -24,7 +24,7 @@ const ProjectCreateForm: React.FC<ProjectCreateFormProps> = ({
     projectId: "",
     name: "",
     address: "",
-    developerId: "",
+    // developerId: "123",
   });
 
   const handleSubmit = (e: React.FormEvent) => {
