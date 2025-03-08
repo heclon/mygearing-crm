@@ -27,6 +27,24 @@ interface AccountDataTableProps {
   showToast: (severity: SeverityType, summary: string, detail: string) => void;
 }
 
+interface DeveloperOption {
+  value: string;
+  label: string;
+}
+
+interface StatusOption {
+  value: string;
+  label: string;
+}
+
+const statusOptions: StatusOption[] = [
+  { value: "PLANNING", label: "Planning" },
+  { value: "UNDER_CONSTRUCTION", label: "Under Construction" },
+  { value: "COMPLETED", label: "Completed" },
+];
+
+const developerOptions: DeveloperOption[] = []; // Assuming developers is correctly formatted
+
 const AccountDataTable: React.FC<AccountDataTableProps> = ({
   projects,
   loading,
@@ -39,7 +57,7 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
     address: { value: null, matchMode: FilterMatchMode.CONTAINS },
   });
   const [globalFilterValue, setGlobalFilterValue] = useState("");
-  const [developers, setDevelopers] = useState([]);
+  const [developers, setDevelopers] = useState<DeveloperOption[]>([]);
   const [loadingDevelopers, setLoadingDevelopers] = useState(true);
 
   useEffect(() => {
@@ -54,7 +72,7 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
 
         const formattedDevelopers = data.map((dev) => ({
           value: dev.developerId,
-          label: dev.name,
+          label: dev.name ? dev.name : "Unknown Developer",
         }));
 
         setDevelopers(formattedDevelopers);
@@ -135,7 +153,11 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
         <Dropdown
           value={options.value}
           options={accountTypeOptions}
-          onChange={(e) => options.editorCallback!(e.value)}
+          onChange={(e) => {
+            if (options.editorCallback) {
+              options.editorCallback(e.value);
+            }
+          }}
           placeholder="Select Type"
           className="w-1/2"
         />
@@ -184,27 +206,38 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
     );
   };
 
-  const developerEditor = (options) => {
+  const developerEditor = (options: ColumnEditorOptions) => {
     const developerId = options.rowData ? options.rowData.developerId : "";
     return (
       <Dropdown
         value={developerId}
         options={developers}
-        onChange={(e) => options.editorCallback(e.value)}
+        onChange={(e) => {
+          if (options.editorCallback) {
+            options.editorCallback(e.value);
+          }
+        }}
         style={{ width: "100%" }}
         placeholder="Select a Developer"
+        showClear
       />
     );
   };
 
-  const statusEditor = (options) => {
+  const statusEditor = (options: ColumnEditorOptions) => {
+    const status = options.rowData ? options.rowData.status : "";
     return (
       <Dropdown
-        value={options.rowData.status}
+        value={status}
         options={statusOptions}
-        onChange={(e) => options.editorCallback(e.value)}
+        onChange={(e) => {
+          if (options.editorCallback) {
+            options.editorCallback(e.value);
+          }
+        }}
         style={{ width: "100%" }}
         placeholder="Select a Status"
+        showClear
       />
     );
   };
@@ -222,17 +255,21 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
       field: "developerId",
       header: "Developer",
       editor: developerEditor,
-      body: (rowData) =>
-        developerOptions.find((option) => option.value === rowData.developerId)
-          ?.label || "No Developer",
+      body: (rowData) => {
+        if (!rowData.developerId) return "No Developer";
+        const dev = developers.find((d) => d.value === rowData.developerId);
+        return dev ? dev.label : "Unknown Developer";
+      },
     },
     {
       field: "status",
       header: "Status",
       editor: statusEditor,
-      body: (rowData) =>
-        statusOptions.find((option) => option.value === rowData.status)
-          ?.label || "No Status",
+      body: (rowData) => {
+        if (!rowData.status) return "No Status";
+        const status = statusOptions.find((s) => s.value === rowData.status);
+        return status ? status.label : rowData.status;
+      },
     },
   ];
 
