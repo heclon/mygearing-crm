@@ -184,33 +184,57 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
     );
   };
 
-  const developerEditor = (options: ColumnEditorOptions) => {
-    const currentDeveloper =
-      developers.find((dev) => dev.value === options.value) || null;
-
+  const developerEditor = (options) => {
+    const developerId = options.rowData ? options.rowData.developerId : "";
     return (
       <Dropdown
-        value={currentDeveloper}
+        value={developerId}
         options={developers}
-        optionLabel="label"
+        onChange={(e) => options.editorCallback(e.value)}
+        style={{ width: "100%" }}
         placeholder="Select a Developer"
-        className="p-inputtext-sm w-full"
-        filter
-        filterBy="label"
-        onChange={(e) => {
-          options.editorCallback(e.value.value);
-        }}
-        loading={loadingDevelopers}
       />
     );
   };
-  const developerBodyTemplate = (rowData: { developerId: number }) => {
-    const developer = developers.find(
-      (dev: { value: number; label: string }) =>
-        dev.value === rowData.developerId,
+
+  const statusEditor = (options) => {
+    return (
+      <Dropdown
+        value={options.rowData.status}
+        options={statusOptions}
+        onChange={(e) => options.editorCallback(e.value)}
+        style={{ width: "100%" }}
+        placeholder="Select a Status"
+      />
     );
-    return developer ? developer.label : rowData.developerId.toString();
   };
+
+  const columns = [
+    {
+      field: "name",
+      header: "Project Name",
+    },
+    {
+      field: "address",
+      header: "Address",
+    },
+    {
+      field: "developerId",
+      header: "Developer",
+      editor: developerEditor,
+      body: (rowData) =>
+        developerOptions.find((option) => option.value === rowData.developerId)
+          ?.label || "No Developer",
+    },
+    {
+      field: "status",
+      header: "Status",
+      editor: statusEditor,
+      body: (rowData) =>
+        statusOptions.find((option) => option.value === rowData.status)
+          ?.label || "No Status",
+    },
+  ];
 
   const header = renderHeader();
 
@@ -261,15 +285,14 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
             <Column
               field="developerId"
               header="Developer"
-              body={developerBodyTemplate}
-              editor={(options) => developerEditor(options)}
+              body={developerEditor}
               sortable
             />
             <Column
-              field="units"
-              header="Units"
+              field="status"
+              header="Status"
               sortable
-              editor={(options) => numberEditor(options, "units")}
+              editor={(options) => statusEditor(options)}
             />
             <Column
               rowEditor
