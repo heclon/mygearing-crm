@@ -92,6 +92,7 @@ const schema = a.schema({
       name: a.string().required(),
       address: a.string().required(),
       units: a.integer(),
+      status: a.enum(["PLANNING", "UNDER_CONSTRUCTION", "COMPLETED"]),
       developerId: a.id(),
       developers: a.belongsTo("Developer", "developerId"),
       assignments: a.hasMany("Assignment", "projectId"),

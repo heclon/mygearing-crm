@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { FilterMatchMode } from "primereact/api";
@@ -39,6 +39,34 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
     address: { value: null, matchMode: FilterMatchMode.CONTAINS },
   });
   const [globalFilterValue, setGlobalFilterValue] = useState("");
+  const [developers, setDevelopers] = useState([]);
+  const [loadingDevelopers, setLoadingDevelopers] = useState(true);
+
+  useEffect(() => {
+    const fetchDevelopers = async () => {
+      setLoadingDevelopers(true);
+      try {
+        const { data, errors } = await client.models.Developer.list();
+        if (errors) {
+          console.error("Error fetching developers:", errors);
+          return;
+        }
+
+        const formattedDevelopers = data.map((dev) => ({
+          value: dev.developerId,
+          label: dev.name,
+        }));
+
+        setDevelopers(formattedDevelopers);
+      } catch (error) {
+        console.error("Error fetching developers:", error);
+      } finally {
+        setLoadingDevelopers(false);
+      }
+    };
+
+    fetchDevelopers();
+  }, []);
 
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!projects) return;
@@ -156,6 +184,34 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
     );
   };
 
+  const developerEditor = (options: ColumnEditorOptions) => {
+    const currentDeveloper =
+      developers.find((dev) => dev.value === options.value) || null;
+
+    return (
+      <Dropdown
+        value={currentDeveloper}
+        options={developers}
+        optionLabel="label"
+        placeholder="Select a Developer"
+        className="p-inputtext-sm w-full"
+        filter
+        filterBy="label"
+        onChange={(e) => {
+          options.editorCallback(e.value.value);
+        }}
+        loading={loadingDevelopers}
+      />
+    );
+  };
+  const developerBodyTemplate = (rowData: { developerId: number }) => {
+    const developer = developers.find(
+      (dev: { value: number; label: string }) =>
+        dev.value === rowData.developerId,
+    );
+    return developer ? developer.label : rowData.developerId.toString();
+  };
+
   const header = renderHeader();
 
   return (
@@ -204,9 +260,10 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
             />
             <Column
               field="developerId"
-              header="Developer ID"
+              header="Developer"
+              body={developerBodyTemplate}
+              editor={(options) => developerEditor(options)}
               sortable
-              editor={(options) => textEditor(options)}
             />
             <Column
               field="units"
