@@ -1,6 +1,7 @@
 import { type ClientSchema, a, defineData } from "@aws-amplify/backend";
 
 const schema = a.schema({
+  //ignore
   Todo: a
     .model({
       name: a.string(),
@@ -10,6 +11,9 @@ const schema = a.schema({
     })
     .authorization((allow) => [allow.owner()]),
 
+  //Manager can read, create and update agency for their account
+  //Admin can only read agency data for their account
+  //Admin can create, read and update agency data for all accounts
   Agency: a
     .model({
       agencyId: a.id().required(),
@@ -33,6 +37,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update agentt for their account
+  //Agent can only read agent data for their account
+  //Admin can create, read and update agent for all accounts
   Agent: a
     .model({
       agentId: a.id().required(),
@@ -53,6 +60,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update sales for their account
+  //Agent can only see their own sales data for their account
+  //Admin can create, read and update sales for all accounts
   Sale: a
     .model({
       saleId: a.id().required(),
@@ -70,6 +80,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can create, update and read developer data for their account
+  //Agent can only read developer data for their account
+  //Admin can create, update and read developer data for all accounts
   Developer: a
     .model({
       developerId: a.id().required(),
@@ -86,6 +99,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can create, update and read project data for their account
+  //Admin can create, update and read project data for all accounts
+  //Agent can only read project data for their account
   Project: a
     .model({
       projectId: a.id().required(),
@@ -104,6 +120,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can create and read assignment for their account
+  //Agent can read assignment for their account
+  //Admin can create, read and update assignment for all accounts
   Assignment: a
     .model({
       assignmentId: a.id().required(),
@@ -118,6 +137,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can create and read lender for their account
+  //Agent can read lender for their account
+  //Admin can create, read and update lender for all accounts
   Lender: a
     .model({
       lenderId: a.id().required(),
@@ -135,6 +157,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update customer data for their account
+  //Agent can read, create and update customer data for their account
+  //Admin can create, read and update customer data for all accounts
   Customer: a
     .model({
       customerId: a.id().required(),
@@ -155,6 +180,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update investment plan for their account
+  //Agent can read investment plan for their account
+  //Admin can create, read and update investment plan for all accounts
   InvestmentPlan: a
     .model({
       investmentPlanId: a.id().required(),
@@ -175,6 +203,7 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //ignore
   Comment: a
     .model({
       commentId: a.id().required(),
@@ -189,6 +218,10 @@ const schema = a.schema({
       allow.groups(["MANAGERS"]).to(["read", "create", "update"]),
       allow.groups(["ADMINISTRATORS"]),
     ]),
+
+  //Manager can read, create and update sop for their account
+  //Agent cannot access sop data
+  //Admin can create, read and update sop for all accounts
   Sop: a
     .model({
       sopId: a.id().required(),
@@ -205,6 +238,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update lead for their account
+  //Agent can read lead for their account
+  //Admin can create, read and update lead for all accounts
   Lead: a
     .model({
       leadId: a.id().required(),
@@ -221,6 +257,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update legal entity for their account
+  //Agent cannot access legal entity data
+  //Admin can create, read and update legal entity for all accounts
   LegalEntity: a
     .model({
       legalEntityId: a.id().required(),
@@ -242,6 +281,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update property for their account
+  //Agent can read and update property for their account
+  //Admin can create, read and update property data for all accounts
   Property: a
     .model({
       propertyId: a.id().required(),
@@ -271,6 +313,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update asset for their account
+  //Agent cannot access asset data
+  //Admin can create, read and update asset for all accounts
   Asset: a
     .model({
       assetId: a.id().required(),
@@ -288,6 +333,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update brokerage for their account
+  //Agent can read brokerage for their account
+  //Admin can create, read and update brokerage for all accounts
   Brokerage: a
     .model({
       brokerageId: a.id().required(),
@@ -305,6 +353,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update broker for their account
+  //Agent can read broker for their account
+  //Admin can create, read and update broker for all accounts
   Broker: a
     .model({
       brokerId: a.id().required(),
@@ -322,6 +373,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update property loan for their account
+  //Agent cannot access property loan data
+  //Admin can create, read and update property loan for all accounts
   PropertyLoan: a
     .model({
       propertyLoanId: a.id().required(),
@@ -335,7 +389,9 @@ const schema = a.schema({
       allow.groups(["MANAGERS", "AGENTS"]).to(["read", "create", "update"]),
       allow.groups(["ADMINISTRATORS"]),
     ]),
-
+  //Manager can read, create and update loan for their account
+  //Agent cannot access loan data
+  //Admin can create, read and update loan for all accounts
   Loan: a
     .model({
       loanId: a.id().required(),
@@ -359,6 +415,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update loan repayment for their account
+  //Agent cannot access loan repayment data
+  //Admin can create, read and update loan repayment for all accounts
   LoanRepayment: a
     .model({
       loanRepaymentId: a.id().required(),
@@ -375,6 +434,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update property report for their account
+  //Agent cannot access property report data
+  //Admin can create, read and update property report for all accounts
   PropertyReport: a
     .model({
       propertyReportId: a.id().required(),
@@ -394,6 +456,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update rental income for their account
+  //Agent cannot access rental income data
+  //Admin can create, read and update rental income for all accounts
   RentalIncome: a
     .model({
       rentalIncomeId: a.id().required(),
@@ -409,6 +474,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update rental expense for their account
+  //Agent cannot access rental expense data
+  //Admin can create, read and update rental expense for all accounts
   RentalExpense: a
     .model({
       rentalExpenseId: a.id().required(),
@@ -424,6 +492,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update total monthly payment for their account
+  //Agent cannot access total monthly payment data
+  //Admin can create, read and update total monthly payment for all accounts
   TotalMonthlyPayment: a
     .model({
       totalMonthlyPaymentId: a.id().required(),
@@ -439,6 +510,9 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update upfront cost for their account
+  //Agent cannot access upfront cost data
+  //Admin can create, read and update upfront cost for all accounts
   UpfrontCost: a
     .model({
       upfrontCostId: a.id().required(),
@@ -458,6 +532,10 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
+  //Manager can read, create and update account for their account with certain rules:  accountType read only,
+  //remainingCredits read only, membership data read only,  paymentHistory read only
+  //Agent cannot access account data
+  //Admin can create, read and update account for all accounts
   Account: a
     .model({
       accountId: a.id().required(),
@@ -479,6 +557,9 @@ const schema = a.schema({
     .identifier(["accountId"])
     .authorization((allow) => [allow.groups(["ADMINISTRATORS"])]),
 
+  //Manager can read, create and update user for their account
+  //Agent can read user for their account
+  //Admin can create, read and update user for all accounts
   User: a
     .model({
       userId: a.id().required(),
@@ -494,6 +575,9 @@ const schema = a.schema({
     .identifier(["userId"])
     .authorization((allow) => [allow.groups(["ADMINISTRATORS"])]),
 
+  //Manager can read and create payment history for their account
+  //Agent cannot access payment history data
+  //Admin can create, read and update payment history for all accounts
   PaymentHistory: a
     .model({
       paymentHistoryId: a.id().required(),
@@ -505,7 +589,9 @@ const schema = a.schema({
     })
     .identifier(["paymentHistoryId"])
     .authorization((allow) => [allow.groups(["ADMINISTRATORS"])]),
-
+  //Manager can only read membership data
+  //Agent cannot access membership data
+  //Admin can create, read and update membership for all accounts
   Membership: a
     .model({
       membershipId: a.id().required(),
