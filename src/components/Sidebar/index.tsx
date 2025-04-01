@@ -69,12 +69,12 @@ const menuGroups = [
       },
       {
         icon: <AiUserIcon size={24} color={"white"} />,
-        label: "Investor profile",
-        route: "/investor-profile",
+        label: "Investor",
+        route: "/investor",
       },
       {
         icon: <Home05Icon size={24} color={"white"} />,
-        label: "Property details",
+        label: "Property",
         route: "/property",
       },
       {
