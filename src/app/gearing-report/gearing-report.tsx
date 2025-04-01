@@ -192,7 +192,7 @@ export function AgencyCreateForm({
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
-        <h3 className="font-medium text-black dark:text-white">
+        <h3 className="text-xl font-semibold text-black dark:text-white">
           Agency Registration Form
         </h3>
       </div>
@@ -296,46 +296,6 @@ export function AgencyCreateForm({
               )}
             </div>
 
-            {/* <div>
-              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Parent Agency
-              </label>
-              <select
-                name="parentAgencyId"
-                value={formValues.parentAgencyId}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                className={getInputClassName("parentAgencyId")}
-              >
-                <option value="">Select Parent Agency</option>
-                {parentAgencies.map((agency) => (
-                  <option key={agency.agencyId} value={agency.agencyId}>
-                    {agency.name}
-                  </option>
-                ))}
-              </select>
-            </div> */}
-
-            {/* <div>
-              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Agents
-              </label>
-              <select
-                multiple
-                name="agents"
-                value={formValues.agents}
-                onChange={handleMultiSelectChange}
-                onBlur={handleBlur}
-                className={getInputClassName("agents")}
-              >
-                {agents.map((agent) => (
-                  <option key={agent.id} value={agent.id}>
-                    {agent.fullName}
-                  </option>
-                ))}
-              </select>
-            </div> */}
-
             <div className="flex items-center">
               <label className="flex cursor-pointer select-none items-center">
                 <input
@@ -380,7 +340,7 @@ export function AgencyCreateForm({
                   // agents: false,
                 });
               }}
-              className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"
+              className="rounded border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"
             >
               Clear
             </button>

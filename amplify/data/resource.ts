@@ -1,7 +1,7 @@
 import { type ClientSchema, a, defineData } from "@aws-amplify/backend";
 
 const schema = a.schema({
-  //ignore
+  //ignore. This is a test model
   Todo: a
     .model({
       name: a.string(),
@@ -203,7 +203,7 @@ const schema = a.schema({
       allow.groups(["ADMINISTRATORS"]),
     ]),
 
-  //ignore
+  //ignore. This is a test model
   Comment: a
     .model({
       commentId: a.id().required(),

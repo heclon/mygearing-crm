@@ -123,7 +123,7 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
-        <h3 className="font-medium text-black dark:text-white">
+        <h3 className="text-xl font-semibold text-black dark:text-white">
           Investor Profile Registration Form
         </h3>
       </div>
@@ -220,6 +220,7 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
           <div className="flex justify-end gap-4.5">
             <button
               type="button"
+              className="rounded border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"
               onClick={() =>
                 setFormValues({
                   fullName: "",
@@ -228,7 +229,6 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                   mobile: "",
                 })
               }
-              className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"
             >
               Clear
             </button>

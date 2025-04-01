@@ -294,7 +294,7 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
             dataKey="projectId"
             filters={filters}
             globalFilterFields={["name", "email", "phone", "type", "abn"]}
-            emptyMessage="No accounst found."
+            emptyMessage="No projects found."
             editMode="row"
             header={header}
             removableSort
@@ -315,7 +315,7 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
             />
             <Column
               field="address"
-              header="address"
+              header="Address"
               sortable
               editor={(options) => textEditor(options)}
             />
