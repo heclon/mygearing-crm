@@ -126,6 +126,7 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                     name="fullName"
                     value={values.fullName}
                     onChange={handleChange}
+                    placeholder={"Enter first name and last name"}
                     onBlur={handleBlur}
                     className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition ${
                       touched.fullName && errors.fullName
