@@ -140,7 +140,15 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                           : "border-stroke focus:border-primary active:border-primary"
                       }`}
                       invalid={Boolean(touched.value && errors.value)}
-                      style={{ width: "100%" }}
+                      style={
+                        touched.value && errors.value
+                          ? {
+                              width: "100%",
+                              border: "1px solid red",
+                              borderRadius: "6px",
+                            }
+                          : { width: "100%" }
+                      }
                     />
                   </div>
                   <div className="mt-1 min-h-[24px]">
@@ -209,7 +217,16 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                       invalid={Boolean(
                         touched.sizeSquareMeters && errors.sizeSquareMeters,
                       )}
-                      style={{ width: "100%" }}
+                      style={
+                        touched.sizeSquareMeters && errors.sizeSquareMeters
+                          ? {
+                              width: "100%",
+                              // outline: "1px solid red",
+                              border: "1px solid red",
+                              borderRadius: "6px",
+                            }
+                          : { width: "100%" }
+                      }
                     />
                   </div>
                   <div className="mt-1 min-h-[24px]">
@@ -241,11 +258,22 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                     }}
                     onBlur={handleBlur}
                     placeholder="Select Property Type"
+                    showClear
+                    checkmark
                     className={`w-full ${
                       touched.type && errors.type
                         ? "border-danger focus:border-danger active:border-danger"
                         : "border-stroke focus:border-primary active:border-primary"
                     }`}
+                    invalid={Boolean(touched.type && errors.type)}
+                    style={
+                      touched.type && errors.type
+                        ? {
+                            border: "1px solid red",
+                            borderRadius: "6px",
+                          }
+                        : {}
+                    }
                   />
                   <div className="mt-1 min-h-[24px]">
                     {touched.type && errors.type && (
