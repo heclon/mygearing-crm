@@ -218,9 +218,11 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                 onBlur={() => handleBlur("fullName")}
                 className={getInputClassName("fullName")}
               />
-              {touched.fullName && errors.fullName && (
-                <span className="text-sm text-danger">{errors.fullName}</span>
-              )}
+              <div className="mt-1 min-h-[24px]">
+                {touched.fullName && errors.fullName && (
+                  <span className="text-sm text-danger">{errors.fullName}</span>
+                )}
+              </div>
             </div>
 
             <div>
@@ -244,9 +246,11 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                 maxLength={14} // Allow for spaces (11 digits + potential spaces)
                 placeholder="e.g. 51 824 753 556"
               />
-              {touched.abn && errors.abn && (
-                <span className="text-sm text-danger">{errors.abn}</span>
-              )}
+              <div className="mt-1 min-h-[24px]">
+                {touched.abn && errors.abn && (
+                  <span className="text-sm text-danger">{errors.abn}</span>
+                )}
+              </div>
             </div>
 
             <div>
