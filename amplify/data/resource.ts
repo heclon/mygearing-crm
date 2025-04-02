@@ -287,7 +287,7 @@ const schema = a.schema({
   Property: a
     .model({
       propertyId: a.id().required(),
-      type: a.enum(["House", "Apartment", "Commercial"]),
+      type: a.enum(["House", "Apartment", "Commercial"]), //TODO: make this required
       address: a.string().required(),
       bedrooms: a.integer(),
       bathrooms: a.integer(),
@@ -297,8 +297,8 @@ const schema = a.schema({
       airCon: a.boolean(),
       garden: a.boolean(),
       openLiving: a.boolean(),
-      value: a.float(),
-      sizeSquareMeters: a.integer(),
+      value: a.float(), //TODO: make this required
+      sizeSquareMeters: a.integer(), //TODO: make this required
       investmentPlan: a.hasMany("InvestmentPlan", "propertyId"),
       projectId: a.id(),
       project: a.belongsTo("Project", "projectId"),

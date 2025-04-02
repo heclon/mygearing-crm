@@ -255,7 +255,17 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                 value={formValues.type}
                 options={propertyTypes}
                 onChange={(e) => {
-                  setFormValues({ ...formValues, type: e.value });
+                  const newType = e.value;
+                  if (newType === "Commercial") {
+                    setFormValues({
+                      ...formValues,
+                      type: newType,
+                      bedrooms: 0,
+                      openLiving: false,
+                    });
+                  } else {
+                    setFormValues({ ...formValues, type: newType });
+                  }
                   setErrors({
                     ...errors,
                     name: validateField("name", e.value),
@@ -285,8 +295,9 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                     }
                     showButtons
                     min={0}
+                    disabled={formValues.type === "Commercial"}
                     className="w-full"
-                    inputClassName="w-full"
+                    inputClassName={`w-full ${formValues.type === "Commercial" ? "opacity-60 cursor-not-allowed" : ""}`}
                     style={{ width: "100%" }}
                   />
                 </div>
@@ -319,22 +330,6 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                     value={formValues.parking}
                     onValueChange={(e) =>
                       setFormValues({ ...formValues, parking: e.value || 0 })
-                    }
-                    showButtons
-                    min={0}
-                    className="w-full"
-                    inputClassName="w-full"
-                    style={{ width: "100%" }}
-                  />
-                </div>
-                <div>
-                  <label className="mb-2 block text-xs font-medium text-black dark:text-white">
-                    Garage
-                  </label>
-                  <InputNumber
-                    value={formValues.garage}
-                    onValueChange={(e) =>
-                      setFormValues({ ...formValues, garage: e.value || 0 })
                     }
                     showButtons
                     min={0}
@@ -383,7 +378,9 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                 </label>
               </div>
               <div className="flex items-center">
-                <label className="flex cursor-pointer select-none items-center">
+                <label
+                  className={`flex cursor-pointer select-none items-center ${formValues.type === "Commercial" ? "opacity-60" : ""}`}
+                >
                   <div className="relative">
                     <Checkbox
                       checked={formValues.openLiving || false}
@@ -393,6 +390,7 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                           openLiving: e.checked,
                         })
                       }
+                      disabled={formValues.type === "Commercial"}
                     />
                   </div>
                   <span className="ml-2">Open Living</span>
