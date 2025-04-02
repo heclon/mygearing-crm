@@ -151,14 +151,7 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
   };
 
   const getInputClassName = (fieldName: string) => `
-    w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition
-    ${
-      touched[fieldName as keyof typeof touched] &&
-      errors[fieldName as keyof typeof errors]
-        ? "border-danger focus:border-danger active:border-danger"
-        : "border-stroke focus:border-primary active:border-primary dark:border-form-strokedark dark:focus:border-primary"
-    }
-  `;
+    w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition`;
 
   type TouchedState = {
     [K in keyof Omit<
@@ -185,6 +178,7 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
       }
     }
   };
+
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
@@ -217,6 +211,7 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                 }}
                 onBlur={() => handleBlur("fullName")}
                 className={getInputClassName("fullName")}
+                invalid={Boolean(touched.fullName && errors.fullName)}
               />
               <div className="mt-1 min-h-[24px]">
                 {touched.fullName && errors.fullName && (
@@ -245,6 +240,7 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                 className={getInputClassName("abn")}
                 maxLength={14} // Allow for spaces (11 digits + potential spaces)
                 placeholder="e.g. 51 824 753 556"
+                invalid={Boolean(touched.abn && errors.abn)}
               />
               <div className="mt-1 min-h-[24px]">
                 {touched.abn && errors.abn && (
@@ -261,10 +257,14 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                 onChange={(value: string) => handleStringChange("email", value)}
                 onBlur={() => handleBlur("email")}
                 error={touched.email ? errors.email : undefined}
-                className="w-full"
+                className={`w-full`}
                 pt={{
                   root: {
-                    className: `p-inputtext w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary border-stroke`,
+                    className: `p-inputtext w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition ${
+                      touched.email && errors.email
+                        ? "border-danger focus:border-danger active:border-danger"
+                        : "border-stroke focus:border-primary active:border-primary dark:border-form-strokedark dark:focus:border-primary"
+                    }`,
                   },
                 }}
               />
@@ -280,11 +280,15 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                 }
                 onBlur={() => handleBlur("mobile")}
                 error={touched.mobile ? errors.mobile : undefined}
-                className="w-full"
+                className={`w-full`}
                 keyfilter="num"
                 pt={{
                   root: {
-                    className: `p-inputtext w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary border-stroke`,
+                    className: `p-inputtext w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition ${
+                      touched.mobile && errors.mobile
+                        ? "border-danger focus:border-danger active:border-danger"
+                        : "border-stroke focus:border-primary active:border-primary dark:border-form-strokedark dark:focus:border-primary"
+                    }`,
                   },
                 }}
               />

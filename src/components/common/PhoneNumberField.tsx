@@ -60,7 +60,8 @@ const PhoneNumberField: React.FC<PhoneNumberFieldProps> = ({
         placeholder={placeholder}
         required={required}
         keyfilter={keyfilter}
-        className={`w-full ${error ? "p-invalid border-red-500" : ""}`}
+        className={`w-full`}
+        invalid={Boolean(error)}
         pt={pt}
       />
       <div className="mt-1 min-h-[24px]">
