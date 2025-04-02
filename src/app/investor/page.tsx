@@ -68,6 +68,7 @@ const InvestorProfilePage = () => {
         phone: formData.phone || null,
         email: formData.email,
         mobile: formData.mobile,
+        abn: formData.abn || null,
       });
 
       if (result.errors) {

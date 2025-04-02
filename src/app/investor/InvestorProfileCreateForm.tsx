@@ -231,16 +231,18 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                 id="abn"
                 value={formValues.abn}
                 onChange={(e) => {
-                  setFormValues({ ...formValues, abn: e.target.value });
+                  // Only allow digits and spaces for ABN
+                  const value = e.target.value.replace(/[^\d\s]/g, "");
+                  setFormValues({ ...formValues, abn: value });
                   setErrors({
                     ...errors,
-                    abn: validateField("abn", e.target.value),
+                    abn: validateField("abn", value),
                   });
                 }}
                 onBlur={() => handleBlur("abn")}
                 className={getInputClassName("abn")}
-                keyfilter="pint"
-                maxLength={11}
+                maxLength={14} // Allow for spaces (11 digits + potential spaces)
+                placeholder="e.g. 51 824 753 556"
               />
               {touched.abn && errors.abn && (
                 <span className="text-sm text-danger">{errors.abn}</span>
