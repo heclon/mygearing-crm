@@ -61,10 +61,10 @@ const validateField = (fieldName: string, value: any) => {
       }
       return !value ? "Mobile is required" : "";
     case "abn":
-      if (!validateABN(value)) {
-        return "Invalid ABN - please check the number";
+      if (!value) {
+        return "ABN is required";
       }
-      return !value ? "Mobile is required" : "";
+      return validateABN(value) ? "" : "Invalid ABN - please check the number";
     default:
       return "";
   }
@@ -240,6 +240,7 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                 onBlur={() => handleBlur("abn")}
                 className={getInputClassName("abn")}
                 keyfilter="pint"
+                maxLength={11}
               />
               {touched.abn && errors.abn && (
                 <span className="text-sm text-danger">{errors.abn}</span>
