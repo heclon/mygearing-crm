@@ -61,7 +61,7 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
 
   const initialValues: PropertyCreateFormInputValues = {
     propertyId: "",
-    type: "House",
+    type: undefined,
     address: "",
     bedrooms: 0,
     bathrooms: 0,
