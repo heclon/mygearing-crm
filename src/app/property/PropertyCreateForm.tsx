@@ -210,7 +210,10 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                 </div>
 
                 <div className="col-span-1">
-                  <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                  <label
+                    htmlFor="type"
+                    className="mb-3 block text-sm font-medium text-black dark:text-white"
+                  >
                     Property Type <span className="text-danger">*</span>
                   </label>
                   <div style={fieldStyle}>
@@ -232,7 +235,6 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                       onBlur={handleBlur}
                       placeholder="Select Property Type"
                       showClear
-                      checkmark
                       className={`w-full ${
                         touched.type && errors.type
                           ? "border-danger focus:border-danger active:border-danger"

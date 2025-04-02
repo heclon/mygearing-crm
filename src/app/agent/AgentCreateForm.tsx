@@ -304,18 +304,20 @@ const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
                   >
                     Agency <span className="text-danger">*</span>
                   </label>
-                  <div className="w-full">
+                  <div style={fieldStyle}>
                     <Dropdown
                       id="agencyId"
                       name="agencyId"
                       value={values.agencyId}
-                      onChange={(e) => setFieldValue("agencyId", e.value)}
                       options={agencies}
+                      onChange={(e) => setFieldValue("agencyId", e.value)}
                       optionLabel="label"
                       optionValue="value"
+                      filterBy="label"
                       placeholder="Select an Agency"
                       filter
-                      filterBy="label"
+                      showClear
+                      checkmark
                       emptyFilterMessage="No agencies found"
                       emptyMessage={
                         loadingAgencies
@@ -323,36 +325,24 @@ const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
                           : "No agencies available"
                       }
                       loading={loadingAgencies}
-                      onBlur={handleBlur}
                       className={`w-full ${
-                        touched.agencyId && errors.agencyId ? "p-invalid" : ""
+                        touched.agencyId && errors.agencyId
+                          ? "border-danger focus:border-danger active:border-danger"
+                          : "border-stroke focus:border-primary active:border-primary"
                       }`}
-                      style={{
-                        border:
-                          touched.agencyId && errors.agencyId
-                            ? "2px solid rgb(239, 68, 68)"
-                            : "1.5px solid #E2E8F0",
-                        borderRadius: "0.25rem",
-                        width: "100%",
-                        height: "48px",
-                      }}
-                      pt={{
-                        root: {
-                          className: "w-full",
-                        },
-                        panel: {
-                          className: "rounded-md border border-stroke",
-                        },
-                        wrapper: {
-                          className: "w-full",
-                        },
-                        trigger: {
-                          className: "px-5",
-                        },
-                      }}
+                      invalid={Boolean(touched.agencyId && errors.agencyId)}
+                      style={
+                        touched.agencyId && errors.agencyId
+                          ? {
+                              border: "1px solid red",
+                              borderRadius: "6px",
+                              width: "100%",
+                            }
+                          : { width: "100%" }
+                      }
                     />
                   </div>
-                  <div className="mt-1 h-6">
+                  <div className="mt-1 min-h-[24px]">
                     {touched.agencyId && errors.agencyId && (
                       <span className="text-sm text-red-500">
                         {errors.agencyId}
