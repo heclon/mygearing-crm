@@ -295,14 +295,21 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
             <button
               type="button"
               className="rounded border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"
-              onClick={() =>
+              onClick={() => {
                 setFormValues({
                   fullName: "",
                   abn: "",
                   email: "",
                   mobile: "",
-                })
-              }
+                });
+                setErrors({});
+                setTouched({
+                  fullName: false,
+                  abn: false,
+                  email: false,
+                  mobile: false,
+                });
+              }}
             >
               Clear
             </button>
