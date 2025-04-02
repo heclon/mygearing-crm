@@ -45,10 +45,12 @@ const validationSchema = Yup.object().shape({
     .min(5, "Address should be at least 5 characters"),
   value: Yup.number()
     .required("Value is required")
-    .min(0, "Value must be a positive number"),
+    .min(1, "Value must be greater than zero")
+    .typeError("Value is required"),
   sizeSquareMeters: Yup.number()
     .required("Size is required")
-    .min(0, "Size must be a positive number"),
+    .min(1, "Size must be greater than zero")
+    .typeError("Size is required"),
 });
 
 const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
@@ -119,9 +121,13 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                   <div style={fieldStyle}>
                     <InputNumber
                       value={values.value}
-                      onValueChange={(e) =>
-                        setFieldValue("value", e.value || 0)
-                      }
+                      onValueChange={(e) => {
+                        // If the input is cleared (null) don't convert to 0
+                        setFieldValue(
+                          "value",
+                          e.value === null ? undefined : e.value,
+                        );
+                      }}
                       name="value"
                       mode="currency"
                       currency="AUD"
@@ -184,9 +190,13 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                       id="sizeSquareMeters"
                       name="sizeSquareMeters"
                       value={values.sizeSquareMeters}
-                      onValueChange={(e) =>
-                        setFieldValue("sizeSquareMeters", e.value || 0)
-                      }
+                      onValueChange={(e) => {
+                        // If the input is cleared (null) don't convert to 0
+                        setFieldValue(
+                          "sizeSquareMeters",
+                          e.value === null ? undefined : e.value,
+                        );
+                      }}
                       onBlur={handleBlur}
                       min={0}
                       suffix=" m²"
