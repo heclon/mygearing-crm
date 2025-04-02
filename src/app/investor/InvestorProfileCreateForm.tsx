@@ -212,7 +212,7 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                   setFormValues({ ...formValues, fullName: e.target.value });
                   setErrors({
                     ...errors,
-                    name: validateField("fullName", e.target.value),
+                    fullName: validateField("fullName", e.target.value),
                   });
                 }}
                 onBlur={() => handleBlur("fullName")}
