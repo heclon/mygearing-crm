@@ -34,12 +34,12 @@ const menuGroups = [
   {
     name: "Investment Planning",
     menuItems: [
-      {
-        icon: <DashboardSpeed01Icon size={24} color={"white"} />,
-        label: "Dashboard",
-        route: "#",
-        // children: [{ label: "Gearing Reports", route: "/" }],
-      },
+      //TODO: create a dashboard after reports are done and we know what metrics are important
+      // {
+      //   icon: <DashboardSpeed01Icon size={24} color={"white"} />,
+      //   label: "Dashboard",
+      //   route: "#",
+      // },
       {
         icon: <CheckListIcon size={24} color={"white"} />,
         label: "Investment Plan",
@@ -55,6 +55,7 @@ const menuGroups = [
         label: "Property",
         route: "/property",
       },
+      //TODO: add SOP and Gearing report once master data is live
       // {
       //   icon: <DiscoverCircleIcon size={24} color={"white"} />,
       //   label: "SOP",
@@ -67,33 +68,34 @@ const menuGroups = [
       // },
     ],
   },
-  {
-    // name: "Financing",
-    menuItems: [
-      {
-        icon: <BankIcon size={24} color={"white"} />,
-        label: "Financing",
-        route: "#",
-        children: [
-          { label: "Loans", route: "/ui/buttons" },
-          { label: "Loan repayments", route: "/ui/buttons" },
-          { label: "Rental Income", route: "/ui/buttons" },
-          { label: "Rental Expenses", route: "/ui/buttons" },
-          { label: "Upfront costs", route: "/ui/alerts" },
-        ],
-      },
-      {
-        icon: <MoneyReceiveCircleIcon size={24} color={"white"} />,
-        label: "Brokerage",
-        route: "#",
-        children: [
-          { label: "Lenders", route: "/ui/alerts" },
-          { label: "Brokers", route: "/ui/buttons" },
-          { label: "Brokerage firms", route: "/ui/buttons" },
-        ],
-      },
-    ],
-  },
+  //TODO: Add this soon
+  // {
+  //   // name: "Financing",
+  //   menuItems: [
+  //     {
+  //       icon: <BankIcon size={24} color={"white"} />,
+  //       label: "Financing",
+  //       route: "#",
+  //       children: [
+  //         { label: "Loans", route: "/ui/buttons" },
+  //         { label: "Loan repayments", route: "/ui/buttons" },
+  //         { label: "Rental Income", route: "/ui/buttons" },
+  //         { label: "Rental Expenses", route: "/ui/buttons" },
+  //         { label: "Upfront costs", route: "/ui/alerts" },
+  //       ],
+  //     },
+  //     {
+  //       icon: <MoneyReceiveCircleIcon size={24} color={"white"} />,
+  //       label: "Brokerage",
+  //       route: "#",
+  //       children: [
+  //         { label: "Lenders", route: "/ui/alerts" },
+  //         { label: "Brokers", route: "/ui/buttons" },
+  //         { label: "Brokerage firms", route: "/ui/buttons" },
+  //       ],
+  //     },
+  //   ],
+  // },
   {
     name: "Real Estate",
     menuItems: [
