@@ -18,6 +18,34 @@ interface InvestorProfileCreateFormProps {
   isLoading?: boolean;
 }
 
+const validateABN = (abn: string): boolean => {
+  // Remove any non-digit characters
+  const cleanABN = abn.replace(/[^0-9]/g, "");
+
+  // ABN must be 11 digits
+  if (cleanABN.length !== 11) {
+    return false;
+  }
+
+  // Convert to array of digits
+  const digits = cleanABN.split("").map(Number);
+
+  // Step 1: Subtract 1 from the first digit
+  const weightDigits = [...digits];
+  weightDigits[0] = weightDigits[0] - 1;
+
+  // Step 2 & 3: Multiply by weights and sum
+  const weights = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
+  let sum = 0;
+
+  for (let i = 0; i < 11; i++) {
+    sum += weightDigits[i] * weights[i];
+  }
+
+  // Step 4 & 5: Check if divisible by 89 (remainder is 0)
+  return sum % 89 === 0;
+};
+
 const validateField = (fieldName: string, value: any) => {
   switch (fieldName) {
     case "fullName":
@@ -33,7 +61,10 @@ const validateField = (fieldName: string, value: any) => {
       }
       return !value ? "Mobile is required" : "";
     case "abn":
-      return !value ? "ABN is required" : "";
+      if (!validateABN(value)) {
+        return "Invalid ABN - please check the number";
+      }
+      return !value ? "Mobile is required" : "";
     default:
       return "";
   }
@@ -181,14 +212,14 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                   setFormValues({ ...formValues, fullName: e.target.value });
                   setErrors({
                     ...errors,
-                    name: validateField("name", e.target.value),
+                    name: validateField("fullName", e.target.value),
                   });
                 }}
-                onBlur={() => handleBlur("name")}
-                className={getInputClassName("name")}
+                onBlur={() => handleBlur("fullName")}
+                className={getInputClassName("fullName")}
               />
-              {touched.fullName && errors.name && (
-                <span className="text-sm text-danger">{errors.name}</span>
+              {touched.fullName && errors.fullName && (
+                <span className="text-sm text-danger">{errors.fullName}</span>
               )}
             </div>
 
@@ -208,9 +239,10 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                 }}
                 onBlur={() => handleBlur("abn")}
                 className={getInputClassName("abn")}
+                keyfilter="pint"
               />
               {touched.abn && errors.abn && (
-                <span className="text-sm text-danger">{errors.lastName}</span>
+                <span className="text-sm text-danger">{errors.abn}</span>
               )}
             </div>
 
@@ -229,9 +261,6 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                   },
                 }}
               />
-              {/* {touched.email && errors.email && (
-                <span className="text-sm text-danger">{errors.email}</span>
-              )} */}
             </div>
 
             <div>
