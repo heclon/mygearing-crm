@@ -113,7 +113,7 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
             isSubmitting,
           }: FormikProps<PropertyCreateFormInputValues>) => (
             <Form ref={formRef} className="flex flex-col gap-5.5 p-6.5">
-              <div className="grid grid-cols-4 gap-4">
+              <div className="grid grid-cols-3 gap-4">
                 <div className="col-span-1">
                   <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                     Value (AUD) <span className="text-danger">*</span>
@@ -155,35 +155,6 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                     {touched.value && errors.value && (
                       <span className="text-sm text-danger">
                         {errors.value}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="col-span-3">
-                  <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                    Address <span className="text-danger">*</span>
-                  </label>
-                  <div style={fieldStyle}>
-                    <InputText
-                      id="address"
-                      name="address"
-                      value={values.address}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      className={`w-full ${
-                        touched.address && errors.address
-                          ? "border-danger focus:border-danger active:border-danger"
-                          : "border-stroke focus:border-primary active:border-primary"
-                      }`}
-                      invalid={Boolean(touched.address && errors.address)}
-                      style={{ width: "100%" }}
-                    />
-                  </div>
-                  <div className="mt-1 min-h-[24px]">
-                    {touched.address && errors.address && (
-                      <span className="text-sm text-danger">
-                        {errors.address}
                       </span>
                     )}
                   </div>
@@ -237,47 +208,82 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                     )}
                   </div>
                 </div>
+
                 <div className="col-span-1">
                   <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                     Property Type <span className="text-danger">*</span>
                   </label>
-                  <Dropdown
-                    id="type"
-                    name="type"
-                    value={values.type}
-                    options={propertyTypes}
-                    onChange={(e) => {
-                      const newType = e.value;
-                      if (newType === "Commercial") {
-                        setFieldValue("type", newType);
-                        setFieldValue("bedrooms", 0);
-                        setFieldValue("openLiving", false);
-                      } else {
-                        setFieldValue("type", newType);
+                  <div style={fieldStyle}>
+                    <Dropdown
+                      id="type"
+                      name="type"
+                      value={values.type}
+                      options={propertyTypes}
+                      onChange={(e) => {
+                        const newType = e.value;
+                        if (newType === "Commercial") {
+                          setFieldValue("type", newType);
+                          setFieldValue("bedrooms", 0);
+                          setFieldValue("openLiving", false);
+                        } else {
+                          setFieldValue("type", newType);
+                        }
+                      }}
+                      onBlur={handleBlur}
+                      placeholder="Select Property Type"
+                      showClear
+                      checkmark
+                      className={`w-full ${
+                        touched.type && errors.type
+                          ? "border-danger focus:border-danger active:border-danger"
+                          : "border-stroke focus:border-primary active:border-primary"
+                      }`}
+                      invalid={Boolean(touched.type && errors.type)}
+                      style={
+                        touched.type && errors.type
+                          ? {
+                              border: "1px solid red",
+                              borderRadius: "6px",
+                              width: "100%",
+                            }
+                          : { width: "100%" }
                       }
-                    }}
-                    onBlur={handleBlur}
-                    placeholder="Select Property Type"
-                    showClear
-                    checkmark
-                    className={`w-full ${
-                      touched.type && errors.type
-                        ? "border-danger focus:border-danger active:border-danger"
-                        : "border-stroke focus:border-primary active:border-primary"
-                    }`}
-                    invalid={Boolean(touched.type && errors.type)}
-                    style={
-                      touched.type && errors.type
-                        ? {
-                            border: "1px solid red",
-                            borderRadius: "6px",
-                          }
-                        : {}
-                    }
-                  />
+                    />
+                  </div>
                   <div className="mt-1 min-h-[24px]">
                     {touched.type && errors.type && (
                       <span className="text-sm text-danger">{errors.type}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4">
+                <div className="col-span-1">
+                  <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                    Address <span className="text-danger">*</span>
+                  </label>
+                  <div style={fieldStyle}>
+                    <InputText
+                      id="address"
+                      name="address"
+                      value={values.address}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      className={`w-full ${
+                        touched.address && errors.address
+                          ? "border-danger focus:border-danger active:border-danger"
+                          : "border-stroke focus:border-primary active:border-primary"
+                      }`}
+                      invalid={Boolean(touched.address && errors.address)}
+                      style={{ width: "100%" }}
+                    />
+                  </div>
+                  <div className="mt-1 min-h-[24px]">
+                    {touched.address && errors.address && (
+                      <span className="text-sm text-danger">
+                        {errors.address}
+                      </span>
                     )}
                   </div>
                 </div>
