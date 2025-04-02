@@ -90,7 +90,6 @@ const BrokeragePage = () => {
         mobile: formData.mobile || "",
         email: formData.email || "",
         account: formData.account || "",
-        address: formData.address || "",
       });
 
       if (result.errors) {

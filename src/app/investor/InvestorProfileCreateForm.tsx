@@ -2,7 +2,8 @@
 import React, { useState, useRef } from "react";
 import Loader from "@/components/common/Loader";
 import { InputText } from "primereact/inputtext";
-
+import EmailField from "../../components/common/EmailField";
+import PhoneNumberField from "../../components/common/PhoneNumberField";
 export interface InvestorProfileCreateFormInputValues {
   customerId?: string;
   fullName: string;
@@ -22,9 +23,17 @@ const validateField = (fieldName: string, value: any) => {
     case "fullName":
       return !value ? "Full name is required" : "";
     case "email":
+      if (value && !/^\S+@\S+\.\S+$/.test(value)) {
+        return "Invalid email format";
+      }
       return !value ? "Email is required" : "";
     case "mobile":
+      if (value && value.length > 0 && value.length < 8) {
+        return "Mobile number seems too short";
+      }
       return !value ? "Mobile is required" : "";
+    case "abn":
+      return !value ? "ABN is required" : "";
     default:
       return "";
   }
@@ -120,6 +129,31 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
     }
   `;
 
+  type TouchedState = {
+    [K in keyof Omit<
+      InvestorProfileCreateFormInputValues,
+      "customerId" | "accountId"
+    >]: boolean;
+  } & { agencyId: boolean };
+
+  const handleStringChange = (
+    fieldName: keyof Omit<TouchedState, "agencyId">,
+    value: string,
+  ) => {
+    setFormValues((prev) => ({ ...prev, [fieldName]: value }));
+    if (touched[fieldName]) {
+      // Only validate fields that validateField can handle
+      if (
+        fieldName === "fullName" ||
+        fieldName === "abn" ||
+        fieldName === "email" ||
+        fieldName === "mobile"
+      ) {
+        const error = validateField(fieldName, value);
+        setErrors((prev) => ({ ...prev, [fieldName]: error }));
+      }
+    }
+  };
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
@@ -181,38 +215,42 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
             </div>
 
             <div>
-              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Email
-              </label>
-              <InputText
+              <EmailField
                 id="email"
-                value={formValues.email}
-                onChange={(e) => {
-                  setFormValues({ ...formValues, email: e.target.value });
-                  setErrors({
-                    ...errors,
-                    email: validateField("email", e.target.value),
-                  });
-                }}
+                label="Email"
+                value={formValues.email || ""}
+                onChange={(value: string) => handleStringChange("email", value)}
                 onBlur={() => handleBlur("email")}
-                className={getInputClassName("email")}
+                error={touched.email ? errors.email : undefined}
+                className="w-full"
+                pt={{
+                  root: {
+                    className: `p-inputtext w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary border-stroke`,
+                  },
+                }}
               />
-              {touched.email && errors.email && (
+              {/* {touched.email && errors.email && (
                 <span className="text-sm text-danger">{errors.email}</span>
-              )}
+              )} */}
             </div>
 
             <div>
-              <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                Mobile
-              </label>
-              <InputText
+              <PhoneNumberField
                 id="mobile"
-                value={formValues.mobile}
-                onChange={(e) => {
-                  setFormValues({ ...formValues, mobile: e.target.value });
+                label="Mobile"
+                value={formValues.mobile || ""}
+                onChange={(value: string) =>
+                  handleStringChange("mobile", value)
+                }
+                onBlur={() => handleBlur("mobile")}
+                error={touched.mobile ? errors.mobile : undefined}
+                className="w-full"
+                keyfilter="num"
+                pt={{
+                  root: {
+                    className: `p-inputtext w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary border-stroke`,
+                  },
                 }}
-                className={getInputClassName("mobile")}
               />
             </div>
           </div>

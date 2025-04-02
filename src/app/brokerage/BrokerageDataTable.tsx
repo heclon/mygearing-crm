@@ -21,7 +21,6 @@ interface Brokerage {
   mobile?: string;
   email?: string;
   account?: string;
-  address?: string;
 }
 
 interface BrokerageDataTableProps {
@@ -58,7 +57,6 @@ const BrokerageDataTable: React.FC<BrokerageDataTableProps> = ({
         mobile: newData.mobile,
         email: newData.email,
         account: newData.account,
-        address: newData.address,
       };
 
       console.log("Updating Brokerage:", brokerageToUpdate);
@@ -196,13 +194,6 @@ const BrokerageDataTable: React.FC<BrokerageDataTableProps> = ({
           <Column
             field="account"
             header="Account"
-            editor={(options) => textEditor(options)}
-            style={{ width: "15%" }}
-            sortable
-          />
-          <Column
-            field="address"
-            header="Address"
             editor={(options) => textEditor(options)}
             style={{ width: "15%" }}
             sortable

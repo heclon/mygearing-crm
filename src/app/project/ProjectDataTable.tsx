@@ -19,6 +19,8 @@ interface Project {
   projectId: string;
   name: string;
   address?: string;
+  developerId?: string;
+  status?: string;
 }
 
 interface AccountDataTableProps {
@@ -255,21 +257,23 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
       field: "developerId",
       header: "Developer",
       editor: developerEditor,
-      body: (rowData) => {
+      body: (rowData: Project) => {
         if (!rowData.developerId) return "No Developer";
         const dev = developers.find((d) => d.value === rowData.developerId);
         return dev ? dev.label : "Unknown Developer";
       },
+      sortable: true,
     },
     {
       field: "status",
       header: "Status",
       editor: statusEditor,
-      body: (rowData) => {
+      body: (rowData: Project) => {
         if (!rowData.status) return "No Status";
         const status = statusOptions.find((s) => s.value === rowData.status);
         return status ? status.label : rowData.status;
       },
+      sortable: true,
     },
   ];
 
