@@ -1,4 +1,5 @@
 import * as Yup from "yup";
+import { validateABN as validateABNFunction } from "@/components/common/ABNInput";
 
 // Function to validate ABN using the official algorithm
 const validateABN = (abn: string): boolean => {
@@ -31,42 +32,39 @@ const validateABN = (abn: string): boolean => {
 };
 
 export const agencyValidationSchema = Yup.object().shape({
-  name: Yup.string()
-    .required("Agency name is required")
-    .min(2, "Name must be at least 2 characters")
-    .matches(/^[a-zA-Z\s]*$/, "Only alphabetic characters are allowed"),
+  name: Yup.string().required("Name is required"),
   email: Yup.string()
-    .required("Email is required")
-    .email("Invalid email format"),
+    .email("Invalid email format")
+    .required("Email is required"),
   abn: Yup.string()
     .required("ABN is required")
-    .test("abn", "Invalid ABN - please check the number", validateABN),
+    .test("is-valid-abn", "Invalid ABN - please check the number", (value) =>
+      value ? validateABNFunction(value) : false,
+    ),
   phone: Yup.string()
     .required("Phone is required")
     .min(8, "Phone number seems too short"),
-  address: Yup.string(),
+  address: Yup.string()
+    .required("Address is required")
+    .min(5, "Address should be at least 5 characters"),
   isBranch: Yup.boolean(),
 });
 
 export const investorValidationSchema = Yup.object().shape({
   fullName: Yup.string()
     .required("Full name is required")
-    .min(2, "Name must be at least 2 characters")
-    .matches(/^[a-zA-Z\s]*$/, "Only alphabetic characters are allowed"),
+    .min(2, "Name must be at least 2 characters"),
   email: Yup.string()
     .required("Email is required")
     .email("Invalid email format"),
   mobile: Yup.string()
     .required("Mobile is required")
     .min(8, "Mobile number seems too short"),
-  abn: Yup.string().test(
-    "abn",
-    "Invalid ABN - please check the number",
-    (value) => {
-      if (!value) return true; // ABN is optional for investors
-      return validateABN(value);
-    },
-  ),
+  abn: Yup.string()
+    .required("ABN is required")
+    .test("is-valid-abn", "Invalid ABN - please check the number", (value) =>
+      value ? validateABNFunction(value) : false,
+    ),
 });
 
 export const agentValidationSchema = Yup.object().shape({

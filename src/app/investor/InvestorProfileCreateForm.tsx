@@ -6,6 +6,8 @@ import Loader from "@/components/common/Loader";
 import { InputText } from "primereact/inputtext";
 import EmailField from "../../components/common/EmailField";
 import PhoneNumberField from "../../components/common/PhoneNumberField";
+import ABNInput from "../../components/common/ABNInput";
+import { investorValidationSchema } from "@/utils/validationSchemas";
 
 export interface InvestorProfileCreateFormInputValues {
   customerId?: string;
@@ -20,52 +22,6 @@ interface InvestorProfileCreateFormProps {
   onSubmit: (data: InvestorProfileCreateFormInputValues) => void;
   isLoading?: boolean;
 }
-
-const validateABN = (abn: string): boolean => {
-  // Remove any non-digit characters
-  const cleanABN = abn.replace(/[^0-9]/g, "");
-
-  // ABN must be 11 digits
-  if (cleanABN.length !== 11) {
-    return false;
-  }
-
-  // Convert to array of digits
-  const digits = cleanABN.split("").map(Number);
-
-  // Step 1: Subtract 1 from the first digit
-  const weightDigits = [...digits];
-  weightDigits[0] = weightDigits[0] - 1;
-
-  // Step 2 & 3: Multiply by weights and sum
-  const weights = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
-  let sum = 0;
-
-  for (let i = 0; i < 11; i++) {
-    sum += weightDigits[i] * weights[i];
-  }
-
-  // Step 4 & 5: Check if divisible by 89 (remainder is 0)
-  return sum % 89 === 0;
-};
-
-// Define validation schema using Yup
-const validationSchema = Yup.object().shape({
-  fullName: Yup.string()
-    .required("Full name is required")
-    .min(2, "Name must be at least 2 characters"),
-  email: Yup.string()
-    .required("Email is required")
-    .email("Invalid email format"),
-  mobile: Yup.string()
-    .required("Mobile is required")
-    .min(8, "Mobile number seems too short"),
-  abn: Yup.string()
-    .required("ABN is required")
-    .test("is-valid-abn", "Invalid ABN - please check the number", (value) =>
-      value ? validateABN(value) : false,
-    ),
-});
 
 const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
   onSubmit,
@@ -102,7 +58,7 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
       ) : (
         <Formik
           initialValues={initialValues}
-          validationSchema={validationSchema}
+          validationSchema={investorValidationSchema}
           onSubmit={handleFormSubmit}
         >
           {({
@@ -144,35 +100,16 @@ const InvestorProfileCreateForm: React.FC<InvestorProfileCreateFormProps> = ({
                   </div>
                 </div>
 
-                <div>
-                  <label className="mb-3 block text-sm font-medium text-black dark:text-white">
-                    ABN
-                  </label>
-                  <InputText
-                    id="abn"
-                    name="abn"
-                    value={values.abn}
-                    onChange={(e) => {
-                      // Only allow digits and spaces for ABN
-                      const value = e.target.value.replace(/[^\d\s]/g, "");
-                      setFieldValue("abn", value);
-                    }}
-                    onBlur={handleBlur}
-                    className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition ${
-                      touched.abn && errors.abn
-                        ? "border-danger focus:border-danger active:border-danger"
-                        : "border-stroke focus:border-primary active:border-primary dark:border-form-strokedark dark:focus:border-primary"
-                    }`}
-                    invalid={Boolean(touched.abn && errors.abn)}
-                    maxLength={14} // Allow for spaces (11 digits + potential spaces)
-                    placeholder="e.g. 51 824 753 556"
-                  />
-                  <div className="mt-1 min-h-[24px]">
-                    {touched.abn && errors.abn && (
-                      <span className="text-sm text-danger">{errors.abn}</span>
-                    )}
-                  </div>
-                </div>
+                <ABNInput
+                  id="abn"
+                  label="ABN"
+                  value={values.abn || ""}
+                  onChange={(value) => setFieldValue("abn", value)}
+                  onBlur={() => handleBlur("abn")}
+                  error={touched.abn && errors.abn ? errors.abn : undefined}
+                  className="w-full"
+                  required
+                />
 
                 <div>
                   <EmailField
