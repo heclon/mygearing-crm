@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
@@ -25,7 +25,25 @@ const BrokeragePage = () => {
   const toastRef = useRef<Toast>(null);
   const [subscription, setSubscription] = useState<any>(null);
 
-  function listBrokerages() {
+  const showToast = useCallback(
+    (severity: SeverityType, summary: string, detail: string) => {
+      if (toastRef.current) {
+        toastRef.current.show({
+          severity: severity.toLowerCase() as
+            | "success"
+            | "info"
+            | "warn"
+            | "error",
+          summary: summary,
+          detail: detail,
+          life: 3000,
+        });
+      }
+    },
+    [],
+  );
+
+  const listBrokerages = useCallback(() => {
     if (subscription) {
       subscription.unsubscribe();
     }
@@ -48,7 +66,7 @@ const BrokeragePage = () => {
     });
 
     setSubscription(newSubscription);
-  }
+  }, [subscription, showToast]);
 
   useEffect(() => {
     listBrokerages();
@@ -58,26 +76,7 @@ const BrokeragePage = () => {
         subscription.unsubscribe();
       }
     };
-  }, []);
-
-  const showToast = (
-    severity: SeverityType,
-    summary: string,
-    detail: string,
-  ) => {
-    if (toastRef.current) {
-      toastRef.current.show({
-        severity: severity.toLowerCase() as
-          | "success"
-          | "info"
-          | "warn"
-          | "error",
-        summary: summary,
-        detail: detail,
-        life: 3000,
-      });
-    }
-  };
+  }, [listBrokerages, subscription]);
 
   const handleCreateBrokerage = async (formData: any) => {
     setIsLoading(true);

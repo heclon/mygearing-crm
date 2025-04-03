@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
@@ -25,7 +25,25 @@ const AgentPage = () => {
   const toastRef = useRef<Toast>(null);
   const subscriptionRef = useRef<any>(null);
 
-  function setupAgentSubscription() {
+  const showToast = useCallback(
+    (severity: SeverityType, summary: string, detail: string) => {
+      if (toastRef.current) {
+        toastRef.current.show({
+          severity: severity.toLowerCase() as
+            | "success"
+            | "info"
+            | "warn"
+            | "error",
+          summary: summary,
+          detail: detail,
+          life: 3000,
+        });
+      }
+    },
+    [],
+  );
+
+  const setupAgentSubscription = useCallback(() => {
     setIsLoading(true);
 
     client.models.Agent.list().then(({ data, errors }) => {
@@ -56,7 +74,7 @@ const AgentPage = () => {
     subscriptionRef.current = subscription;
 
     return subscription;
-  }
+  }, [showToast]);
 
   useEffect(() => {
     console.log("Agent page mounted, fetching agents...");
@@ -68,26 +86,7 @@ const AgentPage = () => {
         subscriptionRef.current.unsubscribe();
       }
     };
-  }, []);
-
-  const showToast = (
-    severity: SeverityType,
-    summary: string,
-    detail: string,
-  ) => {
-    if (toastRef.current) {
-      toastRef.current.show({
-        severity: severity.toLowerCase() as
-          | "success"
-          | "info"
-          | "warn"
-          | "error",
-        summary: summary,
-        detail: detail,
-        life: 3000,
-      });
-    }
-  };
+  }, [setupAgentSubscription]);
 
   const handleCreateAgent = async (formData: any) => {
     setIsLoading(true);

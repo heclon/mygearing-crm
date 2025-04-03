@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
@@ -24,8 +24,28 @@ const DeveloperPage = () => {
   const [showToastMessage, setShowToastMessage] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
+  const toastRef = useRef<any>(null);
 
-  function listDevelopers() {
+  const showToast = useCallback(
+    (severity: SeverityType, summary: string, detail: string) => {
+      if (toastRef.current) {
+        toastRef.current.show({
+          severity: severity.toLowerCase() as
+            | "success"
+            | "info"
+            | "warn"
+            | "error",
+          summary: summary,
+          detail: detail,
+          life: 3000,
+        });
+      }
+    },
+    [],
+  );
+
+  const listDevelopers = useCallback(() => {
+    setIsLoading(true);
     client.models.Developer.observeQuery().subscribe({
       next: (data: { items: any }) => {
         setDevelopers([...data.items]);
@@ -41,22 +61,11 @@ const DeveloperPage = () => {
         );
       },
     });
-  }
+  }, [showToast]);
 
   useEffect(() => {
-    // console.log("Developers page mounted, fetching developers...");
     listDevelopers();
-  }, []);
-
-  const showToast = (
-    severity: SeverityType,
-    summary: string,
-    detail: string,
-  ) => {
-    setToastSeverity(severity);
-    setToastMessage(detail);
-    setShowToastMessage(true);
-  };
+  }, [listDevelopers]);
 
   const handleCreateDeveloper = async (formData: any) => {
     setIsLoading(true);
