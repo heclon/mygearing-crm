@@ -183,16 +183,10 @@ const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
                 </div>
 
                 <div className="field">
-                  <label
-                    htmlFor="email"
-                    className="mb-3 block text-sm font-medium text-black dark:text-white"
-                  >
-                    Email <span className="text-danger">*</span>
-                  </label>
                   <div className="w-full">
                     <EmailField
                       id="email"
-                      label=""
+                      label="Email"
                       value={values.email || ""}
                       onChange={(value: string) =>
                         setFieldValue("email", value)
@@ -204,58 +198,16 @@ const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
                       className="w-full p-0"
                       pt={{
                         root: {
-                          className: `w-full`,
+                          className: `p-inputtext w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition ${
+                            touched.email && errors.email
+                              ? "border-danger focus:border-danger active:border-danger"
+                              : "border-stroke focus:border-primary active:border-primary dark:border-form-strokedark dark:focus:border-primary"
+                          }`,
                         },
-                      }}
-                      style={{
-                        border:
-                          touched.email && errors.email
-                            ? "2px solid rgb(239, 68, 68)"
-                            : "1.5px solid #E2E8F0",
-                        borderRadius: "0.25rem",
-                        padding: "0.75rem 1.25rem",
                       }}
                     />
                   </div>
                 </div>
-
-                {/* <div className="field"> */}
-                {/* <label
-                    htmlFor="phone"
-                    className="mb-3 block text-sm font-medium text-black dark:text-white"
-                  >
-                    Phone <span className="text-danger">*</span>
-                  </label> */}
-                {/* <div className="w-full">
-                    <PhoneNumberField
-                      id="phone"
-                      label=""
-                      value={values.phone || ""}
-                      onChange={(value: string) =>
-                        setFieldValue("phone", value)
-                      }
-                      onBlur={() => handleBlur("phone")}
-                      error={
-                        touched.phone && errors.phone ? errors.phone : undefined
-                      }
-                      className="w-full p-0"
-                      keyfilter="num"
-                      pt={{
-                        root: {
-                          className: `w-full`,
-                        },
-                      }}
-                      style={{
-                        border:
-                          touched.phone && errors.phone
-                            ? "2px solid rgb(239, 68, 68)"
-                            : "1.5px solid #E2E8F0",
-                        borderRadius: "0.25rem",
-                        padding: "0.75rem 1.25rem",
-                      }}
-                    />
-                  </div> */}
-                {/* </div> */}
 
                 <div className="field">
                   <label
@@ -282,16 +234,12 @@ const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
                       keyfilter="num"
                       pt={{
                         root: {
-                          className: `w-full`,
+                          className: `p-inputtext w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition ${
+                            touched.mobile && errors.mobile
+                              ? "border-danger focus:border-danger active:border-danger"
+                              : "border-stroke focus:border-primary active:border-primary dark:border-form-strokedark dark:focus:border-primary"
+                          }`,
                         },
-                      }}
-                      style={{
-                        border:
-                          touched.mobile && errors.mobile
-                            ? "2px solid rgb(239, 68, 68)"
-                            : "1.5px solid #E2E8F0",
-                        borderRadius: "0.25rem",
-                        padding: "0.75rem 1.25rem",
                       }}
                     />
                   </div>

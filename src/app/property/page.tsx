@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
@@ -27,7 +27,26 @@ const PropertyPage = () => {
   // Using a ref to store the subscription
   const subscriptionRef = useRef<any>(null);
 
-  function setupPropertySubscription() {
+  // Function to show toast using the ref
+  const showToast = useCallback(
+    (severity: SeverityType, summary: string, detail: string) => {
+      if (toastRef.current) {
+        toastRef.current.show({
+          severity: severity.toLowerCase() as
+            | "success"
+            | "info"
+            | "warn"
+            | "error",
+          summary: summary,
+          detail: detail,
+          life: 3000,
+        });
+      }
+    },
+    [],
+  );
+
+  const setupPropertySubscription = useCallback(() => {
     setIsLoading(true);
 
     // First, perform an initial fetch to get data quickly
@@ -62,7 +81,7 @@ const PropertyPage = () => {
 
     // Return the subscription for cleanup
     return subscription;
-  }
+  }, [showToast]);
 
   useEffect(() => {
     console.log("Property page mounted, fetching properties...");
@@ -76,27 +95,7 @@ const PropertyPage = () => {
         subscriptionRef.current.unsubscribe();
       }
     };
-  }, []);
-
-  // Function to show toast using the ref
-  const showToast = (
-    severity: SeverityType,
-    summary: string,
-    detail: string,
-  ) => {
-    if (toastRef.current) {
-      toastRef.current.show({
-        severity: severity.toLowerCase() as
-          | "success"
-          | "info"
-          | "warn"
-          | "error",
-        summary: summary,
-        detail: detail,
-        life: 3000,
-      });
-    }
-  };
+  }, [setupPropertySubscription]);
 
   const handleCreateProperty = async (formData: any) => {
     setIsLoading(true);

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
@@ -24,10 +24,11 @@ const AgencyPage = () => {
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
-  // Using a ref to store the subscription so we can access it in the cleanup function
+  // Using a ref to store the subscription
   const subscriptionRef = useRef<any>(null);
 
-  function setupAgencySubscription() {
+  // Memoize the setupAgencySubscription function
+  const setupAgencySubscription = useCallback(() => {
     setIsLoading(true);
 
     // First, perform an initial fetch to get data quickly
@@ -60,7 +61,7 @@ const AgencyPage = () => {
 
     // Return the subscription for cleanup
     return subscription;
-  }
+  }, []);
 
   useEffect(() => {
     // Set up the subscription
@@ -73,7 +74,7 @@ const AgencyPage = () => {
         subscriptionRef.current.unsubscribe();
       }
     };
-  }, []);
+  }, [setupAgencySubscription]);
 
   const handleCreateAgency = async (formData: any) => {
     setIsLoading(true);

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
@@ -25,8 +25,27 @@ const InvestorProfilePage = () => {
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
   // Using a ref to store the subscription
   const subscriptionRef = useRef<any>(null);
+  const toastRef = useRef<any>(null);
 
-  function setupCustomerSubscription() {
+  const showToast = useCallback(
+    (severity: SeverityType, summary: string, detail: string) => {
+      if (toastRef.current) {
+        toastRef.current.show({
+          severity: severity.toLowerCase() as
+            | "success"
+            | "info"
+            | "warn"
+            | "error",
+          summary: summary,
+          detail: detail,
+          life: 3000,
+        });
+      }
+    },
+    [],
+  );
+
+  const setupCustomerSubscription = useCallback(() => {
     setIsLoading(true);
 
     // First, perform an initial fetch to get data quickly
@@ -61,7 +80,7 @@ const InvestorProfilePage = () => {
 
     // Return the subscription for cleanup
     return subscription;
-  }
+  }, [showToast]);
 
   useEffect(() => {
     console.log("Investor Profile page mounted, fetching customers...");
@@ -75,17 +94,7 @@ const InvestorProfilePage = () => {
         subscriptionRef.current.unsubscribe();
       }
     };
-  }, []);
-
-  const showToast = (
-    severity: SeverityType,
-    summary: string,
-    detail: string,
-  ) => {
-    setToastSeverity(severity);
-    setToastMessage(detail);
-    setShowToastMessage(true);
-  };
+  }, [setupCustomerSubscription]);
 
   const handleCreateInvestor = async (formData: any) => {
     setIsLoading(true);

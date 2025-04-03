@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
@@ -25,7 +25,25 @@ const AccountPage = () => {
   const toastRef = useRef<Toast>(null);
   const [subscription, setSubscription] = useState<any>(null);
 
-  function listAccounts() {
+  const showToast = useCallback(
+    (severity: SeverityType, summary: string, detail: string) => {
+      if (toastRef.current) {
+        toastRef.current.show({
+          severity: severity.toLowerCase() as
+            | "success"
+            | "info"
+            | "warn"
+            | "error",
+          summary: summary,
+          detail: detail,
+          life: 3000,
+        });
+      }
+    },
+    [],
+  );
+
+  const listAccounts = useCallback(() => {
     if (subscription) {
       subscription.unsubscribe();
     }
@@ -48,7 +66,7 @@ const AccountPage = () => {
     });
 
     setSubscription(newSubscription);
-  }
+  }, [subscription, showToast]);
 
   useEffect(() => {
     listAccounts();
@@ -58,26 +76,7 @@ const AccountPage = () => {
         subscription.unsubscribe();
       }
     };
-  }, []);
-
-  const showToast = (
-    severity: SeverityType,
-    summary: string,
-    detail: string,
-  ) => {
-    if (toastRef.current) {
-      toastRef.current.show({
-        severity: severity.toLowerCase() as
-          | "success"
-          | "info"
-          | "warn"
-          | "error",
-        summary: summary,
-        detail: detail,
-        life: 3000,
-      });
-    }
-  };
+  }, [listAccounts, subscription]);
 
   const handleCreateAccount = async (formData: any) => {
     setIsLoading(true);

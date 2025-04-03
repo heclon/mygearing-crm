@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
@@ -25,7 +25,25 @@ const ProjectPage = () => {
   const toastRef = useRef<Toast>(null);
   const [subscription, setSubscription] = useState<any>(null);
 
-  function listProjects() {
+  const showToast = useCallback(
+    (severity: SeverityType, summary: string, detail: string) => {
+      if (toastRef.current) {
+        toastRef.current.show({
+          severity: severity.toLowerCase() as
+            | "success"
+            | "info"
+            | "warn"
+            | "error",
+          summary: summary,
+          detail: detail,
+          life: 3000,
+        });
+      }
+    },
+    [],
+  );
+
+  const listProjects = useCallback(() => {
     if (subscription) {
       subscription.unsubscribe();
     }
@@ -37,13 +55,18 @@ const ProjectPage = () => {
         setIsLoading(false);
       },
       error: (error) => {
-        console.error("Error fetching Projects:", error);
+        console.error("Error fetching projects:", error);
         setIsLoading(false);
+        showToast(
+          SeverityType.ERROR,
+          "Error",
+          "Failed to load projects. Please try again.",
+        );
       },
     });
 
     setSubscription(newSubscription);
-  }
+  }, [subscription, showToast]);
 
   useEffect(() => {
     console.log("Project page mounted, fetching Projects...");
@@ -54,26 +77,7 @@ const ProjectPage = () => {
         subscription.unsubscribe();
       }
     };
-  }, []);
-
-  const showToast = (
-    severity: SeverityType,
-    summary: string,
-    detail: string,
-  ) => {
-    if (toastRef.current) {
-      toastRef.current.show({
-        severity: severity.toLowerCase() as
-          | "success"
-          | "info"
-          | "warn"
-          | "error",
-        summary: summary,
-        detail: detail,
-        life: 3000,
-      });
-    }
-  };
+  }, [listProjects, subscription]);
 
   const handleCreateProject = async (formData: any) => {
     console.log("Creating Project with data:", formData);
