@@ -115,6 +115,7 @@ export type Project = {
   name: string,
   projectId: string,
   properties?: ModelPropertyConnection | null,
+  units?: number | null,
   updatedAt: string,
 };
 
@@ -1055,6 +1056,7 @@ export type ModelProjectFilterInput = {
   not?: ModelProjectFilterInput | null,
   or?: Array< ModelProjectFilterInput | null > | null,
   projectId?: ModelIDInput | null,
+  units?: ModelIntInput | null,
   updatedAt?: ModelStringInput | null,
 };
 
@@ -1672,6 +1674,7 @@ export type ModelProjectConditionInput = {
   name?: ModelStringInput | null,
   not?: ModelProjectConditionInput | null,
   or?: Array< ModelProjectConditionInput | null > | null,
+  units?: ModelIntInput | null,
   updatedAt?: ModelStringInput | null,
 };
 
@@ -1680,6 +1683,7 @@ export type CreateProjectInput = {
   developerId?: string | null,
   name: string,
   projectId: string,
+  units?: number | null,
 };
 
 export type ModelPropertyConditionInput = {
@@ -2229,6 +2233,7 @@ export type UpdateProjectInput = {
   developerId?: string | null,
   name?: string | null,
   projectId: string,
+  units?: number | null,
 };
 
 export type UpdatePropertyInput = {
@@ -2666,6 +2671,7 @@ export type ModelSubscriptionProjectFilterInput = {
   name?: ModelSubscriptionStringInput | null,
   or?: Array< ModelSubscriptionProjectFilterInput | null > | null,
   projectId?: ModelSubscriptionIDInput | null,
+  units?: ModelSubscriptionIntInput | null,
   updatedAt?: ModelSubscriptionStringInput | null,
 };
 
@@ -3023,6 +3029,7 @@ export type GetAssignmentQuery = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -3538,6 +3545,7 @@ export type GetProjectQuery = {
       __typename: "ModelPropertyConnection",
       nextToken?: string | null,
     } | null,
+    units?: number | null,
     updatedAt: string,
   } | null,
 };
@@ -3574,6 +3582,7 @@ export type GetPropertyQuery = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -4425,6 +4434,7 @@ export type ListProjectsQuery = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null >,
     nextToken?: string | null,
@@ -4921,6 +4931,7 @@ export type CreateAssignmentMutation = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -5450,6 +5461,7 @@ export type CreateProjectMutation = {
       __typename: "ModelPropertyConnection",
       nextToken?: string | null,
     } | null,
+    units?: number | null,
     updatedAt: string,
   } | null,
 };
@@ -5487,6 +5499,7 @@ export type CreatePropertyMutation = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -6051,6 +6064,7 @@ export type DeleteAssignmentMutation = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -6580,6 +6594,7 @@ export type DeleteProjectMutation = {
       __typename: "ModelPropertyConnection",
       nextToken?: string | null,
     } | null,
+    units?: number | null,
     updatedAt: string,
   } | null,
 };
@@ -6617,6 +6632,7 @@ export type DeletePropertyMutation = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -7181,6 +7197,7 @@ export type UpdateAssignmentMutation = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -7710,6 +7727,7 @@ export type UpdateProjectMutation = {
       __typename: "ModelPropertyConnection",
       nextToken?: string | null,
     } | null,
+    units?: number | null,
     updatedAt: string,
   } | null,
 };
@@ -7747,6 +7765,7 @@ export type UpdatePropertyMutation = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -8307,6 +8326,7 @@ export type OnCreateAssignmentSubscription = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -8822,6 +8842,7 @@ export type OnCreateProjectSubscription = {
       __typename: "ModelPropertyConnection",
       nextToken?: string | null,
     } | null,
+    units?: number | null,
     updatedAt: string,
   } | null,
 };
@@ -8858,6 +8879,7 @@ export type OnCreatePropertySubscription = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -9409,6 +9431,7 @@ export type OnDeleteAssignmentSubscription = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -9924,6 +9947,7 @@ export type OnDeleteProjectSubscription = {
       __typename: "ModelPropertyConnection",
       nextToken?: string | null,
     } | null,
+    units?: number | null,
     updatedAt: string,
   } | null,
 };
@@ -9960,6 +9984,7 @@ export type OnDeletePropertySubscription = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -10511,6 +10536,7 @@ export type OnUpdateAssignmentSubscription = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -11026,6 +11052,7 @@ export type OnUpdateProjectSubscription = {
       __typename: "ModelPropertyConnection",
       nextToken?: string | null,
     } | null,
+    units?: number | null,
     updatedAt: string,
   } | null,
 };
@@ -11062,6 +11089,7 @@ export type OnUpdatePropertySubscription = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,

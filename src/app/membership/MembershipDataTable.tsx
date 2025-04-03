@@ -32,7 +32,9 @@ const MembershipDataTable: React.FC<MembershipDataTableProps> = ({
   return (
     <div className="card p-fluid mt-4 rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
-        <h3 className="font-medium text-black dark:text-white">Memberships</h3>
+        <h3 className="text-xl font-semibold text-black dark:text-white">
+          Memberships
+        </h3>
       </div>
       <DataTable
         value={memberships}

@@ -2,6 +2,8 @@
 import React, { useState, useRef } from "react";
 import Loader from "@/components/common/Loader";
 import { InputText } from "primereact/inputtext";
+import { IconField } from "primereact/iconfield";
+import { InputIcon } from "primereact/inputicon";
 
 export interface DeveloperCreateFormInputValues {
   developerId?: string;
@@ -31,6 +33,18 @@ const validateField = (fieldName: string, value: any) => {
     default:
       return "";
   }
+};
+
+const validateWebsite = (website: string): boolean => {
+  if (!website) return true; // Empty websites are valid (optional field)
+
+  // Simple URL validation pattern that requires http:// or https://
+  const urlPattern = /^(https?:\/\/)(www\.)?[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+/;
+  return urlPattern.test(website);
+};
+
+const validatePhone = (phone: string): boolean => {
+  return /^[0-9]*$/.test(phone);
 };
 
 const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
@@ -82,6 +96,27 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
       return;
     }
 
+    // Auto-prefix website with https:// if missing and not empty
+    let websiteValue = formValues.website;
+    if (websiteValue && !websiteValue.match(/^https?:\/\//)) {
+      websiteValue = "https://" + websiteValue;
+      setFormValues({ ...formValues, website: websiteValue });
+    }
+
+    // Validate website
+    const isWebsiteValid = validateWebsite(websiteValue || "");
+    if (!isWebsiteValid) {
+      setErrors({ ...errors, website: "Please enter a valid website URL" });
+      return;
+    }
+
+    // Validate phone
+    const isPhoneValid = validatePhone(formValues.phone || "");
+    if (!isPhoneValid) {
+      setErrors({ ...errors, phone: "Please enter a valid phone number" });
+      return;
+    }
+
     setLoading(true);
     try {
       await onSubmit(formValues);
@@ -127,7 +162,7 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
-        <h3 className="font-medium text-black dark:text-white">
+        <h3 className="text-xl font-semibold text-black dark:text-white">
           Developer Registration form
         </h3>
       </div>
@@ -160,13 +195,26 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                 Website
               </label>
-              <InputText
-                value={formValues.website}
-                onChange={(e) => {
-                  setFormValues({ ...formValues, website: e.target.value });
-                }}
-                className={getInputClassName("website")}
-              />
+              <IconField iconPosition="right" className="w-full">
+                <InputText
+                  type="text"
+                  value={formValues.website || ""}
+                  onChange={(e) => {
+                    setFormValues({ ...formValues, website: e.target.value });
+                  }}
+                  onBlur={() => handleBlur("website")}
+                  className={`w-full ${!validateWebsite(formValues.website || "") ? "p-invalid" : ""}`}
+                  placeholder="https://example.com"
+                />
+                <InputIcon
+                  className={`${!validateWebsite(formValues.website || "") ? "pi pi-exclamation-circle text-red-500" : ""}`}
+                />
+              </IconField>
+              {formValues.website && !validateWebsite(formValues.website) && (
+                <span className="text-sm  text-danger">
+                  Website must start with http:// or https:// and be a valid URL
+                </span>
+              )}
             </div>
           </div>
 
@@ -196,21 +244,23 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
               <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                 Phone <span className="text-danger">*</span>
               </label>
-              <InputText
-                value={formValues.phone}
-                onChange={(e) => {
-                  setFormValues({ ...formValues, phone: e.target.value });
-                  setErrors({
-                    ...errors,
-                    phone: validateField("phone", e.target.value),
-                  });
-                }}
-                onBlur={() => handleBlur("phone")}
-                className={getInputClassName("phone")}
-              />
-              {touched.phone && errors.phone && (
-                <span className="text-sm text-danger">{errors.phone}</span>
-              )}
+              <IconField iconPosition="right" className="w-full">
+                <InputText
+                  type="text"
+                  value={formValues.phone || ""}
+                  onChange={(e) => {
+                    // Only allow numeric characters
+                    const numericValue = e.target.value.replace(/[^0-9]/g, "");
+                    setFormValues({ ...formValues, phone: numericValue });
+                  }}
+                  onBlur={() => handleBlur("phone")}
+                  className={`w-full ${!validatePhone(formValues.phone || "") ? "p-invalid" : ""}`}
+                  placeholder="Enter phone number"
+                />
+                <InputIcon
+                  className={`${!validatePhone(formValues.phone || "") ? "pi pi-exclamation-circle text-red-500" : ""}`}
+                />
+              </IconField>
             </div>
           </div>
 
@@ -225,7 +275,7 @@ const DeveloperCreateForm: React.FC<DeveloperCreateFormProps> = ({
                   website: "",
                 })
               }
-              className="flex justify-center rounded border border-stroke px-6 py-2 font-medium text-black hover:shadow-1 dark:border-strokedark dark:text-white"
+              className="rounded border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"
             >
               Clear
             </button>

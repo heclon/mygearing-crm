@@ -56,9 +56,10 @@ export default function DeveloperDataTable({
 
   const validateWebsite = (website: string): boolean => {
     if (!website) return true; // Empty websites are valid (optional field)
-    return /^(https?:\/\/)?(www\.)?[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+(\/[a-zA-Z0-9-._~:/?#[\]@!$&'()*+,;=]*)?$/.test(
-      website,
-    );
+
+    // Simple URL validation pattern that requires http:// or https://
+    const urlPattern = /^(https?:\/\/)(www\.)?[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+/;
+    return urlPattern.test(website);
   };
 
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
@@ -69,18 +70,32 @@ export default function DeveloperDataTable({
     console.log("Row edit event:", e);
     console.log("New data received:", JSON.stringify(newData, null, 2));
 
-    // Validate data before saving
+    // If website exists but doesn't have http/https prefix, add https://
+    if (newData.website && !newData.website.match(/^https?:\/\//)) {
+      newData.website = "https://" + newData.website;
+    }
+
+    // Check if website is valid after auto-correction attempt
+    const isWebsiteValid = !newData.website || validateWebsite(newData.website);
+    if (!isWebsiteValid) {
+      setToastMessage(
+        "Website must start with http:// or https:// and be a valid URL",
+      );
+      setToastSeverity(SeverityType.ERROR);
+      setShowToast(false);
+      setTimeout(() => setShowToast(true), 0);
+      return;
+    }
+
+    // Other validations
     const isEmailValid = validateEmail(newData.email);
     const isPhoneValid = validatePhone(newData.phone);
-    const isWebsiteValid = validateWebsite(newData.website || "");
 
-    if (!isEmailValid || !isPhoneValid || !isWebsiteValid) {
+    if (!isEmailValid || !isPhoneValid) {
       let errorMessage = "Please correct the following:";
       if (!isEmailValid) errorMessage += "\n- Invalid email format";
       if (!isPhoneValid)
-        errorMessage +=
-          "\n- Phone number should only contain numbers, spaces, and symbols ()+-";
-      if (!isWebsiteValid) errorMessage += "\n- Invalid website URL format";
+        errorMessage += "\n- Phone should contain only numbers";
 
       console.error("Validation errors:", errorMessage);
       setToastMessage(errorMessage);
@@ -90,6 +105,7 @@ export default function DeveloperDataTable({
       return;
     }
 
+    // Proceed with the update only if all validations pass
     try {
       const developerToUpdate = {
         developerId: newData.developerId,
@@ -122,8 +138,8 @@ export default function DeveloperDataTable({
       setTimeout(() => {
         setToastMessage("Developer updated successfully!");
         setToastSeverity(SeverityType.SUCCESS);
+        setShowToast(true);
       }, 100);
-      setShowToast(true);
     } catch (error) {
       console.error("Error in onRowEditComplete:", error);
       setShowToast(false);
@@ -131,8 +147,8 @@ export default function DeveloperDataTable({
       setTimeout(() => {
         setToastMessage("Error updating Developer");
         setToastSeverity(SeverityType.ERROR);
+        setShowToast(true);
       }, 100);
-      setShowToast(true);
     }
   };
 
@@ -152,19 +168,26 @@ export default function DeveloperDataTable({
     const isValid = !options.value || validateEmail(options.value);
 
     return (
-      <IconField iconPosition="right" className="w-full">
-        <InputText
-          type="text"
-          value={options.value || ""}
-          onChange={(e) => {
-            options.editorCallback!(e.target.value);
-          }}
-          className={`w-full ${!isValid ? "p-invalid" : ""}`}
-        />
-        <InputIcon
-          className={`${!isValid ? "pi pi-exclamation-circle text-red-500" : ""}`}
-        />
-      </IconField>
+      <div className="w-full">
+        <IconField iconPosition="right" className="w-full">
+          <InputText
+            type="text"
+            value={options.value || ""}
+            onChange={(e) => {
+              options.editorCallback!(e.target.value);
+            }}
+            className={`w-full ${!isValid ? "p-invalid" : ""}`}
+          />
+          <InputIcon
+            className={`${!isValid ? "pi pi-exclamation-circle text-red-500" : ""}`}
+          />
+        </IconField>
+        {options.value && !validateEmail(options.value) && (
+          <small className="p-error mt-1 block">
+            Please enter a valid email address
+          </small>
+        )}
+      </div>
     );
   };
 
@@ -194,20 +217,27 @@ export default function DeveloperDataTable({
     const isValid = !options.value || validateWebsite(options.value);
 
     return (
-      <IconField iconPosition="right" className="w-full">
-        <InputText
-          type="text"
-          value={options.value || ""}
-          onChange={(e) => {
-            options.editorCallback!(e.target.value);
-          }}
-          className={`w-full ${!isValid ? "p-invalid" : ""}`}
-          placeholder="https://example.com"
-        />
-        <InputIcon
-          className={`${!isValid ? "pi pi-exclamation-circle text-red-500" : ""}`}
-        />
-      </IconField>
+      <div className="w-full">
+        <IconField iconPosition="right" className="w-full">
+          <InputText
+            type="text"
+            value={options.value || ""}
+            onChange={(e) => {
+              options.editorCallback!(e.target.value);
+            }}
+            className={`w-full ${!isValid ? "p-invalid" : ""}`}
+            placeholder="https://example.com"
+          />
+          <InputIcon
+            className={`${!isValid ? "pi pi-exclamation-circle text-red-500" : ""}`}
+          />
+        </IconField>
+        {options.value && !validateWebsite(options.value) && (
+          <small className="p-error mt-1 block">
+            Website must start with http:// or https://
+          </small>
+        )}
+      </div>
     );
   };
 
@@ -258,7 +288,9 @@ export default function DeveloperDataTable({
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
-        <h3 className="font-medium text-black dark:text-white">Developers</h3>
+        <h3 className="text-xl font-semibold text-black dark:text-white">
+          Developers
+        </h3>
       </div>
       <div className="p-4">
         {loading ? (

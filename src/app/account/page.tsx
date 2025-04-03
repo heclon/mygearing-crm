@@ -3,17 +3,17 @@ import React, { useState, useRef, useEffect } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
-import AccountCreateForm from "./AccountCreateForm";
 import { Amplify } from "aws-amplify";
 import { Authenticator } from "@aws-amplify/ui-react";
 import outputs from "../../../amplify_outputs.json";
 import { v4 as uuidv4 } from "uuid";
-import AccountDataTable from "./AccountDataTable";
 import { PrimeReactProvider } from "primereact/api";
 import Tailwind from "primereact/passthrough/tailwind";
 import { Toast } from "primereact/toast";
 import { SeverityType } from "@/components/Toast/Basic";
 import Loader from "@/components/common/Loader";
+import AccountCreateForm from "./AccountCreateForm";
+import AccountDataTable from "./AccountDataTable";
 
 Amplify.configure(outputs);
 
@@ -39,6 +39,11 @@ const AccountPage = () => {
       error: (error) => {
         console.error("Error fetching accounts:", error);
         setIsLoading(false);
+        showToast(
+          SeverityType.ERROR,
+          "Error",
+          "Failed to load accounts. Please try again.",
+        );
       },
     });
 
@@ -46,7 +51,6 @@ const AccountPage = () => {
   }
 
   useEffect(() => {
-    console.log("Account page mounted, fetching accounts...");
     listAccounts();
 
     return () => {
@@ -76,38 +80,19 @@ const AccountPage = () => {
   };
 
   const handleCreateAccount = async (formData: any) => {
-    console.log("Creating account with data:", formData);
     setIsLoading(true);
     try {
-      let accountType;
-      switch (formData.type) {
-        case "Individual":
-          accountType = "INDIVIDUAL";
-          break;
-        case "Company":
-          accountType = "COMPANY";
-          break;
-        case "Trust":
-          accountType = "TRUST";
-          break;
-        case "SMSF":
-          accountType = "SMSF";
-          break;
-        default:
-          accountType = "INDIVIDUAL";
-      }
-
       const result = await client.models.Account.create({
         accountId: uuidv4(),
         name: formData.name,
-        accountType: accountType as "INDIVIDUAL" | "COMPANY" | "TRUST" | "SMSF",
         email: formData.email,
-        phone: formData.phone || null,
-        mobile: formData.mobile || null,
-        abn: formData.abn || null,
+        phone: formData.phone || "",
+        mobile: formData.mobile || "",
+        abn: formData.abn || "",
+        accountType: formData.accountType,
+        remainingCredits: formData.remainingCredits || 0,
+        membershipId: formData.membershipId,
       });
-
-      console.log("Account creation result:", result);
 
       if (result.errors) {
         console.error("API Errors:", result.errors);

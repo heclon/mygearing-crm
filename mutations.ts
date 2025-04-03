@@ -211,6 +211,7 @@ export const createAssignment = /* GraphQL */ `mutation CreateAssignment(
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -755,6 +756,7 @@ export const createProject = /* GraphQL */ `mutation CreateProject(
       nextToken
       __typename
     }
+    units
     updatedAt
     __typename
   }
@@ -792,6 +794,7 @@ export const createProperty = /* GraphQL */ `mutation CreateProperty(
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -1371,6 +1374,7 @@ export const deleteAssignment = /* GraphQL */ `mutation DeleteAssignment(
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -1915,6 +1919,7 @@ export const deleteProject = /* GraphQL */ `mutation DeleteProject(
       nextToken
       __typename
     }
+    units
     updatedAt
     __typename
   }
@@ -1952,6 +1957,7 @@ export const deleteProperty = /* GraphQL */ `mutation DeleteProperty(
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -2531,6 +2537,7 @@ export const updateAssignment = /* GraphQL */ `mutation UpdateAssignment(
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -3075,6 +3082,7 @@ export const updateProject = /* GraphQL */ `mutation UpdateProject(
       nextToken
       __typename
     }
+    units
     updatedAt
     __typename
   }
@@ -3112,6 +3120,7 @@ export const updateProperty = /* GraphQL */ `mutation UpdateProperty(
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
