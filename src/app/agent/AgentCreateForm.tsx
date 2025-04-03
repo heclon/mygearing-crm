@@ -1,5 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
+import { Formik, Form, FormikProps } from "formik";
+import * as Yup from "yup";
 import Loader from "../../components/common/Loader/index";
 
 import { Dropdown } from "primereact/dropdown";
@@ -19,10 +21,6 @@ export interface AgentCreateFormInputValues {
   agencyId: string;
 }
 
-type TouchedState = {
-  [K in keyof Omit<AgentCreateFormInputValues, "agentId" | "photo">]: boolean;
-} & { agencyId: boolean };
-
 interface AgentCreateFormProps {
   onSubmit: (data: AgentCreateFormInputValues) => void;
   isLoading?: boolean;
@@ -33,34 +31,26 @@ interface AgencyOption {
   label: string;
 }
 
-type ValidatedFields = "fullName" | "email" | "phone" | "mobile";
-
-const validateField = (
-  fieldName: ValidatedFields,
-  value: string | undefined,
-): string => {
-  switch (fieldName) {
-    case "fullName":
-      return !value ? "Full name is required" : "";
-    case "email":
-      if (value && !/^\S+@\S+\.\S+$/.test(value)) {
-        return "Invalid email format";
-      }
-      return !value ? "Email is required" : "";
-    case "phone":
-      if (value && value.length > 0 && value.length < 8) {
-        return "Phone number seems too short";
-      }
-      return "";
-    case "mobile":
-      if (value && value.length > 0 && value.length < 8) {
-        return "Mobile number seems too short";
-      }
-      return "";
-    default:
-      return "";
-  }
-};
+// Define validation schema using Yup
+const validationSchema = Yup.object().shape({
+  fullName: Yup.string().required("Full name is required"),
+  email: Yup.string()
+    .email("Invalid email format")
+    .required("Email is required"),
+  // phone: Yup.string()
+  //   .required("Phone is required")
+  //   .test("phone-validation", "Phone number seems too short", (value) => {
+  //     if (!value) return false;
+  //     return value.length >= 8;
+  //   }),
+  mobile: Yup.string()
+    .required("Mobile is required")
+    .test("mobile-validation", "Mobile number seems too short", (value) => {
+      if (!value) return false;
+      return value.length >= 8;
+    }),
+  agencyId: Yup.string().required("Agency is required"),
+});
 
 const client = generateClient<Schema>();
 
@@ -68,29 +58,9 @@ const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
   onSubmit,
   isLoading = false,
 }) => {
-  const [internalLoading, setInternalLoading] = useState(false);
-  const [formValues, setFormValues] = useState<AgentCreateFormInputValues>({
-    fullName: "",
-    phone: "",
-    mobile: "",
-    email: "",
-    photo: "",
-    agencyId: "",
-  });
   const [agencies, setAgencies] = useState<AgencyOption[]>([]);
-  const [selectedAgency, setSelectedAgency] = useState<AgencyOption | null>(
-    null,
-  );
   const [loadingAgencies, setLoadingAgencies] = useState(true);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [touched, setTouched] = useState<TouchedState>({
-    fullName: false,
-    phone: false,
-    mobile: false,
-    email: false,
-    agencyId: false,
-  });
-
+  const [agencyLoadError, setAgencyLoadError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -102,10 +72,7 @@ const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
         });
         if (fetchErrors) {
           console.error("Error fetching agencies:", fetchErrors);
-          setErrors((prev) => ({
-            ...prev,
-            agencyLoad: "Failed to load agencies",
-          }));
+          setAgencyLoadError("Failed to load agencies");
           return;
         }
 
@@ -114,12 +81,10 @@ const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
           label: agency.name || "Unknown Agency",
         }));
         setAgencies(formattedAgencies);
+        setAgencyLoadError(null);
       } catch (error) {
         console.error("Error fetching agencies:", error);
-        setErrors((prev) => ({
-          ...prev,
-          agencyLoad: "Failed to load agencies",
-        }));
+        setAgencyLoadError("Failed to load agencies");
       } finally {
         setLoadingAgencies(false);
       }
@@ -128,149 +93,31 @@ const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
     fetchAgencies();
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    const allTouched = Object.keys(touched).reduce((acc, key) => {
-      if (key in touched) {
-        acc[key as keyof TouchedState] = true;
-      }
-      return acc;
-    }, {} as TouchedState);
-    setTouched(allTouched);
-
-    const newErrors: Record<string, string> = {};
-    let hasErrors = false;
-
-    // Validate fields explicitly by type
-    if (formValues.fullName === "") {
-      newErrors.fullName = "Full name is required";
-      hasErrors = true;
-    }
-
-    // Validate email if it has a value
-    if (formValues.email) {
-      const emailError = validateField("email", formValues.email);
-      if (emailError) {
-        newErrors.email = emailError;
-        hasErrors = true;
-      }
-    }
-
-    // Validate phone if it has a value
-    if (formValues.phone) {
-      const phoneError = validateField("phone", formValues.phone);
-      if (phoneError) {
-        newErrors.phone = phoneError;
-        hasErrors = true;
-      }
-    }
-
-    // Validate mobile if it has a value
-    if (formValues.mobile) {
-      const mobileError = validateField("mobile", formValues.mobile);
-      if (mobileError) {
-        newErrors.mobile = mobileError;
-        hasErrors = true;
-      }
-    }
-
-    // Validate agency selection
-    if (!selectedAgency) {
-      newErrors.agencyId = "Agency is required";
-      hasErrors = true;
-    }
-
-    setErrors(newErrors);
-
-    if (hasErrors) {
-      return;
-    }
-
-    setInternalLoading(true);
-    try {
-      const dataToSubmit: AgentCreateFormInputValues = {
-        ...formValues,
-        agencyId: selectedAgency?.value || "",
-      };
-      onSubmit(dataToSubmit);
-
-      setFormValues({
-        fullName: "",
-        phone: "",
-        mobile: "",
-        email: "",
-        photo: "",
-        agencyId: "",
-      });
-      setSelectedAgency(null);
-      setTouched({
-        fullName: false,
-        phone: false,
-        mobile: false,
-        email: false,
-        agencyId: false,
-      });
-      setErrors({});
-      formRef.current?.reset();
-    } catch (error) {
-      console.error("Submission error:", error);
-      setErrors((prev) => ({ ...prev, submit: "Failed to register agent." }));
-    } finally {
-      setInternalLoading(false);
-    }
+  const initialValues: AgentCreateFormInputValues = {
+    fullName: "",
+    phone: "",
+    mobile: "",
+    email: "",
+    photo: "",
+    agencyId: "",
   };
 
-  const handleBlur = (fieldName: keyof TouchedState) => {
-    setTouched((prev) => ({ ...prev, [fieldName]: true }));
-
-    if (fieldName === "agencyId") {
-      setErrors((prev) => ({
-        ...prev,
-        agencyId: selectedAgency ? "" : "Agency is required",
-      }));
-    } else if (
-      fieldName === "fullName" ||
-      fieldName === "email" ||
-      fieldName === "phone" ||
-      fieldName === "mobile"
-    ) {
-      // Only call validateField with fields it supports
-      const error = validateField(fieldName, formValues[fieldName]);
-      setErrors((prev) => ({ ...prev, [fieldName]: error }));
-    }
-  };
-
-  const handleStringChange = (
-    fieldName: keyof Omit<TouchedState, "agencyId">,
-    value: string,
+  const handleFormSubmit = async (
+    values: AgentCreateFormInputValues,
+    { resetForm }: any,
   ) => {
-    setFormValues((prev) => ({ ...prev, [fieldName]: value }));
-    if (touched[fieldName]) {
-      // Only validate fields that validateField can handle
-      if (
-        fieldName === "fullName" ||
-        fieldName === "email" ||
-        fieldName === "phone" ||
-        fieldName === "mobile"
-      ) {
-        const error = validateField(fieldName, value);
-        setErrors((prev) => ({ ...prev, [fieldName]: error }));
-      }
+    try {
+      await onSubmit(values);
+      resetForm();
+    } catch (error) {
+      console.error("Error submitting form:", error);
     }
   };
 
-  const handleAgencyChange = (e: { value: AgencyOption | null }) => {
-    setSelectedAgency(e.value);
-    if (touched.agencyId) {
-      setErrors((prev) => ({
-        ...prev,
-        agencyId: e.value ? "" : "Agency is required",
-      }));
-    }
+  const fieldStyle = {
+    width: "100%",
+    maxWidth: "100%",
   };
-
-  const showLoader = isLoading || internalLoading;
 
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
@@ -279,141 +126,250 @@ const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
           Agent Registration Form
         </h3>
       </div>
-      {showLoader ? (
+      {isLoading ? (
         <Loader />
       ) : (
-        <form
-          ref={formRef}
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-5.5 p-6.5"
+        <Formik
+          initialValues={initialValues}
+          validationSchema={validationSchema}
+          onSubmit={handleFormSubmit}
         >
-          {errors.submit && (
-            <div className="mb-4 text-center text-red-500">{errors.submit}</div>
-          )}
-          {errors.agencyLoad && (
-            <div className="mb-4 text-center text-orange-500">
-              {errors.agencyLoad}
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2 md:grid-cols-3">
-            <div className="field">
-              <label
-                htmlFor="fullName"
-                className="mb-3 block text-sm font-medium text-black dark:text-white"
-              >
-                Full Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="fullName"
-                type="text"
-                value={formValues.fullName}
-                onChange={(e) => handleStringChange("fullName", e.target.value)}
-                onBlur={() => handleBlur("fullName")}
-                placeholder="Enter full name"
-                required
-                className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary ${touched.fullName && errors.fullName ? "p-invalid border-red-500" : "border-stroke"}`}
-              />
-              {touched.fullName && errors.fullName && (
-                <small className="p-error mt-1 block text-red-500">
-                  {errors.fullName}
-                </small>
+          {({
+            values,
+            errors,
+            touched,
+            handleChange,
+            handleBlur,
+            setFieldValue,
+            resetForm,
+            isSubmitting,
+          }: FormikProps<AgentCreateFormInputValues>) => (
+            <Form ref={formRef} className="flex flex-col gap-5.5 p-6.5">
+              {agencyLoadError && (
+                <div className="mb-4 text-center text-orange-500">
+                  {agencyLoadError}
+                </div>
               )}
-            </div>
 
-            <EmailField
-              id="email"
-              label="Email"
-              value={formValues.email || ""}
-              onChange={(value: string) => handleStringChange("email", value)}
-              onBlur={() => handleBlur("email")}
-              error={touched.email ? errors.email : undefined}
-              className="w-full"
-              pt={{
-                root: {
-                  className: `p-inputtext w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary border-stroke`,
-                },
-              }}
-            />
+              <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2 md:grid-cols-3">
+                <div className="field">
+                  <label
+                    htmlFor="fullName"
+                    className="mb-3 block text-sm font-medium text-black dark:text-white"
+                  >
+                    Full Name <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    id="fullName"
+                    name="fullName"
+                    type="text"
+                    value={values.fullName}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    placeholder="Enter full name"
+                    className={`w-full rounded bg-transparent px-5 py-3 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary ${
+                      touched.fullName && errors.fullName
+                        ? "border-2 !border-red-500"
+                        : "border-[1.5px] border-stroke"
+                    }`}
+                  />
+                  <div className="mt-1 h-6">
+                    {touched.fullName && errors.fullName && (
+                      <span className="text-sm text-red-500">
+                        {errors.fullName}
+                      </span>
+                    )}
+                  </div>
+                </div>
 
-            <PhoneNumberField
-              id="phone"
-              label="Phone"
-              value={formValues.phone || ""}
-              onChange={(value: string) => handleStringChange("phone", value)}
-              onBlur={() => handleBlur("phone")}
-              error={touched.phone ? errors.phone : undefined}
-              className="w-full"
-              keyfilter="num"
-              pt={{
-                root: {
-                  className: `p-inputtext w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary border-stroke`,
-                },
-              }}
-            />
+                <div className="field">
+                  <label
+                    htmlFor="email"
+                    className="mb-3 block text-sm font-medium text-black dark:text-white"
+                  >
+                    Email <span className="text-danger">*</span>
+                  </label>
+                  <div className="w-full">
+                    <EmailField
+                      id="email"
+                      label=""
+                      value={values.email || ""}
+                      onChange={(value: string) =>
+                        setFieldValue("email", value)
+                      }
+                      onBlur={() => handleBlur("email")}
+                      error={
+                        touched.email && errors.email ? errors.email : undefined
+                      }
+                      className="w-full p-0"
+                      pt={{
+                        root: {
+                          className: `w-full`,
+                        },
+                      }}
+                      style={{
+                        border:
+                          touched.email && errors.email
+                            ? "2px solid rgb(239, 68, 68)"
+                            : "1.5px solid #E2E8F0",
+                        borderRadius: "0.25rem",
+                        padding: "0.75rem 1.25rem",
+                      }}
+                    />
+                  </div>
+                </div>
 
-            <PhoneNumberField
-              id="mobile"
-              label="Mobile"
-              value={formValues.mobile || ""}
-              onChange={(value: string) => handleStringChange("mobile", value)}
-              onBlur={() => handleBlur("mobile")}
-              error={touched.mobile ? errors.mobile : undefined}
-              className="w-full"
-              keyfilter="num"
-              pt={{
-                root: {
-                  className: `p-inputtext w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary border-stroke`,
-                },
-              }}
-            />
+                {/* <div className="field"> */}
+                {/* <label
+                    htmlFor="phone"
+                    className="mb-3 block text-sm font-medium text-black dark:text-white"
+                  >
+                    Phone <span className="text-danger">*</span>
+                  </label> */}
+                {/* <div className="w-full">
+                    <PhoneNumberField
+                      id="phone"
+                      label=""
+                      value={values.phone || ""}
+                      onChange={(value: string) =>
+                        setFieldValue("phone", value)
+                      }
+                      onBlur={() => handleBlur("phone")}
+                      error={
+                        touched.phone && errors.phone ? errors.phone : undefined
+                      }
+                      className="w-full p-0"
+                      keyfilter="num"
+                      pt={{
+                        root: {
+                          className: `w-full`,
+                        },
+                      }}
+                      style={{
+                        border:
+                          touched.phone && errors.phone
+                            ? "2px solid rgb(239, 68, 68)"
+                            : "1.5px solid #E2E8F0",
+                        borderRadius: "0.25rem",
+                        padding: "0.75rem 1.25rem",
+                      }}
+                    />
+                  </div> */}
+                {/* </div> */}
 
-            <div className="field">
-              <label
-                htmlFor="agencyId"
-                className="mb-3 block text-sm font-medium text-black dark:text-white"
-              >
-                Agency <span className="text-red-500">*</span>
-              </label>
-              <Dropdown
-                inputId="agencyId"
-                value={selectedAgency}
-                onChange={handleAgencyChange}
-                options={agencies}
-                optionLabel="label"
-                placeholder="Select an Agency"
-                required
-                filter
-                filterBy="label"
-                emptyFilterMessage="No agencies found"
-                emptyMessage={
-                  loadingAgencies
-                    ? "Loading agencies..."
-                    : "No agencies available"
-                }
-                loading={loadingAgencies}
-                onBlur={() => handleBlur("agencyId")}
-                className={`w-full rounded border-[1.5px] bg-transparent outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary ${touched.agencyId && errors.agencyId ? "p-invalid border-red-500" : "border-stroke"}`}
-                pt={{}}
-              />
-              {touched.agencyId && errors.agencyId && (
-                <small className="p-error mt-1 block text-red-500">
-                  {errors.agencyId}
-                </small>
-              )}
-            </div>
-          </div>
+                <div className="field">
+                  <label
+                    htmlFor="mobile"
+                    className="mb-3 block text-sm font-medium text-black dark:text-white"
+                  >
+                    Mobile <span className="text-danger">*</span>
+                  </label>
+                  <div className="w-full">
+                    <PhoneNumberField
+                      id="mobile"
+                      label=""
+                      value={values.mobile || ""}
+                      onChange={(value: string) =>
+                        setFieldValue("mobile", value)
+                      }
+                      onBlur={() => handleBlur("mobile")}
+                      error={
+                        touched.mobile && errors.mobile
+                          ? errors.mobile
+                          : undefined
+                      }
+                      className="w-full p-0"
+                      keyfilter="num"
+                      pt={{
+                        root: {
+                          className: `w-full`,
+                        },
+                      }}
+                      style={{
+                        border:
+                          touched.mobile && errors.mobile
+                            ? "2px solid rgb(239, 68, 68)"
+                            : "1.5px solid #E2E8F0",
+                        borderRadius: "0.25rem",
+                        padding: "0.75rem 1.25rem",
+                      }}
+                    />
+                  </div>
+                </div>
 
-          <div className="mt-4 flex justify-end">
-            <button
-              type="submit"
-              disabled={showLoader}
-              className="rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {showLoader ? "Saving..." : "Register Agent"}
-            </button>
-          </div>
-        </form>
+                <div className="field">
+                  <label
+                    htmlFor="agencyId"
+                    className="mb-3 block text-sm font-medium text-black dark:text-white"
+                  >
+                    Agency <span className="text-danger">*</span>
+                  </label>
+                  <div className="w-full">
+                    <Dropdown
+                      id="agencyId"
+                      name="agencyId"
+                      value={values.agencyId}
+                      options={agencies}
+                      onChange={(e) => setFieldValue("agencyId", e.value)}
+                      optionLabel="label"
+                      optionValue="value"
+                      filterBy="label"
+                      placeholder="Select an Agency"
+                      filter
+                      checkmark
+                      emptyFilterMessage="No agencies found"
+                      emptyMessage={
+                        loadingAgencies
+                          ? "Loading agencies..."
+                          : "No agencies available"
+                      }
+                      loading={loadingAgencies}
+                      className={`w-full ${
+                        touched.agencyId && errors.agencyId
+                          ? "border-danger focus:border-danger active:border-danger"
+                          : "border-stroke focus:border-primary active:border-primary"
+                      }`}
+                      invalid={Boolean(touched.agencyId && errors.agencyId)}
+                      style={
+                        touched.agencyId && errors.agencyId
+                          ? {
+                              border: "1px solid red",
+                              borderRadius: "6px",
+                              width: "100%",
+                            }
+                          : { width: "100%" }
+                      }
+                    />
+                  </div>
+                  <div className="mt-1 min-h-[24px]">
+                    {touched.agencyId && errors.agencyId && (
+                      <span className="text-sm text-red-500">
+                        {errors.agencyId}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-4.5">
+                <button
+                  type="button"
+                  onClick={() => resetForm()}
+                  className="rounded border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"
+                >
+                  Clear
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90 disabled:cursor-not-allowed disabled:bg-opacity-50"
+                >
+                  {isSubmitting ? "Saving..." : "Save"}
+                </button>
+              </div>
+            </Form>
+          )}
+        </Formik>
       )}
     </div>
   );

@@ -221,13 +221,13 @@ const AgentDataTable: React.FC<AgentDataTableProps> = ({
             style={{ width: "15%" }}
             sortable
           />
-          <Column
+          {/* <Column
             field="phone"
             header="Phone"
             editor={(options) => textEditor(options)}
             style={{ width: "12%" }}
             sortable
-          />
+          /> */}
           <Column
             field="mobile"
             header="Mobile"

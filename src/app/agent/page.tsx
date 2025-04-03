@@ -23,21 +23,27 @@ const AgentPage = () => {
   const [agents, setAgents] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const toastRef = useRef<Toast>(null);
-  const [subscription, setSubscription] = useState<any>(null);
+  const subscriptionRef = useRef<any>(null);
 
-  function listAgents() {
-    if (subscription) {
-      subscription.unsubscribe();
-    }
-
+  function setupAgentSubscription() {
     setIsLoading(true);
-    const newSubscription = client.models.Agent.observeQuery().subscribe({
+
+    client.models.Agent.list().then(({ data, errors }) => {
+      if (errors) {
+        console.error("Error fetching initial agents:", errors);
+      } else if (data) {
+        setAgents(data);
+        setIsLoading(false);
+      }
+    });
+
+    const subscription = client.models.Agent.observeQuery().subscribe({
       next: (data: { items: any }) => {
         setAgents([...data.items]);
         setIsLoading(false);
       },
       error: (error) => {
-        console.error("Error fetching agents:", error);
+        console.error("Error in agent subscription:", error);
         setIsLoading(false);
         showToast(
           SeverityType.ERROR,
@@ -47,15 +53,19 @@ const AgentPage = () => {
       },
     });
 
-    setSubscription(newSubscription);
+    subscriptionRef.current = subscription;
+
+    return subscription;
   }
 
   useEffect(() => {
-    listAgents();
+    console.log("Agent page mounted, fetching agents...");
+    setupAgentSubscription();
 
     return () => {
-      if (subscription) {
-        subscription.unsubscribe();
+      if (subscriptionRef.current) {
+        console.log("Cleaning up agent subscription");
+        subscriptionRef.current.unsubscribe();
       }
     };
   }, []);

@@ -1,5 +1,7 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
+import { Formik, Form, FormikProps } from "formik";
+import * as Yup from "yup";
 import Loader from "@/components/common/Loader";
 import { InputText } from "primereact/inputtext";
 import { InputTextarea } from "primereact/inputtextarea";
@@ -25,42 +27,29 @@ interface Option {
   label: string;
 }
 
+// Define validation schema using Yup
+const validationSchema = Yup.object().shape({
+  customerId: Yup.string().required("Customer is required"),
+  legalEntityId: Yup.string().required("Legal Entity is required"),
+  propertyId: Yup.string().required("Property is required"),
+  notes: Yup.string().required("Notes are required"),
+});
+
 const client = generateClient<Schema>();
 
 const InvestmentPlanCreateForm: React.FC<InvestmentPlanCreateFormProps> = ({
   onSubmit,
   isLoading = false,
 }) => {
-  const [loading, setLoading] = useState(false);
-  const [formValues, setFormValues] =
-    useState<InvestmentPlanCreateFormInputValues>({
-      customerId: "",
-      legalEntityId: "",
-      propertyId: "",
-      notes: "",
-    });
-
   const [customers, setCustomers] = useState<Option[]>([]);
   const [legalEntities, setLegalEntities] = useState<Option[]>([]);
   const [properties, setProperties] = useState<Option[]>([]);
-
-  const [selectedCustomer, setSelectedCustomer] = useState<Option | null>(null);
-  const [selectedLegalEntity, setSelectedLegalEntity] = useState<Option | null>(
-    null,
-  );
-  const [selectedProperty, setSelectedProperty] = useState<Option | null>(null);
 
   const [loadingCustomers, setLoadingCustomers] = useState(true);
   const [loadingLegalEntities, setLoadingLegalEntities] = useState(true);
   const [loadingProperties, setLoadingProperties] = useState(true);
 
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [touched, setTouched] = useState({
-    customerId: false,
-    legalEntityId: false,
-    propertyId: false,
-    notes: false,
-  });
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     const fetchCustomers = async () => {
@@ -131,65 +120,26 @@ const InvestmentPlanCreateForm: React.FC<InvestmentPlanCreateFormProps> = ({
     fetchProperties();
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-
-    setTouched({
-      customerId: true,
-      legalEntityId: true,
-      propertyId: true,
-      notes: true,
-    });
-
-    // Validation
-    const newErrors: Record<string, string> = {};
-    if (!selectedCustomer) {
-      newErrors.customerId = "Customer is required";
-    }
-    if (!selectedLegalEntity) {
-      newErrors.legalEntityId = "Legal Entity is required";
-    }
-
-    setErrors(newErrors);
-
-    if (Object.keys(newErrors).length > 0) {
-      setLoading(false);
-      return;
-    }
-
-    onSubmit({
-      ...formValues,
-      customerId: selectedCustomer?.value || "",
-      legalEntityId: selectedLegalEntity?.value || "",
-      propertyId: selectedProperty?.value || undefined,
-    });
-
-    // Reset form
-    setFormValues({
-      customerId: "",
-      legalEntityId: "",
-      propertyId: "",
-      notes: "",
-    });
-    setSelectedCustomer(null);
-    setSelectedLegalEntity(null);
-    setSelectedProperty(null);
-    setTouched({
-      customerId: false,
-      legalEntityId: false,
-      propertyId: false,
-      notes: false,
-    });
-    setErrors({});
-    setLoading(false);
+  const initialValues: InvestmentPlanCreateFormInputValues = {
+    customerId: "",
+    legalEntityId: "",
+    propertyId: "",
+    notes: "",
   };
 
-  const handleBlur = (fieldName: string) => {
-    setTouched((prev) => ({
-      ...prev,
-      [fieldName]: true,
-    }));
+  const handleFormSubmit = async (
+    values: InvestmentPlanCreateFormInputValues,
+  ) => {
+    try {
+      await onSubmit(values);
+    } catch (error) {
+      console.error("Error submitting form:", error);
+    }
+  };
+
+  const fieldStyle = {
+    width: "100%",
+    maxWidth: "100%",
   };
 
   return (
@@ -202,130 +152,229 @@ const InvestmentPlanCreateForm: React.FC<InvestmentPlanCreateFormProps> = ({
       {isLoading ? (
         <Loader />
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5.5 p-6.5">
-          <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2">
-            <div>
-              <label className="mb-2.5 block text-black dark:text-white">
-                Customer <span className="text-danger">*</span>
-              </label>
-              <Dropdown
-                value={selectedCustomer}
-                onChange={(e) => setSelectedCustomer(e.value)}
-                options={customers}
-                optionLabel="label"
-                placeholder="Select a Customer"
-                required
-                className="p-inputtext-sm w-full"
-                filter
-                filterBy="label"
-                emptyFilterMessage="No customers found"
-                emptyMessage="No customers available"
-                loading={loadingCustomers}
-                onBlur={() => handleBlur("customerId")}
-              />
-              {touched.customerId && errors.customerId && (
-                <small className="p-error mt-1 block">
-                  {errors.customerId}
-                </small>
-              )}
-            </div>
+        <Formik
+          initialValues={initialValues}
+          validationSchema={validationSchema}
+          onSubmit={handleFormSubmit}
+        >
+          {({
+            values,
+            errors,
+            touched,
+            handleChange,
+            handleBlur,
+            setFieldValue,
+            resetForm,
+            isSubmitting,
+          }: FormikProps<InvestmentPlanCreateFormInputValues>) => (
+            <Form ref={formRef} className="flex flex-col gap-5.5 p-6.5">
+              <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2">
+                <div>
+                  <label className="mb-2.5 block text-sm font-medium text-black dark:text-white">
+                    Customer <span className="text-danger">*</span>
+                  </label>
+                  <div style={fieldStyle}>
+                    <Dropdown
+                      id="customerId"
+                      name="customerId"
+                      value={values.customerId}
+                      onChange={(e) => setFieldValue("customerId", e.value)}
+                      options={customers}
+                      optionLabel="label"
+                      optionValue="value"
+                      placeholder="Select a Customer"
+                      filter
+                      filterBy="label"
+                      className={`w-full ${
+                        touched.customerId && errors.customerId
+                          ? "border-danger focus:border-danger active:border-danger"
+                          : "border-stroke focus:border-primary active:border-primary"
+                      }`}
+                      invalid={Boolean(touched.customerId && errors.customerId)}
+                      style={
+                        touched.customerId && errors.customerId
+                          ? {
+                              border: "2px solid red",
+                              borderRadius: "6px",
+                              width: "100%",
+                            }
+                          : { width: "100%" }
+                      }
+                      emptyFilterMessage="No customers found"
+                      emptyMessage={
+                        loadingCustomers
+                          ? "Loading customers..."
+                          : "No customers available"
+                      }
+                      loading={loadingCustomers}
+                      onBlur={handleBlur}
+                    />
+                  </div>
+                  <div className="mt-1 min-h-[24px]">
+                    {touched.customerId && errors.customerId && (
+                      <span className="text-sm text-danger">
+                        {errors.customerId}
+                      </span>
+                    )}
+                  </div>
+                </div>
 
-            <div>
-              <label className="mb-2.5 block text-black dark:text-white">
-                Legal Entity <span className="text-danger">*</span>
-              </label>
-              <Dropdown
-                value={selectedLegalEntity}
-                onChange={(e) => setSelectedLegalEntity(e.value)}
-                options={legalEntities}
-                optionLabel="label"
-                placeholder="Select a Legal Entity"
-                required
-                className="p-inputtext-sm w-full"
-                filter
-                filterBy="label"
-                emptyFilterMessage="No legal entities found"
-                emptyMessage="No legal entities available"
-                loading={loadingLegalEntities}
-                onBlur={() => handleBlur("legalEntityId")}
-              />
-              {touched.legalEntityId && errors.legalEntityId && (
-                <small className="p-error mt-1 block">
-                  {errors.legalEntityId}
-                </small>
-              )}
-            </div>
+                <div>
+                  <label className="mb-2.5 block text-sm font-medium text-black dark:text-white">
+                    Legal Entity <span className="text-danger">*</span>
+                  </label>
+                  <div style={fieldStyle}>
+                    <Dropdown
+                      id="legalEntityId"
+                      name="legalEntityId"
+                      value={values.legalEntityId}
+                      onChange={(e) => setFieldValue("legalEntityId", e.value)}
+                      options={legalEntities}
+                      optionLabel="label"
+                      optionValue="value"
+                      placeholder="Select a Legal Entity"
+                      filter
+                      filterBy="label"
+                      className={`w-full ${
+                        touched.legalEntityId && errors.legalEntityId
+                          ? "border-danger focus:border-danger active:border-danger"
+                          : "border-stroke focus:border-primary active:border-primary"
+                      }`}
+                      invalid={Boolean(
+                        touched.legalEntityId && errors.legalEntityId,
+                      )}
+                      style={
+                        touched.legalEntityId && errors.legalEntityId
+                          ? {
+                              border: "2px solid red",
+                              borderRadius: "6px",
+                              width: "100%",
+                            }
+                          : { width: "100%" }
+                      }
+                      emptyFilterMessage="No legal entities found"
+                      emptyMessage={
+                        loadingLegalEntities
+                          ? "Loading legal entities..."
+                          : "No legal entities available"
+                      }
+                      loading={loadingLegalEntities}
+                      onBlur={handleBlur}
+                    />
+                  </div>
+                  <div className="mt-1 min-h-[24px]">
+                    {touched.legalEntityId && errors.legalEntityId && (
+                      <span className="text-sm text-danger">
+                        {errors.legalEntityId}
+                      </span>
+                    )}
+                  </div>
+                </div>
 
-            <div>
-              <label className="mb-2.5 block text-black dark:text-white">
-                Property
-              </label>
-              <Dropdown
-                value={selectedProperty}
-                onChange={(e) => setSelectedProperty(e.value)}
-                options={properties}
-                optionLabel="label"
-                placeholder="Select a Property"
-                className="p-inputtext-sm w-full"
-                filter
-                filterBy="label"
-                emptyFilterMessage="No properties found"
-                emptyMessage="No properties available"
-                loading={loadingProperties}
-                onBlur={() => handleBlur("propertyId")}
-              />
-            </div>
+                <div>
+                  <label className="mb-2.5 block text-sm font-medium text-black dark:text-white">
+                    Property <span className="text-danger">*</span>
+                  </label>
+                  <div style={fieldStyle}>
+                    <Dropdown
+                      id="propertyId"
+                      name="propertyId"
+                      value={values.propertyId}
+                      onChange={(e) => setFieldValue("propertyId", e.value)}
+                      options={properties}
+                      optionLabel="label"
+                      optionValue="value"
+                      placeholder="Select a Property"
+                      filter
+                      filterBy="label"
+                      className={`w-full ${
+                        touched.propertyId && errors.propertyId
+                          ? "border-danger focus:border-danger active:border-danger"
+                          : "border-stroke focus:border-primary active:border-primary"
+                      }`}
+                      invalid={Boolean(touched.propertyId && errors.propertyId)}
+                      style={
+                        touched.propertyId && errors.propertyId
+                          ? {
+                              border: "2px solid red",
+                              borderRadius: "6px",
+                              width: "100%",
+                            }
+                          : { width: "100%" }
+                      }
+                      emptyFilterMessage="No properties found"
+                      emptyMessage={
+                        loadingProperties
+                          ? "Loading properties..."
+                          : "No properties available"
+                      }
+                      loading={loadingProperties}
+                      onBlur={handleBlur}
+                    />
+                  </div>
+                  <div className="mt-1 min-h-[24px]">
+                    {touched.propertyId && errors.propertyId && (
+                      <span className="text-sm text-danger">
+                        {errors.propertyId}
+                      </span>
+                    )}
+                  </div>
+                </div>
 
-            <div className="col-span-2">
-              <label className="mb-2.5 block text-black dark:text-white">
-                Notes
-              </label>
-              <InputTextarea
-                value={formValues.notes}
-                onChange={(e) => {
-                  setFormValues({ ...formValues, notes: e.target.value });
-                }}
-                onBlur={() => handleBlur("notes")}
-                placeholder="Enter notes"
-                rows={5}
-                className="w-full rounded border-[1.5px] border-stroke bg-transparent px-5 py-3 font-medium outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary"
-              />
-            </div>
-          </div>
-          <div className="flex justify-end gap-4.5">
-            <button
-              type="button"
-              className="rounded border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"
-              onClick={() => {
-                setFormValues({
-                  customerId: "",
-                  legalEntityId: "",
-                  propertyId: "",
-                  notes: "",
-                });
-                setSelectedCustomer(null);
-                setSelectedLegalEntity(null);
-                setSelectedProperty(null);
-                setTouched({
-                  customerId: false,
-                  legalEntityId: false,
-                  propertyId: false,
-                  notes: false,
-                });
-                setErrors({});
-              }}
-            >
-              Clear
-            </button>
-            <button
-              type="submit"
-              className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90 disabled:cursor-not-allowed disabled:bg-opacity-50"
-              disabled={loading}
-            >
-              {loading ? "Saving..." : "Save"}
-            </button>
-          </div>
-        </form>
+                <div className="col-span-2">
+                  <label className="mb-2.5 block text-sm font-medium text-black dark:text-white">
+                    Notes <span className="text-danger">*</span>
+                  </label>
+                  <InputTextarea
+                    id="notes"
+                    name="notes"
+                    value={values.notes}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    placeholder="Enter notes"
+                    rows={5}
+                    className={`w-full rounded bg-transparent px-5 py-3 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary ${
+                      touched.notes && errors.notes
+                        ? "border-danger focus:border-danger active:border-danger"
+                        : "border-[1.5px] border-stroke"
+                    }`}
+                    style={
+                      touched.notes && errors.notes
+                        ? {
+                            border: "2px solid red",
+                            borderRadius: "6px",
+                          }
+                        : {}
+                    }
+                  />
+                  <div className="mt-1 min-h-[24px]">
+                    {touched.notes && errors.notes && (
+                      <span className="text-sm text-danger">
+                        {errors.notes}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="flex justify-end gap-4.5">
+                <button
+                  type="button"
+                  onClick={() => resetForm()}
+                  className="rounded border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"
+                >
+                  Clear
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90 disabled:cursor-not-allowed disabled:bg-opacity-50"
+                >
+                  {isSubmitting ? "Saving..." : "Save"}
+                </button>
+              </div>
+            </Form>
+          )}
+        </Formik>
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
@@ -19,19 +19,34 @@ const client = generateClient<Schema>();
 
 const InvestorProfilePage = () => {
   const [customers, setCustomers] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [showToastMessage, setShowToastMessage] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
+  // Using a ref to store the subscription
+  const subscriptionRef = useRef<any>(null);
 
-  function listCustomers() {
-    client.models.Customer.observeQuery().subscribe({
+  function setupCustomerSubscription() {
+    setIsLoading(true);
+
+    // First, perform an initial fetch to get data quickly
+    client.models.Customer.list().then(({ data, errors }) => {
+      if (errors) {
+        console.error("Error fetching initial customers:", errors);
+      } else if (data) {
+        setCustomers(data);
+        setIsLoading(false);
+      }
+    });
+
+    // Then set up a subscription for real-time updates
+    const subscription = client.models.Customer.observeQuery().subscribe({
       next: (data: { items: any }) => {
         setCustomers([...data.items]);
         setIsLoading(false);
       },
       error: (error) => {
-        console.error("Error fetching customers:", error);
+        console.error("Error in customer subscription:", error);
         setIsLoading(false);
         showToast(
           SeverityType.ERROR,
@@ -40,11 +55,26 @@ const InvestorProfilePage = () => {
         );
       },
     });
+
+    // Store the subscription in the ref
+    subscriptionRef.current = subscription;
+
+    // Return the subscription for cleanup
+    return subscription;
   }
 
   useEffect(() => {
     console.log("Investor Profile page mounted, fetching customers...");
-    listCustomers();
+    // Set up the subscription
+    setupCustomerSubscription();
+
+    // Clean up the subscription when component unmounts
+    return () => {
+      if (subscriptionRef.current) {
+        console.log("Cleaning up customer subscription");
+        subscriptionRef.current.unsubscribe();
+      }
+    };
   }, []);
 
   const showToast = (
@@ -65,7 +95,6 @@ const InvestorProfilePage = () => {
       const result = await client.models.Customer.create({
         customerId: uuidv4(),
         fullName: formData.fullName,
-        phone: formData.phone || null,
         email: formData.email,
         mobile: formData.mobile,
         abn: formData.abn || null,
@@ -82,6 +111,7 @@ const InvestorProfilePage = () => {
         return;
       }
 
+      // No need to manually refresh - subscription will update automatically
       showToast(
         SeverityType.SUCCESS,
         "Success",
@@ -111,7 +141,11 @@ const InvestorProfilePage = () => {
                 <Basic
                   item={toastMessage}
                   severity={toastSeverity}
-                  summary="Success!"
+                  summary={
+                    toastSeverity === SeverityType.SUCCESS
+                      ? "Success!"
+                      : "Error"
+                  }
                 />
               )}
               <div className="flex flex-col gap-4">
