@@ -127,22 +127,22 @@ const menuGroups = [
     ],
   },
   //TODO: once we monetize the system with other agencies I will own this section as System Admin
-  // {
-  //   name: "System Admin",
-  //   // name: "Settings",
-  //   menuItems: [
-  //     {
-  //       icon: <UserAccountIcon size={24} color={"white"} />,
-  //       label: "Account",
-  //       route: "/account",
-  //     },
-  //     {
-  //       icon: <UserSettings01Icon size={24} color={"white"} />,
-  //       label: "Membership",
-  //       route: "/membership",
-  //     },
-  //   ],
-  // },
+  {
+    name: "System Admin",
+    // name: "Settings",
+    menuItems: [
+      {
+        icon: <UserAccountIcon size={24} color={"white"} />,
+        label: "Account",
+        route: "/account",
+      },
+      {
+        icon: <UserSettings01Icon size={24} color={"white"} />,
+        label: "Membership",
+        route: "/membership",
+      },
+    ],
+  },
 ];
 
 const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
