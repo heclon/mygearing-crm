@@ -308,8 +308,8 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                         showButtons
                         min={0}
                         disabled={values.type === "Commercial"}
-                        className="w-full"
-                        inputClassName={`w-full ${values.type === "Commercial" ? "opacity-60 cursor-not-allowed" : ""}`}
+                        className="w-1/2"
+                        inputClassName={`w-1/2 ${values.type === "Commercial" ? "opacity-60 cursor-not-allowed" : ""}`}
                         style={{ width: "100%" }}
                       />
                     </div>
@@ -326,8 +326,8 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                         }
                         showButtons
                         min={0}
-                        className="w-full"
-                        inputClassName="w-full"
+                        className="w-1/2"
+                        inputClassName="w-1/2"
                         style={{ width: "100%" }}
                       />
                     </div>
@@ -349,8 +349,8 @@ const PropertyCreateForm: React.FC<PropertyCreateFormProps> = ({
                         }
                         showButtons
                         min={0}
-                        className="w-full"
-                        inputClassName="w-full"
+                        className="w-1/2"
+                        inputClassName="w-1/2"
                         style={{ width: "100%" }}
                       />
                     </div>
