@@ -78,8 +78,8 @@ const ProjectCreateForm: React.FC<ProjectCreateFormProps> = ({
     projectId: "",
     name: "",
     address: "",
-    status: "PLANNING",
-    units: 0,
+    status: undefined,
+    units: 1,
     developerId: "",
   };
 
@@ -134,11 +134,19 @@ const ProjectCreateForm: React.FC<ProjectCreateFormProps> = ({
                     onChange={handleChange}
                     onBlur={handleBlur}
                     placeholder="Enter project name"
-                    className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary ${
+                    className={`w-full rounded bg-transparent px-5 py-3 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary ${
                       touched.name && errors.name
                         ? "border-danger focus:border-danger active:border-danger"
-                        : "border-stroke"
+                        : "border-[1.5px] border-stroke"
                     }`}
+                    style={
+                      touched.name && errors.name
+                        ? {
+                            border: "2px solid red",
+                            borderRadius: "6px",
+                          }
+                        : {}
+                    }
                   />
                   <div className="mt-1 min-h-[24px]">
                     {touched.name && errors.name && (
@@ -158,11 +166,19 @@ const ProjectCreateForm: React.FC<ProjectCreateFormProps> = ({
                     onChange={handleChange}
                     onBlur={handleBlur}
                     placeholder="Enter project address"
-                    className={`w-full rounded border-[1.5px] bg-transparent px-5 py-3 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary ${
+                    className={`w-full rounded bg-transparent px-5 py-3 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input dark:focus:border-primary ${
                       touched.address && errors.address
                         ? "border-danger focus:border-danger active:border-danger"
-                        : "border-stroke"
+                        : "border-[1.5px] border-stroke"
                     }`}
+                    style={
+                      touched.address && errors.address
+                        ? {
+                            border: "2px solid red",
+                            borderRadius: "6px",
+                          }
+                        : {}
+                    }
                   />
                   <div className="mt-1 min-h-[24px]">
                     {touched.address && errors.address && (
@@ -200,7 +216,7 @@ const ProjectCreateForm: React.FC<ProjectCreateFormProps> = ({
                       style={
                         touched.developerId && errors.developerId
                           ? {
-                              border: "1px solid red",
+                              border: "2px solid red",
                               borderRadius: "6px",
                               width: "100%",
                             }
@@ -253,7 +269,7 @@ const ProjectCreateForm: React.FC<ProjectCreateFormProps> = ({
                       style={
                         touched.status && errors.status
                           ? {
-                              border: "1px solid red",
+                              border: "2px solid red",
                               borderRadius: "6px",
                               width: "100%",
                             }
@@ -297,7 +313,7 @@ const ProjectCreateForm: React.FC<ProjectCreateFormProps> = ({
                           touched.units && errors.units
                             ? {
                                 width: "100%",
-                                border: "1px solid red",
+                                border: "2px solid red",
                                 borderRadius: "6px",
                               }
                             : { width: "100%" }
