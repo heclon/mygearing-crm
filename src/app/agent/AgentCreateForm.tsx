@@ -304,7 +304,7 @@ const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
                   >
                     Agency <span className="text-danger">*</span>
                   </label>
-                  <div style={fieldStyle}>
+                  <div className="w-full">
                     <Dropdown
                       id="agencyId"
                       name="agencyId"
@@ -316,7 +316,6 @@ const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
                       filterBy="label"
                       placeholder="Select an Agency"
                       filter
-                      showClear
                       checkmark
                       emptyFilterMessage="No agencies found"
                       emptyMessage={
@@ -365,7 +364,7 @@ const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
                   disabled={isSubmitting}
                   className="flex justify-center rounded bg-primary px-6 py-2 font-medium text-gray hover:bg-opacity-90 disabled:cursor-not-allowed disabled:bg-opacity-50"
                 >
-                  {isSubmitting ? "Saving..." : "Register Agent"}
+                  {isSubmitting ? "Saving..." : "Save"}
                 </button>
               </div>
             </Form>
