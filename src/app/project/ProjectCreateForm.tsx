@@ -36,7 +36,7 @@ const validationSchema = Yup.object().shape({
     .oneOf(["PLANNING", "UNDER_CONSTRUCTION", "COMPLETED"], "Invalid status")
     .required("Status is required"),
   developerId: Yup.string().required("Developer is required"),
-  units: Yup.number().min(0, "Units must be at least 0"),
+  units: Yup.number().min(1, "Units must be at least 1"),
 });
 
 const client = generateClient<Schema>();
@@ -285,10 +285,23 @@ const ProjectCreateForm: React.FC<ProjectCreateFormProps> = ({
                           setFieldValue("units", e.value || 0)
                         }
                         showButtons
-                        min={0}
-                        className="w-1/4"
-                        inputClassName="w-1/4"
-                        style={{ width: "100%" }}
+                        min={1}
+                        className="w-full"
+                        inputClassName={`w-full ${
+                          touched.units && errors.units
+                            ? "border-danger focus:border-danger active:border-danger"
+                            : "border-stroke focus:border-primary active:border-primary"
+                        }`}
+                        invalid={Boolean(touched.units && errors.units)}
+                        style={
+                          touched.units && errors.units
+                            ? {
+                                width: "100%",
+                                border: "1px solid red",
+                                borderRadius: "6px",
+                              }
+                            : { width: "100%" }
+                        }
                         onBlur={handleBlur}
                       />
                       <div className="mt-1 min-h-[20px]">
