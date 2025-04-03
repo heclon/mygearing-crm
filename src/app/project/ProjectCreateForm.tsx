@@ -155,12 +155,13 @@ const ProjectCreateForm: React.FC<ProjectCreateFormProps> = ({
                 optionLabel="label"
                 placeholder="Select a Developer"
                 required
-                className="p-inputtext-sm w-full"
+                className="w-full rounded border-[1.5px] border-stroke bg-transparent font-medium outline-none transition focus:border-primary active:border-primary"
                 filter
                 filterBy="label"
                 emptyFilterMessage="No developers found"
                 emptyMessage="No developers available"
                 loading={loadingDevelopers}
+                style={{ width: "100%" }}
               />
               {!selectedDeveloper && (
                 <small className="p-error mt-1 block">
@@ -188,7 +189,8 @@ const ProjectCreateForm: React.FC<ProjectCreateFormProps> = ({
                 ]}
                 placeholder="Select Status"
                 required
-                className="p-inputtext-sm w-full"
+                className="w-full rounded border-[1.5px] border-stroke bg-transparent font-medium outline-none transition focus:border-primary active:border-primary"
+                style={{ width: "100%" }}
               />
             </div>
           </div>
