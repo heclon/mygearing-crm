@@ -3,24 +3,18 @@ import { type Schema } from "../../data/resource"; // Import your generated sche
 import { Amplify } from "aws-amplify";
 import { generateClient } from "aws-amplify/data";
 // This helper gets the necessary configuration to talk to your Data API from the Lambda environment
-import { getAmplifyDataClientConfig } from "@aws-amplify/backend-function/runtime";
+import { getAmplifyDataClientConfig } from "@aws-amplify/backend/function/runtime";
 import { env } from "$amplify/env/post-confirmation"; // Access function environment variables
-import { v4 as uuidv4 } from "uuid";
 import {
   CognitoIdentityProviderClient,
   AdminAddUserToGroupCommand,
 } from "@aws-sdk/client-cognito-identity-provider"; // To add user to group
+import { v4 as uuid } from "uuid";
 
 // Initialize Cognito Client (outside handler for reuse)
-const cognitoClient = new CognitoIdentityProviderClient({});
-
-// Configure the Amplify Data client inside the Lambda environment
-// This must be awaited at the top level in ES modules
-const config = await getAmplifyDataClientConfig(env);
-Amplify.configure(config);
-
-// Create the Data client instance (outside handler for reuse)
-const client = generateClient<Schema>();
+const cognitoClient = new CognitoIdentityProviderClient({
+  region: env.AWS_REGION,
+});
 
 // The main handler function
 export const handler: PostConfirmationTriggerHandler = async (event) => {
@@ -38,52 +32,110 @@ export const handler: PostConfirmationTriggerHandler = async (event) => {
   }
 
   const { userAttributes } = event.request;
-  const groupName = "MANAGERS"; // Explicitly set the role
+  const userEmail = userAttributes.email;
 
   try {
-    // Step 1: Add the user to the specified Cognito group
-    console.log(
-      `Attempting to add user ${event.userName} to group ${groupName}`,
-    );
-    const groupParams = {
-      GroupName: groupName,
-      UserPoolId: event.userPoolId,
-      Username: event.userName, // Use userName (usually the UUID) for group commands
-    };
-    await cognitoClient.send(new AdminAddUserToGroupCommand(groupParams));
-    console.log(
-      `Successfully added user ${event.userName} to group ${groupName}`,
+    // Configure Amplify with the proper configuration
+    const { resourceConfig, libraryOptions } =
+      await getAmplifyDataClientConfig(env);
+    Amplify.configure(resourceConfig, libraryOptions);
+
+    const client = generateClient<Schema>();
+
+    // Determine if this is the very first account in the system.
+    const existingAccounts = await client.models.Account.list();
+
+    let userRole: "MANAGERS" | "AGENTS" = "AGENTS"; // default
+    let accountId: string | undefined;
+    let agencyId: string | undefined;
+
+    if (existingAccounts.data.length === 0) {
+      // FIRST USER ─ auto-provision a new account & agency, role = MANAGERS
+      userRole = "MANAGERS";
+
+      const accountIdGenerated = uuid();
+      const newAccountResp = await client.models.Account.create({
+        accountId: accountIdGenerated,
+        name: `${event.request.userAttributes.given_name || "User"}'s Organisation`,
+        email: userEmail,
+        accountType: "COMPANY",
+      });
+
+      accountId = accountIdGenerated;
+
+      const agencyIdGenerated = uuid();
+      const newAgencyResp = await client.models.Agency.create({
+        agencyId: agencyIdGenerated,
+        name: `${event.request.userAttributes.given_name || "User"}'s Agency`,
+        accountId,
+        accountType: "COMPANY",
+        email: userEmail,
+        abn: "000000000", // placeholder – update later via UI
+        phone: event.request.userAttributes.phone_number || "",
+      });
+
+      agencyId = agencyIdGenerated;
+    } else {
+      // SUBSEQUENT USERS ─ attach to first agency for demo purposes
+      const targetAgency = (
+        await client.models.Agency.list({
+          limit: 1,
+        })
+      ).data[0];
+
+      if (!targetAgency) {
+        throw new Error("No agency found to attach the new user");
+      }
+
+      agencyId = targetAgency.agencyId;
+      accountId = targetAgency.accountId ?? undefined;
+
+      // Enforce 10-user limit per agency
+      const agencyUsers = await client.models.User.list({
+        filter: { accountId: { eq: accountId } },
+      });
+
+      if (agencyUsers.data.length >= 10) {
+        throw new Error("Agency has reached the maximum number of users (10)");
+      }
+    }
+
+    // Add user to appropriate Cognito group
+    await cognitoClient.send(
+      new AdminAddUserToGroupCommand({
+        UserPoolId: event.userPoolId,
+        Username: event.userName,
+        GroupName: userRole,
+      }),
     );
 
-    // Step 2: Create the User record in DynamoDB using the Amplify Data client
-    console.log(
-      `Attempting to create User record for email: ${userAttributes.email}`,
-    );
-    const userId = uuidv4(); // Generate a unique ID for the User record
-
-    await client.models.User.create({
-      userId: userId,
-      // Use attributes passed during signup, provide defaults if necessary
-      name: userAttributes.name || "FirstName", // Default if 'name' attribute wasn't provided
-      lastName: userAttributes.family_name || "LastName", // Default if 'family_name' wasn't provided
-      email: userAttributes.email, // Email is guaranteed by Cognito config
-      mobile: userAttributes.phone_number || null, // Use null if phone_number is optional/missing
-      role: groupName, // Assign the MANAGERS role
-      // accountId: null, // Set accountId if needed, otherwise defaults based on schema
-      // profilePicture: null, // Set profilePicture if needed
+    // Create User record
+    const userId = event.request.userAttributes.sub;
+    const newUser = await client.models.User.create({
+      userId,
+      name: event.request.userAttributes.given_name || "", // 'name' corresponds to first name
+      lastName: event.request.userAttributes.family_name || "",
+      email: userEmail,
+      mobile: event.request.userAttributes.phone_number || "",
+      role: userRole, // Enum value must match schema
+      accountId,
     });
 
-    console.log(
-      `Successfully created User record with userId ${userId} for email ${userAttributes.email}`,
-    );
+    // If user is an AGENT, create Agent record
+    if (userRole === "AGENTS" && newUser.data && agencyId) {
+      await client.models.Agent.create({
+        agentId: uuid(),
+        fullName: `${newUser.data.name} ${newUser.data.lastName}`.trim(),
+        email: newUser.data.email,
+        mobile: newUser.data.mobile ?? "",
+        agencyId,
+      });
+    }
+
+    console.log(`User ${event.userName} successfully processed as ${userRole}`);
   } catch (error) {
-    console.error(
-      `Error during post-confirmation for user ${event.userName}:`,
-      error,
-    );
-    // It's generally recommended NOT to throw the error here
-    // Let Cognito complete the confirmation even if DB write or group add fails
-    // You might want to add monitoring/alerting for these failures
+    console.error("Error in post-confirmation trigger:", error);
+    // Don't throw error to avoid blocking user confirmation
   }
 
   // Return the event object back to Cognito
