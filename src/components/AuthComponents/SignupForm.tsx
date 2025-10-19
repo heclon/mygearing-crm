@@ -4,12 +4,7 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
-import { signUp } from "aws-amplify/auth";
-// Removed generateClient and Schema imports as they are no longer needed here
-// import { generateClient } from "aws-amplify/api";
-// import { Schema } from "../../../amplify/data/resource";
-// Removed uuid import
-// import { v4 as uuidv4 } from "uuid";
+import { useAuth } from "@/hooks/useSupabaseAuth";
 
 // ... (interface definitions remain the same) ...
 interface SignUpFormValues {
@@ -46,21 +41,7 @@ const validationSchema = Yup.object().shape({
 
 const SignupForm = () => {
   const router = useRouter();
-  // Removed client initialization
-  // const client = generateClient<Schema>();
-
-  // Removed createUserRecord function
-  /*
-  const createUserRecord = async (userData: {
-    userId: string;
-    email: string;
-    name: string;
-    lastName: string;
-    mobile: string;
-  }) => {
-    // ... implementation removed ...
-  };
-  */
+  const { signUp } = useAuth();
 
   const handleSignUp = async (
     values: SignUpFormValues,
@@ -75,41 +56,22 @@ const SignupForm = () => {
     try {
       const { name, lastName, email, mobile, password } = values;
 
-      // Sign up with Cognito
-      const { isSignUpComplete, nextStep } = await signUp({
-        username: email,
-        password,
-        options: {
-          userAttributes: {
-            email,
-            name, // Pass name attribute
-            family_name: lastName, // Pass family_name attribute
-            phone_number: mobile.startsWith("+") ? mobile : `+61${mobile}`, // Pass phone_number attribute
-          },
-          autoSignIn: true,
-        },
-      });
-
-      console.log("Sign up response:", { isSignUpComplete, nextStep });
-
-      if (!isSignUpComplete && nextStep.signUpStep === "CONFIRM_SIGN_UP") {
-        // Redirect to verification page
-        router.push(`/auth/verify?email=${encodeURIComponent(email)}`);
-      } else if (isSignUpComplete) {
-        // If signup is complete without verification (e.g., admin created), maybe redirect differently
-        router.push("/dashboard"); // Or wherever appropriate
-      }
-
-      // Removed call to createUserRecord
-      /*
-      await createUserRecord({
-        userId: uuidv4(),
+      // Sign up with Supabase
+      const { error } = await signUp(email, password, {
         name,
         lastName,
-        email,
-        mobile,
+        mobile: mobile.startsWith("+") ? mobile : `+61${mobile}`,
       });
-      */
+
+      if (error) {
+        throw error;
+      }
+
+      // Supabase sends confirmation email automatically
+      // Redirect to success page or login
+      router.push(
+        "/auth/signin?message=Check your email to confirm your account",
+      );
     } catch (error: any) {
       console.error("Error during sign up:", error);
       (setErrors as (errors: FormErrors) => void)({

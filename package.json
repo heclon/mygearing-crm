@@ -12,9 +12,9 @@
     "test:coverage": "jest --coverage"
   },
   "dependencies": {
-    "@aws-amplify/ui-react": "^6.1.9",
+    "@supabase/supabase-js": "^2.45.0",
+    "@supabase/ssr": "^0.5.0",
     "apexcharts": "^4.4.0",
-    "aws-amplify": "^6.2.0",
     "flatpickr": "^4.6.13",
     "formik": "^2.4.6",
     "hugeicons-react": "^0.3.0",
