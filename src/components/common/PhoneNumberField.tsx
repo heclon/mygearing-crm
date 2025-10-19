@@ -35,12 +35,9 @@ const PhoneNumberField: React.FC<PhoneNumberFieldProps> = ({
   pt,
 }) => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // Extract only numeric values if needed
-    let newValue = e.target.value;
-    if (keyfilter === "pint" || keyfilter === "int" || keyfilter === "num") {
-      newValue = newValue.replace(/[^\d]/g, "");
-    }
-    onChange(newValue);
+    // Sanitize phone number: keep numbers, spaces, hyphens, parentheses, and plus sign
+    const sanitized = e.target.value.replace(/[^0-9\s\-\(\)\+]/g, "");
+    onChange(sanitized);
   };
 
   return (
@@ -60,8 +57,7 @@ const PhoneNumberField: React.FC<PhoneNumberFieldProps> = ({
         placeholder={placeholder}
         required={required}
         keyfilter={keyfilter}
-        className={`w-full`}
-        invalid={Boolean(error)}
+        className={`w-full ${error ? "p-invalid border-red-500" : ""}`}
         pt={pt}
       />
       <div className="mt-1 min-h-[24px]">

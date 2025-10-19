@@ -50,8 +50,7 @@ const EmailField: React.FC<EmailFieldProps> = ({
         onBlur={onBlur}
         placeholder={placeholder}
         required={required}
-        className={`w-full`}
-        invalid={Boolean(error)}
+        className={`w-full ${error ? "p-invalid border-red-500" : ""}`}
         pt={pt}
       />
       <div className="mt-1 min-h-[24px]">
