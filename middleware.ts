@@ -1,10 +1,17 @@
 /**
  * Next.js Middleware for Supabase Authentication
- * Handles session refresh and protected routes
+ * Handles session refresh, authentication, and role-based authorization
  */
 
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  getRouteConfig,
+  isPublicRoute,
+  canAccessRoute,
+  getRedirectUrl,
+} from "@/lib/auth/middleware-helpers";
+import type { UserRole } from "@/lib/auth/types";
 
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -42,37 +49,52 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Protected routes - require authentication
-  if (
-    !user &&
-    (request.nextUrl.pathname.startsWith("/dashboard") ||
-      request.nextUrl.pathname.startsWith("/agency") ||
-      request.nextUrl.pathname.startsWith("/account") ||
-      request.nextUrl.pathname.startsWith("/agent") ||
-      request.nextUrl.pathname.startsWith("/property") ||
-      request.nextUrl.pathname.startsWith("/customer") ||
-      request.nextUrl.pathname.startsWith("/broker") ||
-      request.nextUrl.pathname.startsWith("/investment-plan") ||
-      request.nextUrl.pathname.startsWith("/lender") ||
-      request.nextUrl.pathname.startsWith("/developer") ||
-      request.nextUrl.pathname.startsWith("/project") ||
-      request.nextUrl.pathname.startsWith("/brokerage"))
-  ) {
+  const pathname = request.nextUrl.pathname;
+
+  // Allow public routes
+  if (isPublicRoute(pathname)) {
+    // Redirect authenticated users away from auth pages
+    if (
+      user &&
+      (pathname.startsWith("/auth/signin") ||
+        pathname.startsWith("/auth/signup"))
+    ) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/dashboard";
+      return NextResponse.redirect(url);
+    }
+    return supabaseResponse;
+  }
+
+  // Check if route requires authentication
+  const routeConfig = getRouteConfig(pathname);
+
+  if (routeConfig?.requireAuth && !user) {
     // Redirect to signin if user is not authenticated
     const url = request.nextUrl.clone();
-    url.pathname = "/auth/signin";
+    url.pathname = getRedirectUrl(pathname, false);
     return NextResponse.redirect(url);
   }
 
-  // Redirect authenticated users away from auth pages
-  if (
-    user &&
-    (request.nextUrl.pathname.startsWith("/auth/signin") ||
-      request.nextUrl.pathname.startsWith("/auth/signup"))
-  ) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
-    return NextResponse.redirect(url);
+  // If authenticated and route has role requirements, check authorization
+  if (user && routeConfig) {
+    // Get user role from database
+    const { data: userData } = await supabase
+      .from("users")
+      .select("role")
+      .eq("user_id", user.id)
+      .single();
+
+    if (userData?.role) {
+      const userRole = userData.role as UserRole;
+
+      // Check if user has permission to access this route
+      if (!canAccessRoute(userRole, routeConfig)) {
+        const url = request.nextUrl.clone();
+        url.pathname = getRedirectUrl(pathname, true);
+        return NextResponse.redirect(url);
+      }
+    }
   }
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is. If you're
