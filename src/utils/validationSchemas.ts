@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import { validateABN as validateABNFunction } from "@/components/common/ABNInput";
+import { validateABN as validateABNFunction } from "../components/common/ABNInput";
 
 // Function to validate ABN using the official algorithm
 const validateABN = (abn: string): boolean => {
@@ -32,7 +32,10 @@ const validateABN = (abn: string): boolean => {
 };
 
 export const agencyValidationSchema = Yup.object().shape({
-  name: Yup.string().required("Name is required"),
+  name: Yup.string()
+    .required("Agency name is required")
+    .min(2, "Name must be at least 2 characters")
+    .matches(/^[A-Za-z\s]+$/, "Only alphabetic characters are allowed"),
   email: Yup.string()
     .email("Invalid email format")
     .required("Email is required"),
@@ -53,18 +56,19 @@ export const agencyValidationSchema = Yup.object().shape({
 export const investorValidationSchema = Yup.object().shape({
   fullName: Yup.string()
     .required("Full name is required")
-    .min(2, "Name must be at least 2 characters"),
+    .min(2, "Name must be at least 2 characters")
+    .matches(/^[A-Za-z\s]+$/, "Only alphabetic characters are allowed"),
   email: Yup.string()
     .required("Email is required")
     .email("Invalid email format"),
   mobile: Yup.string()
     .required("Mobile is required")
     .min(8, "Mobile number seems too short"),
-  abn: Yup.string()
-    .required("ABN is required")
-    .test("is-valid-abn", "Invalid ABN - please check the number", (value) =>
-      value ? validateABNFunction(value) : false,
-    ),
+  abn: Yup.string().test(
+    "is-valid-abn",
+    "Invalid ABN - please check the number",
+    (value) => !value || value === "" || validateABNFunction(value),
+  ),
 });
 
 export const agentValidationSchema = Yup.object().shape({
