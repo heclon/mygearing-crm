@@ -2,7 +2,7 @@
  * Authentication and Authorization Type Definitions
  */
 
-export type UserRole = 'ADMINISTRATORS' | 'MANAGERS' | 'AGENTS' | 'CUSTOMERS';
+export type UserRole = "ADMINISTRATORS" | "MANAGERS" | "AGENTS" | "CUSTOMERS";
 
 export interface AuthUser {
   id: string;
@@ -19,23 +19,22 @@ export interface AuthContext {
 }
 
 export class UnauthorizedError extends Error {
-  constructor(message = 'Unauthorized access') {
+  constructor(message = "Unauthorized access") {
     super(message);
-    this.name = 'UnauthorizedError';
+    this.name = "UnauthorizedError";
   }
 }
 
 export class ForbiddenError extends Error {
-  constructor(message = 'Forbidden: Insufficient permissions') {
+  constructor(message = "Forbidden: Insufficient permissions") {
     super(message);
-    this.name = 'ForbiddenError';
+    this.name = "ForbiddenError";
   }
 }
 
 export class AccountMismatchError extends Error {
-  constructor(message = 'Account mismatch: Access denied') {
+  constructor(message = "Account mismatch: Access denied") {
     super(message);
-    this.name = 'AccountMismatchError';
+    this.name = "AccountMismatchError";
   }
 }
-

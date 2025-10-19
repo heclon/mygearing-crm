@@ -3,7 +3,7 @@
  * Utilities for middleware route protection and role-based access
  */
 
-import type { UserRole } from './types';
+import type { UserRole } from "./types";
 
 /**
  * Route protection configuration
@@ -22,80 +22,80 @@ export interface RouteConfig {
 export const PROTECTED_ROUTES: RouteConfig[] = [
   // Admin-only routes
   {
-    path: '/account',
+    path: "/account",
     requireAuth: true,
-    allowedRoles: ['ADMINISTRATORS'],
+    allowedRoles: ["ADMINISTRATORS"],
   },
-  
+
   // Manager and Admin routes
   {
-    path: '/agency',
+    path: "/agency",
     requireAuth: true,
-    minimumRole: 'MANAGERS',
+    minimumRole: "MANAGERS",
   },
   {
-    path: '/developer',
+    path: "/developer",
     requireAuth: true,
-    minimumRole: 'MANAGERS',
+    minimumRole: "MANAGERS",
   },
   {
-    path: '/project',
+    path: "/project",
     requireAuth: true,
-    minimumRole: 'MANAGERS',
+    minimumRole: "MANAGERS",
   },
   {
-    path: '/investment-plan',
+    path: "/investment-plan",
     requireAuth: true,
-    minimumRole: 'MANAGERS',
+    minimumRole: "MANAGERS",
   },
-  
+
   // Agent and higher routes
   {
-    path: '/agent',
+    path: "/agent",
     requireAuth: true,
-    minimumRole: 'AGENTS',
+    minimumRole: "AGENTS",
   },
   {
-    path: '/property',
+    path: "/property",
     requireAuth: true,
-    minimumRole: 'AGENTS',
+    minimumRole: "AGENTS",
   },
   {
-    path: '/lender',
+    path: "/lender",
     requireAuth: true,
-    minimumRole: 'AGENTS',
+    minimumRole: "AGENTS",
   },
   {
-    path: '/broker',
+    path: "/broker",
     requireAuth: true,
-    minimumRole: 'AGENTS',
+    minimumRole: "AGENTS",
   },
   {
-    path: '/brokerage',
+    path: "/brokerage",
     requireAuth: true,
-    minimumRole: 'AGENTS',
+    minimumRole: "AGENTS",
   },
   {
-    path: '/gearing-report',
+    path: "/gearing-report",
     requireAuth: true,
-    minimumRole: 'AGENTS',
+    minimumRole: "AGENTS",
   },
-  
+
   // All authenticated users
   {
-    path: '/dashboard',
+    path: "/dashboard",
     requireAuth: true,
   },
   {
-    path: '/todo',
+    path: "/todo",
     requireAuth: true,
   },
   {
-    path: '/settings',
+    path: "/settings",
     requireAuth: true,
   },
   {
-    path: '/forms',
+    path: "/forms",
     requireAuth: true,
   },
 ];
@@ -104,14 +104,14 @@ export const PROTECTED_ROUTES: RouteConfig[] = [
  * Public routes that don't require authentication
  */
 export const PUBLIC_ROUTES = [
-  '/auth/signin',
-  '/auth/signup',
-  '/auth/reset-password',
-  '/auth/verify-email',
-  '/',
-  '/about',
-  '/pricing',
-  '/contact',
+  "/auth/signin",
+  "/auth/signup",
+  "/auth/reset-password",
+  "/auth/verify-email",
+  "/",
+  "/about",
+  "/pricing",
+  "/contact",
 ];
 
 /**
@@ -120,10 +120,10 @@ export const PUBLIC_ROUTES = [
 export function matchesRoute(pathname: string, pattern: string): boolean {
   // Exact match
   if (pathname === pattern) return true;
-  
+
   // Starts with pattern (for nested routes)
-  if (pathname.startsWith(pattern + '/')) return true;
-  
+  if (pathname.startsWith(pattern + "/")) return true;
+
   return false;
 }
 
@@ -131,25 +131,30 @@ export function matchesRoute(pathname: string, pattern: string): boolean {
  * Find route configuration for a given pathname
  */
 export function getRouteConfig(pathname: string): RouteConfig | null {
-  return PROTECTED_ROUTES.find(route => matchesRoute(pathname, route.path)) || null;
+  return (
+    PROTECTED_ROUTES.find((route) => matchesRoute(pathname, route.path)) || null
+  );
 }
 
 /**
  * Check if route is public
  */
 export function isPublicRoute(pathname: string): boolean {
-  return PUBLIC_ROUTES.some(route => matchesRoute(pathname, route));
+  return PUBLIC_ROUTES.some((route) => matchesRoute(pathname, route));
 }
 
 /**
  * Check if user has access to route based on role
  */
-export function canAccessRoute(userRole: UserRole, config: RouteConfig): boolean {
+export function canAccessRoute(
+  userRole: UserRole,
+  config: RouteConfig,
+): boolean {
   // If specific roles are defined, check if user has one of them
   if (config.allowedRoles && config.allowedRoles.length > 0) {
     return config.allowedRoles.includes(userRole);
   }
-  
+
   // If minimum role is defined, check role hierarchy
   if (config.minimumRole) {
     const ROLE_HIERARCHY: Record<UserRole, number> = {
@@ -158,10 +163,10 @@ export function canAccessRoute(userRole: UserRole, config: RouteConfig): boolean
       AGENTS: 2,
       CUSTOMERS: 1,
     };
-    
+
     return ROLE_HIERARCHY[userRole] >= ROLE_HIERARCHY[config.minimumRole];
   }
-  
+
   // If requireAuth is true but no specific role requirements, allow all authenticated users
   return config.requireAuth;
 }
@@ -169,12 +174,14 @@ export function canAccessRoute(userRole: UserRole, config: RouteConfig): boolean
 /**
  * Get redirect URL for unauthorized access
  */
-export function getRedirectUrl(pathname: string, isAuthenticated: boolean): string {
+export function getRedirectUrl(
+  pathname: string,
+  isAuthenticated: boolean,
+): string {
   if (!isAuthenticated) {
-    return '/auth/signin';
+    return "/auth/signin";
   }
-  
+
   // If authenticated but not authorized, redirect to dashboard with error
   return `/dashboard?error=forbidden&from=${encodeURIComponent(pathname)}`;
 }
-

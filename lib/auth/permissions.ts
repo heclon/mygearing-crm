@@ -3,7 +3,7 @@
  * Centralized authorization logic for the application
  */
 
-import type { UserRole } from './types';
+import type { UserRole } from "./types";
 
 /**
  * Role hierarchy (higher = more permissions)
@@ -25,14 +25,20 @@ export function hasRole(userRole: UserRole, requiredRole: UserRole): boolean {
 /**
  * Check if user has any of the specified roles
  */
-export function hasAnyRole(userRole: UserRole, requiredRoles: UserRole[]): boolean {
+export function hasAnyRole(
+  userRole: UserRole,
+  requiredRoles: UserRole[],
+): boolean {
   return requiredRoles.includes(userRole);
 }
 
 /**
  * Check if user has a role with equal or higher permissions
  */
-export function hasMinimumRole(userRole: UserRole, minimumRole: UserRole): boolean {
+export function hasMinimumRole(
+  userRole: UserRole,
+  minimumRole: UserRole,
+): boolean {
   return ROLE_HIERARCHY[userRole] >= ROLE_HIERARCHY[minimumRole];
 }
 
@@ -40,21 +46,21 @@ export function hasMinimumRole(userRole: UserRole, minimumRole: UserRole): boole
  * Check if user is an administrator
  */
 export function isAdministrator(userRole: UserRole): boolean {
-  return hasRole(userRole, 'ADMINISTRATORS');
+  return hasRole(userRole, "ADMINISTRATORS");
 }
 
 /**
  * Check if user is a manager or higher
  */
 export function isManagerOrAdmin(userRole: UserRole): boolean {
-  return hasMinimumRole(userRole, 'MANAGERS');
+  return hasMinimumRole(userRole, "MANAGERS");
 }
 
 /**
  * Check if user is an agent or higher
  */
 export function isAgentOrHigher(userRole: UserRole): boolean {
-  return hasMinimumRole(userRole, 'AGENTS');
+  return hasMinimumRole(userRole, "AGENTS");
 }
 
 /**
@@ -70,8 +76,11 @@ export const Permissions = {
   // User management
   canCreateUser: (role: UserRole) => isAdministrator(role),
   canViewUsers: (role: UserRole) => isAgentOrHigher(role),
-  canUpdateUser: (role: UserRole, targetUserId: string, currentUserId: string) =>
-    isAdministrator(role) || targetUserId === currentUserId,
+  canUpdateUser: (
+    role: UserRole,
+    targetUserId: string,
+    currentUserId: string,
+  ) => isAdministrator(role) || targetUserId === currentUserId,
   canDeleteUser: (role: UserRole) => isAdministrator(role),
 
   // Agency management
@@ -137,4 +146,3 @@ export const Permissions = {
   canUpdateBrokerage: (role: UserRole) => isManagerOrAdmin(role),
   canDeleteBrokerage: (role: UserRole) => isAdministrator(role),
 };
-
