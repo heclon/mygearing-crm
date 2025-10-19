@@ -42,6 +42,7 @@ export type Agency = {
   abn: string,
   account?: Account | null,
   accountId?: string | null,
+  accountType?: AgencyAccountType | null,
   address?: string | null,
   agencyId: string,
   agents?: ModelAgentConnection | null,
@@ -55,6 +56,14 @@ export type Agency = {
   phone: string,
   updatedAt: string,
 };
+
+export enum AgencyAccountType {
+  COMPANY = "COMPANY",
+  INDIVIDUAL = "INDIVIDUAL",
+  SMSF = "SMSF",
+  TRUST = "TRUST",
+}
+
 
 export type ModelAgentConnection = {
   __typename: "ModelAgentConnection",
@@ -106,12 +115,13 @@ export type Project = {
   name: string,
   projectId: string,
   properties?: ModelPropertyConnection | null,
+  units?: number | null,
   updatedAt: string,
 };
 
 export type Developer = {
   __typename: "Developer",
-  account?: string | null,
+  accountId?: string | null,
   createdAt: string,
   developerId: string,
   email?: string | null,
@@ -119,6 +129,7 @@ export type Developer = {
   phone?: string | null,
   projects?: ModelProjectConnection | null,
   updatedAt: string,
+  website?: string | null,
 };
 
 export type ModelProjectConnection = {
@@ -719,6 +730,7 @@ export enum ModelSortDirection {
 export type ModelAgencyFilterInput = {
   abn?: ModelStringInput | null,
   accountId?: ModelIDInput | null,
+  accountType?: ModelAgencyAccountTypeInput | null,
   address?: ModelStringInput | null,
   agencyId?: ModelIDInput | null,
   and?: Array< ModelAgencyFilterInput | null > | null,
@@ -734,6 +746,11 @@ export type ModelAgencyFilterInput = {
   parentAgencyId?: ModelIDInput | null,
   phone?: ModelStringInput | null,
   updatedAt?: ModelStringInput | null,
+};
+
+export type ModelAgencyAccountTypeInput = {
+  eq?: AgencyAccountType | null,
+  ne?: AgencyAccountType | null,
 };
 
 export type ModelBooleanInput = {
@@ -868,7 +885,7 @@ export type ModelCustomerFilterInput = {
 };
 
 export type ModelDeveloperFilterInput = {
-  account?: ModelStringInput | null,
+  accountId?: ModelStringInput | null,
   and?: Array< ModelDeveloperFilterInput | null > | null,
   createdAt?: ModelStringInput | null,
   developerId?: ModelIDInput | null,
@@ -879,6 +896,7 @@ export type ModelDeveloperFilterInput = {
   or?: Array< ModelDeveloperFilterInput | null > | null,
   phone?: ModelStringInput | null,
   updatedAt?: ModelStringInput | null,
+  website?: ModelStringInput | null,
 };
 
 export type ModelDeveloperConnection = {
@@ -1038,6 +1056,7 @@ export type ModelProjectFilterInput = {
   not?: ModelProjectFilterInput | null,
   or?: Array< ModelProjectFilterInput | null > | null,
   projectId?: ModelIDInput | null,
+  units?: ModelIntInput | null,
   updatedAt?: ModelStringInput | null,
 };
 
@@ -1255,6 +1274,7 @@ export type CreateAccountInput = {
 export type ModelAgencyConditionInput = {
   abn?: ModelStringInput | null,
   accountId?: ModelIDInput | null,
+  accountType?: ModelAgencyAccountTypeInput | null,
   address?: ModelStringInput | null,
   and?: Array< ModelAgencyConditionInput | null > | null,
   createdAt?: ModelStringInput | null,
@@ -1273,6 +1293,7 @@ export type ModelAgencyConditionInput = {
 export type CreateAgencyInput = {
   abn: string,
   accountId?: string | null,
+  accountType?: AgencyAccountType | null,
   address?: string | null,
   agencyId: string,
   email: string,
@@ -1440,7 +1461,7 @@ export type CreateCustomerInput = {
 };
 
 export type ModelDeveloperConditionInput = {
-  account?: ModelStringInput | null,
+  accountId?: ModelStringInput | null,
   and?: Array< ModelDeveloperConditionInput | null > | null,
   createdAt?: ModelStringInput | null,
   email?: ModelStringInput | null,
@@ -1449,14 +1470,16 @@ export type ModelDeveloperConditionInput = {
   or?: Array< ModelDeveloperConditionInput | null > | null,
   phone?: ModelStringInput | null,
   updatedAt?: ModelStringInput | null,
+  website?: ModelStringInput | null,
 };
 
 export type CreateDeveloperInput = {
-  account?: string | null,
+  accountId?: string | null,
   developerId: string,
   email?: string | null,
   name?: string | null,
   phone?: string | null,
+  website?: string | null,
 };
 
 export type ModelInvestmentPlanConditionInput = {
@@ -1651,6 +1674,7 @@ export type ModelProjectConditionInput = {
   name?: ModelStringInput | null,
   not?: ModelProjectConditionInput | null,
   or?: Array< ModelProjectConditionInput | null > | null,
+  units?: ModelIntInput | null,
   updatedAt?: ModelStringInput | null,
 };
 
@@ -1659,6 +1683,7 @@ export type CreateProjectInput = {
   developerId?: string | null,
   name: string,
   projectId: string,
+  units?: number | null,
 };
 
 export type ModelPropertyConditionInput = {
@@ -2043,6 +2068,7 @@ export type UpdateAccountInput = {
 export type UpdateAgencyInput = {
   abn?: string | null,
   accountId?: string | null,
+  accountType?: AgencyAccountType | null,
   address?: string | null,
   agencyId: string,
   email?: string | null,
@@ -2118,11 +2144,12 @@ export type UpdateCustomerInput = {
 };
 
 export type UpdateDeveloperInput = {
-  account?: string | null,
+  accountId?: string | null,
   developerId: string,
   email?: string | null,
   name?: string | null,
   phone?: string | null,
+  website?: string | null,
 };
 
 export type UpdateInvestmentPlanInput = {
@@ -2206,6 +2233,7 @@ export type UpdateProjectInput = {
   developerId?: string | null,
   name?: string | null,
   projectId: string,
+  units?: number | null,
 };
 
 export type UpdatePropertyInput = {
@@ -2371,6 +2399,7 @@ export type ModelSubscriptionIntInput = {
 export type ModelSubscriptionAgencyFilterInput = {
   abn?: ModelSubscriptionStringInput | null,
   accountId?: ModelSubscriptionIDInput | null,
+  accountType?: ModelSubscriptionStringInput | null,
   address?: ModelSubscriptionStringInput | null,
   agencyId?: ModelSubscriptionIDInput | null,
   and?: Array< ModelSubscriptionAgencyFilterInput | null > | null,
@@ -2504,7 +2533,7 @@ export type ModelSubscriptionCustomerFilterInput = {
 };
 
 export type ModelSubscriptionDeveloperFilterInput = {
-  account?: ModelSubscriptionStringInput | null,
+  accountId?: ModelSubscriptionStringInput | null,
   and?: Array< ModelSubscriptionDeveloperFilterInput | null > | null,
   createdAt?: ModelSubscriptionStringInput | null,
   developerId?: ModelSubscriptionIDInput | null,
@@ -2514,6 +2543,7 @@ export type ModelSubscriptionDeveloperFilterInput = {
   or?: Array< ModelSubscriptionDeveloperFilterInput | null > | null,
   phone?: ModelSubscriptionStringInput | null,
   updatedAt?: ModelSubscriptionStringInput | null,
+  website?: ModelSubscriptionStringInput | null,
 };
 
 export type ModelSubscriptionInvestmentPlanFilterInput = {
@@ -2641,6 +2671,7 @@ export type ModelSubscriptionProjectFilterInput = {
   name?: ModelSubscriptionStringInput | null,
   or?: Array< ModelSubscriptionProjectFilterInput | null > | null,
   projectId?: ModelSubscriptionIDInput | null,
+  units?: ModelSubscriptionIntInput | null,
   updatedAt?: ModelSubscriptionStringInput | null,
 };
 
@@ -2873,6 +2904,7 @@ export type GetAgencyQuery = {
       updatedAt: string,
     } | null,
     accountId?: string | null,
+    accountType?: AgencyAccountType | null,
     address?: string | null,
     agencyId: string,
     agents?:  {
@@ -2902,6 +2934,7 @@ export type GetAgentQuery = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -2996,6 +3029,7 @@ export type GetAssignmentQuery = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -3148,7 +3182,7 @@ export type GetDeveloperQueryVariables = {
 export type GetDeveloperQuery = {
   getDeveloper?:  {
     __typename: "Developer",
-    account?: string | null,
+    accountId?: string | null,
     createdAt: string,
     developerId: string,
     email?: string | null,
@@ -3159,6 +3193,7 @@ export type GetDeveloperQuery = {
       nextToken?: string | null,
     } | null,
     updatedAt: string,
+    website?: string | null,
   } | null,
 };
 
@@ -3495,13 +3530,14 @@ export type GetProjectQuery = {
     developerId?: string | null,
     developers?:  {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null,
     name: string,
     projectId: string,
@@ -3509,6 +3545,7 @@ export type GetProjectQuery = {
       __typename: "ModelPropertyConnection",
       nextToken?: string | null,
     } | null,
+    units?: number | null,
     updatedAt: string,
   } | null,
 };
@@ -3545,6 +3582,7 @@ export type GetPropertyQuery = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -3940,6 +3978,7 @@ export type ListAgenciesQuery = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -4152,13 +4191,14 @@ export type ListDevelopersQuery = {
     __typename: "ModelDeveloperConnection",
     items:  Array< {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null >,
     nextToken?: string | null,
   } | null,
@@ -4394,6 +4434,7 @@ export type ListProjectsQuery = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null >,
     nextToken?: string | null,
@@ -4762,6 +4803,7 @@ export type CreateAgencyMutation = {
       updatedAt: string,
     } | null,
     accountId?: string | null,
+    accountType?: AgencyAccountType | null,
     address?: string | null,
     agencyId: string,
     agents?:  {
@@ -4792,6 +4834,7 @@ export type CreateAgentMutation = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -4888,6 +4931,7 @@ export type CreateAssignmentMutation = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -5045,7 +5089,7 @@ export type CreateDeveloperMutationVariables = {
 export type CreateDeveloperMutation = {
   createDeveloper?:  {
     __typename: "Developer",
-    account?: string | null,
+    accountId?: string | null,
     createdAt: string,
     developerId: string,
     email?: string | null,
@@ -5056,6 +5100,7 @@ export type CreateDeveloperMutation = {
       nextToken?: string | null,
     } | null,
     updatedAt: string,
+    website?: string | null,
   } | null,
 };
 
@@ -5401,13 +5446,14 @@ export type CreateProjectMutation = {
     developerId?: string | null,
     developers?:  {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null,
     name: string,
     projectId: string,
@@ -5415,6 +5461,7 @@ export type CreateProjectMutation = {
       __typename: "ModelPropertyConnection",
       nextToken?: string | null,
     } | null,
+    units?: number | null,
     updatedAt: string,
   } | null,
 };
@@ -5452,6 +5499,7 @@ export type CreatePropertyMutation = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -5888,6 +5936,7 @@ export type DeleteAgencyMutation = {
       updatedAt: string,
     } | null,
     accountId?: string | null,
+    accountType?: AgencyAccountType | null,
     address?: string | null,
     agencyId: string,
     agents?:  {
@@ -5918,6 +5967,7 @@ export type DeleteAgentMutation = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -6014,6 +6064,7 @@ export type DeleteAssignmentMutation = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -6171,7 +6222,7 @@ export type DeleteDeveloperMutationVariables = {
 export type DeleteDeveloperMutation = {
   deleteDeveloper?:  {
     __typename: "Developer",
-    account?: string | null,
+    accountId?: string | null,
     createdAt: string,
     developerId: string,
     email?: string | null,
@@ -6182,6 +6233,7 @@ export type DeleteDeveloperMutation = {
       nextToken?: string | null,
     } | null,
     updatedAt: string,
+    website?: string | null,
   } | null,
 };
 
@@ -6527,13 +6579,14 @@ export type DeleteProjectMutation = {
     developerId?: string | null,
     developers?:  {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null,
     name: string,
     projectId: string,
@@ -6541,6 +6594,7 @@ export type DeleteProjectMutation = {
       __typename: "ModelPropertyConnection",
       nextToken?: string | null,
     } | null,
+    units?: number | null,
     updatedAt: string,
   } | null,
 };
@@ -6578,6 +6632,7 @@ export type DeletePropertyMutation = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -7014,6 +7069,7 @@ export type UpdateAgencyMutation = {
       updatedAt: string,
     } | null,
     accountId?: string | null,
+    accountType?: AgencyAccountType | null,
     address?: string | null,
     agencyId: string,
     agents?:  {
@@ -7044,6 +7100,7 @@ export type UpdateAgentMutation = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -7140,6 +7197,7 @@ export type UpdateAssignmentMutation = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -7297,7 +7355,7 @@ export type UpdateDeveloperMutationVariables = {
 export type UpdateDeveloperMutation = {
   updateDeveloper?:  {
     __typename: "Developer",
-    account?: string | null,
+    accountId?: string | null,
     createdAt: string,
     developerId: string,
     email?: string | null,
@@ -7308,6 +7366,7 @@ export type UpdateDeveloperMutation = {
       nextToken?: string | null,
     } | null,
     updatedAt: string,
+    website?: string | null,
   } | null,
 };
 
@@ -7653,13 +7712,14 @@ export type UpdateProjectMutation = {
     developerId?: string | null,
     developers?:  {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null,
     name: string,
     projectId: string,
@@ -7667,6 +7727,7 @@ export type UpdateProjectMutation = {
       __typename: "ModelPropertyConnection",
       nextToken?: string | null,
     } | null,
+    units?: number | null,
     updatedAt: string,
   } | null,
 };
@@ -7704,6 +7765,7 @@ export type UpdatePropertyMutation = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -8139,6 +8201,7 @@ export type OnCreateAgencySubscription = {
       updatedAt: string,
     } | null,
     accountId?: string | null,
+    accountType?: AgencyAccountType | null,
     address?: string | null,
     agencyId: string,
     agents?:  {
@@ -8168,6 +8231,7 @@ export type OnCreateAgentSubscription = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -8262,6 +8326,7 @@ export type OnCreateAssignmentSubscription = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -8414,7 +8479,7 @@ export type OnCreateDeveloperSubscriptionVariables = {
 export type OnCreateDeveloperSubscription = {
   onCreateDeveloper?:  {
     __typename: "Developer",
-    account?: string | null,
+    accountId?: string | null,
     createdAt: string,
     developerId: string,
     email?: string | null,
@@ -8425,6 +8490,7 @@ export type OnCreateDeveloperSubscription = {
       nextToken?: string | null,
     } | null,
     updatedAt: string,
+    website?: string | null,
   } | null,
 };
 
@@ -8761,13 +8827,14 @@ export type OnCreateProjectSubscription = {
     developerId?: string | null,
     developers?:  {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null,
     name: string,
     projectId: string,
@@ -8775,6 +8842,7 @@ export type OnCreateProjectSubscription = {
       __typename: "ModelPropertyConnection",
       nextToken?: string | null,
     } | null,
+    units?: number | null,
     updatedAt: string,
   } | null,
 };
@@ -8811,6 +8879,7 @@ export type OnCreatePropertySubscription = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -9237,6 +9306,7 @@ export type OnDeleteAgencySubscription = {
       updatedAt: string,
     } | null,
     accountId?: string | null,
+    accountType?: AgencyAccountType | null,
     address?: string | null,
     agencyId: string,
     agents?:  {
@@ -9266,6 +9336,7 @@ export type OnDeleteAgentSubscription = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -9360,6 +9431,7 @@ export type OnDeleteAssignmentSubscription = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -9512,7 +9584,7 @@ export type OnDeleteDeveloperSubscriptionVariables = {
 export type OnDeleteDeveloperSubscription = {
   onDeleteDeveloper?:  {
     __typename: "Developer",
-    account?: string | null,
+    accountId?: string | null,
     createdAt: string,
     developerId: string,
     email?: string | null,
@@ -9523,6 +9595,7 @@ export type OnDeleteDeveloperSubscription = {
       nextToken?: string | null,
     } | null,
     updatedAt: string,
+    website?: string | null,
   } | null,
 };
 
@@ -9859,13 +9932,14 @@ export type OnDeleteProjectSubscription = {
     developerId?: string | null,
     developers?:  {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null,
     name: string,
     projectId: string,
@@ -9873,6 +9947,7 @@ export type OnDeleteProjectSubscription = {
       __typename: "ModelPropertyConnection",
       nextToken?: string | null,
     } | null,
+    units?: number | null,
     updatedAt: string,
   } | null,
 };
@@ -9909,6 +9984,7 @@ export type OnDeletePropertySubscription = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -10335,6 +10411,7 @@ export type OnUpdateAgencySubscription = {
       updatedAt: string,
     } | null,
     accountId?: string | null,
+    accountType?: AgencyAccountType | null,
     address?: string | null,
     agencyId: string,
     agents?:  {
@@ -10364,6 +10441,7 @@ export type OnUpdateAgentSubscription = {
       __typename: "Agency",
       abn: string,
       accountId?: string | null,
+      accountType?: AgencyAccountType | null,
       address?: string | null,
       agencyId: string,
       createdAt: string,
@@ -10458,6 +10536,7 @@ export type OnUpdateAssignmentSubscription = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,
@@ -10610,7 +10689,7 @@ export type OnUpdateDeveloperSubscriptionVariables = {
 export type OnUpdateDeveloperSubscription = {
   onUpdateDeveloper?:  {
     __typename: "Developer",
-    account?: string | null,
+    accountId?: string | null,
     createdAt: string,
     developerId: string,
     email?: string | null,
@@ -10621,6 +10700,7 @@ export type OnUpdateDeveloperSubscription = {
       nextToken?: string | null,
     } | null,
     updatedAt: string,
+    website?: string | null,
   } | null,
 };
 
@@ -10957,13 +11037,14 @@ export type OnUpdateProjectSubscription = {
     developerId?: string | null,
     developers?:  {
       __typename: "Developer",
-      account?: string | null,
+      accountId?: string | null,
       createdAt: string,
       developerId: string,
       email?: string | null,
       name?: string | null,
       phone?: string | null,
       updatedAt: string,
+      website?: string | null,
     } | null,
     name: string,
     projectId: string,
@@ -10971,6 +11052,7 @@ export type OnUpdateProjectSubscription = {
       __typename: "ModelPropertyConnection",
       nextToken?: string | null,
     } | null,
+    units?: number | null,
     updatedAt: string,
   } | null,
 };
@@ -11007,6 +11089,7 @@ export type OnUpdatePropertySubscription = {
       developerId?: string | null,
       name: string,
       projectId: string,
+      units?: number | null,
       updatedAt: string,
     } | null,
     projectId?: string | null,

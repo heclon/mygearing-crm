@@ -81,6 +81,7 @@ export const createAgency = /* GraphQL */ `mutation CreateAgency(
       __typename
     }
     accountId
+    accountType
     address
     agencyId
     agents {
@@ -111,6 +112,7 @@ export const createAgent = /* GraphQL */ `mutation CreateAgent(
     agency {
       abn
       accountId
+      accountType
       address
       agencyId
       createdAt
@@ -209,6 +211,7 @@ export const createAssignment = /* GraphQL */ `mutation CreateAssignment(
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -372,7 +375,7 @@ export const createDeveloper = /* GraphQL */ `mutation CreateDeveloper(
   $input: CreateDeveloperInput!
 ) {
   createDeveloper(condition: $condition, input: $input) {
-    account
+    accountId
     createdAt
     developerId
     email
@@ -383,6 +386,7 @@ export const createDeveloper = /* GraphQL */ `mutation CreateDeveloper(
       __typename
     }
     updatedAt
+    website
     __typename
   }
 }
@@ -736,13 +740,14 @@ export const createProject = /* GraphQL */ `mutation CreateProject(
     createdAt
     developerId
     developers {
-      account
+      accountId
       createdAt
       developerId
       email
       name
       phone
       updatedAt
+      website
       __typename
     }
     name
@@ -751,6 +756,7 @@ export const createProject = /* GraphQL */ `mutation CreateProject(
       nextToken
       __typename
     }
+    units
     updatedAt
     __typename
   }
@@ -788,6 +794,7 @@ export const createProperty = /* GraphQL */ `mutation CreateProperty(
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -1237,6 +1244,7 @@ export const deleteAgency = /* GraphQL */ `mutation DeleteAgency(
       __typename
     }
     accountId
+    accountType
     address
     agencyId
     agents {
@@ -1267,6 +1275,7 @@ export const deleteAgent = /* GraphQL */ `mutation DeleteAgent(
     agency {
       abn
       accountId
+      accountType
       address
       agencyId
       createdAt
@@ -1365,6 +1374,7 @@ export const deleteAssignment = /* GraphQL */ `mutation DeleteAssignment(
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -1528,7 +1538,7 @@ export const deleteDeveloper = /* GraphQL */ `mutation DeleteDeveloper(
   $input: DeleteDeveloperInput!
 ) {
   deleteDeveloper(condition: $condition, input: $input) {
-    account
+    accountId
     createdAt
     developerId
     email
@@ -1539,6 +1549,7 @@ export const deleteDeveloper = /* GraphQL */ `mutation DeleteDeveloper(
       __typename
     }
     updatedAt
+    website
     __typename
   }
 }
@@ -1892,13 +1903,14 @@ export const deleteProject = /* GraphQL */ `mutation DeleteProject(
     createdAt
     developerId
     developers {
-      account
+      accountId
       createdAt
       developerId
       email
       name
       phone
       updatedAt
+      website
       __typename
     }
     name
@@ -1907,6 +1919,7 @@ export const deleteProject = /* GraphQL */ `mutation DeleteProject(
       nextToken
       __typename
     }
+    units
     updatedAt
     __typename
   }
@@ -1944,6 +1957,7 @@ export const deleteProperty = /* GraphQL */ `mutation DeleteProperty(
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -2393,6 +2407,7 @@ export const updateAgency = /* GraphQL */ `mutation UpdateAgency(
       __typename
     }
     accountId
+    accountType
     address
     agencyId
     agents {
@@ -2423,6 +2438,7 @@ export const updateAgent = /* GraphQL */ `mutation UpdateAgent(
     agency {
       abn
       accountId
+      accountType
       address
       agencyId
       createdAt
@@ -2521,6 +2537,7 @@ export const updateAssignment = /* GraphQL */ `mutation UpdateAssignment(
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -2684,7 +2701,7 @@ export const updateDeveloper = /* GraphQL */ `mutation UpdateDeveloper(
   $input: UpdateDeveloperInput!
 ) {
   updateDeveloper(condition: $condition, input: $input) {
-    account
+    accountId
     createdAt
     developerId
     email
@@ -2695,6 +2712,7 @@ export const updateDeveloper = /* GraphQL */ `mutation UpdateDeveloper(
       __typename
     }
     updatedAt
+    website
     __typename
   }
 }
@@ -3048,13 +3066,14 @@ export const updateProject = /* GraphQL */ `mutation UpdateProject(
     createdAt
     developerId
     developers {
-      account
+      accountId
       createdAt
       developerId
       email
       name
       phone
       updatedAt
+      website
       __typename
     }
     name
@@ -3063,6 +3082,7 @@ export const updateProject = /* GraphQL */ `mutation UpdateProject(
       nextToken
       __typename
     }
+    units
     updatedAt
     __typename
   }
@@ -3100,6 +3120,7 @@ export const updateProperty = /* GraphQL */ `mutation UpdateProperty(
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }

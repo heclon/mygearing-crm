@@ -78,6 +78,7 @@ export const onCreateAgency = /* GraphQL */ `subscription OnCreateAgency(
       __typename
     }
     accountId
+    accountType
     address
     agencyId
     agents {
@@ -105,6 +106,7 @@ export const onCreateAgent = /* GraphQL */ `subscription OnCreateAgent($filter: 
     agency {
       abn
       accountId
+      accountType
       address
       agencyId
       createdAt
@@ -199,6 +201,7 @@ export const onCreateAssignment = /* GraphQL */ `subscription OnCreateAssignment
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -347,7 +350,7 @@ export const onCreateCustomer = /* GraphQL */ `subscription OnCreateCustomer($fi
 >;
 export const onCreateDeveloper = /* GraphQL */ `subscription OnCreateDeveloper($filter: ModelSubscriptionDeveloperFilterInput) {
   onCreateDeveloper(filter: $filter) {
-    account
+    accountId
     createdAt
     developerId
     email
@@ -358,6 +361,7 @@ export const onCreateDeveloper = /* GraphQL */ `subscription OnCreateDeveloper($
       __typename
     }
     updatedAt
+    website
     __typename
   }
 }
@@ -694,13 +698,14 @@ export const onCreateProject = /* GraphQL */ `subscription OnCreateProject($filt
     createdAt
     developerId
     developers {
-      account
+      accountId
       createdAt
       developerId
       email
       name
       phone
       updatedAt
+      website
       __typename
     }
     name
@@ -709,6 +714,7 @@ export const onCreateProject = /* GraphQL */ `subscription OnCreateProject($filt
       nextToken
       __typename
     }
+    units
     updatedAt
     __typename
   }
@@ -743,6 +749,7 @@ export const onCreateProperty = /* GraphQL */ `subscription OnCreateProperty($fi
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -1174,6 +1181,7 @@ export const onDeleteAgency = /* GraphQL */ `subscription OnDeleteAgency(
       __typename
     }
     accountId
+    accountType
     address
     agencyId
     agents {
@@ -1201,6 +1209,7 @@ export const onDeleteAgent = /* GraphQL */ `subscription OnDeleteAgent($filter: 
     agency {
       abn
       accountId
+      accountType
       address
       agencyId
       createdAt
@@ -1295,6 +1304,7 @@ export const onDeleteAssignment = /* GraphQL */ `subscription OnDeleteAssignment
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -1443,7 +1453,7 @@ export const onDeleteCustomer = /* GraphQL */ `subscription OnDeleteCustomer($fi
 >;
 export const onDeleteDeveloper = /* GraphQL */ `subscription OnDeleteDeveloper($filter: ModelSubscriptionDeveloperFilterInput) {
   onDeleteDeveloper(filter: $filter) {
-    account
+    accountId
     createdAt
     developerId
     email
@@ -1454,6 +1464,7 @@ export const onDeleteDeveloper = /* GraphQL */ `subscription OnDeleteDeveloper($
       __typename
     }
     updatedAt
+    website
     __typename
   }
 }
@@ -1790,13 +1801,14 @@ export const onDeleteProject = /* GraphQL */ `subscription OnDeleteProject($filt
     createdAt
     developerId
     developers {
-      account
+      accountId
       createdAt
       developerId
       email
       name
       phone
       updatedAt
+      website
       __typename
     }
     name
@@ -1805,6 +1817,7 @@ export const onDeleteProject = /* GraphQL */ `subscription OnDeleteProject($filt
       nextToken
       __typename
     }
+    units
     updatedAt
     __typename
   }
@@ -1839,6 +1852,7 @@ export const onDeleteProperty = /* GraphQL */ `subscription OnDeleteProperty($fi
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -2270,6 +2284,7 @@ export const onUpdateAgency = /* GraphQL */ `subscription OnUpdateAgency(
       __typename
     }
     accountId
+    accountType
     address
     agencyId
     agents {
@@ -2297,6 +2312,7 @@ export const onUpdateAgent = /* GraphQL */ `subscription OnUpdateAgent($filter: 
     agency {
       abn
       accountId
+      accountType
       address
       agencyId
       createdAt
@@ -2391,6 +2407,7 @@ export const onUpdateAssignment = /* GraphQL */ `subscription OnUpdateAssignment
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -2539,7 +2556,7 @@ export const onUpdateCustomer = /* GraphQL */ `subscription OnUpdateCustomer($fi
 >;
 export const onUpdateDeveloper = /* GraphQL */ `subscription OnUpdateDeveloper($filter: ModelSubscriptionDeveloperFilterInput) {
   onUpdateDeveloper(filter: $filter) {
-    account
+    accountId
     createdAt
     developerId
     email
@@ -2550,6 +2567,7 @@ export const onUpdateDeveloper = /* GraphQL */ `subscription OnUpdateDeveloper($
       __typename
     }
     updatedAt
+    website
     __typename
   }
 }
@@ -2886,13 +2904,14 @@ export const onUpdateProject = /* GraphQL */ `subscription OnUpdateProject($filt
     createdAt
     developerId
     developers {
-      account
+      accountId
       createdAt
       developerId
       email
       name
       phone
       updatedAt
+      website
       __typename
     }
     name
@@ -2901,6 +2920,7 @@ export const onUpdateProject = /* GraphQL */ `subscription OnUpdateProject($filt
       nextToken
       __typename
     }
+    units
     updatedAt
     __typename
   }
@@ -2935,6 +2955,7 @@ export const onUpdateProperty = /* GraphQL */ `subscription OnUpdateProperty($fi
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }

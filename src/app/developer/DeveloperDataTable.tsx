@@ -17,53 +17,103 @@ interface Developer {
   developerId: string;
   name: string;
   description?: string;
-  address: string;
   phone: string;
   email: string;
   website?: string;
-  foundedYear?: number;
-  active: boolean;
-  logoUrl?: string;
+  active?: boolean;
 }
 
 interface DeveloperDataTableProps {
   developers: Developer[];
   loading: boolean;
-  showToast: (severity: SeverityType, summary: string, detail: string) => void;
+  setToastMessage: (message: string) => void;
+  setToastSeverity: (severity: SeverityType) => void;
+  setShowToast: (show: boolean) => void;
 }
 
-const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
+export default function DeveloperDataTable({
   developers,
   loading,
-  showToast,
-}) => {
+  setToastMessage,
+  setToastSeverity,
+  setShowToast,
+}: DeveloperDataTableProps) {
   const [filters, setFilters] = useState({
     global: { value: null, matchMode: FilterMatchMode.CONTAINS },
     name: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
     email: { value: null, matchMode: FilterMatchMode.CONTAINS },
     phone: { value: null, matchMode: FilterMatchMode.CONTAINS },
-    address: { value: null, matchMode: FilterMatchMode.CONTAINS },
-    foundedYear: { value: null, matchMode: FilterMatchMode.EQUALS },
   });
   const [globalFilterValue, setGlobalFilterValue] = useState("");
+
+  const validateEmail = (email: string): boolean => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
+
+  const validatePhone = (phone: string): boolean => {
+    return !phone || /^[0-9]+$/.test(phone);
+  };
+
+  const validateWebsite = (website: string): boolean => {
+    if (!website) return true; // Empty websites are valid (optional field)
+
+    // Simple URL validation pattern that requires http:// or https://
+    const urlPattern = /^(https?:\/\/)(www\.)?[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+/;
+    return urlPattern.test(website);
+  };
 
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!developers) return;
 
-    let { newData, index } = e;
+    let { newData } = e;
 
+    console.log("Row edit event:", e);
+    console.log("New data received:", JSON.stringify(newData, null, 2));
+
+    // If website exists but doesn't have http/https prefix, add https://
+    if (newData.website && !newData.website.match(/^https?:\/\//)) {
+      newData.website = "https://" + newData.website;
+    }
+
+    // Check if website is valid after auto-correction attempt
+    const isWebsiteValid = !newData.website || validateWebsite(newData.website);
+    if (!isWebsiteValid) {
+      setToastMessage(
+        "Website must start with http:// or https:// and be a valid URL",
+      );
+      setToastSeverity(SeverityType.ERROR);
+      setShowToast(false);
+      setTimeout(() => setShowToast(true), 0);
+      return;
+    }
+
+    // Other validations
+    const isEmailValid = validateEmail(newData.email);
+    const isPhoneValid = validatePhone(newData.phone);
+
+    if (!isEmailValid || !isPhoneValid) {
+      let errorMessage = "Please correct the following:";
+      if (!isEmailValid) errorMessage += "\n- Invalid email format";
+      if (!isPhoneValid)
+        errorMessage += "\n- Phone should contain only numbers";
+
+      console.error("Validation errors:", errorMessage);
+      setToastMessage(errorMessage);
+      setToastSeverity(SeverityType.ERROR);
+      setShowToast(false);
+      setTimeout(() => setShowToast(true), 0);
+      return;
+    }
+
+    // Proceed with the update only if all validations pass
     try {
       const developerToUpdate = {
         developerId: newData.developerId,
         name: newData.name,
-        description: newData.description,
-        address: newData.address,
-        phone: newData.phone,
+        phone: newData.phone || "123",
         email: newData.email,
+        accountId: newData.accountId || "123",
         website: newData.website,
-        foundedYear: newData.foundedYear,
-        active: newData.active,
-        logoUrl: newData.logoUrl,
       };
 
       console.log("Updating Developer:", developerToUpdate);
@@ -73,20 +123,32 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
 
       if (errors) {
         console.error("Errors updating developer:", errors);
-        showToast(SeverityType.ERROR, "Error", "Error updating Developer");
+        setToastMessage("Error updating Developer");
+        setToastSeverity(SeverityType.ERROR);
+        setShowToast(false);
+        setTimeout(() => setShowToast(true), 0);
         return;
       }
 
       console.log("Developer updated successfully:", updatedDeveloper);
 
-      showToast(
-        SeverityType.SUCCESS,
-        "Success",
-        "Developer updated successfully!",
-      );
+      setShowToast(false);
+      setToastMessage("");
+
+      setTimeout(() => {
+        setToastMessage("Developer updated successfully!");
+        setToastSeverity(SeverityType.SUCCESS);
+        setShowToast(true);
+      }, 100);
     } catch (error) {
       console.error("Error in onRowEditComplete:", error);
-      showToast(SeverityType.ERROR, "Error", "Error updating Developer");
+      setShowToast(false);
+      setToastMessage("");
+      setTimeout(() => {
+        setToastMessage("Error updating Developer");
+        setToastSeverity(SeverityType.ERROR);
+        setShowToast(true);
+      }, 100);
     }
   };
 
@@ -94,13 +156,107 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
     return (
       <InputText
         type="text"
-        value={options.value}
+        value={options.value || ""}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
           options.editorCallback!(e.target.value)
         }
       />
     );
   };
+
+  const emailEditor = (options: ColumnEditorOptions) => {
+    const isValid = !options.value || validateEmail(options.value);
+
+    return (
+      <div className="w-full">
+        <IconField iconPosition="right" className="w-full">
+          <InputText
+            type="text"
+            value={options.value || ""}
+            onChange={(e) => {
+              options.editorCallback!(e.target.value);
+            }}
+            className={`w-full ${!isValid ? "p-invalid" : ""}`}
+          />
+          <InputIcon
+            className={`${!isValid ? "pi pi-exclamation-circle text-red-500" : ""}`}
+          />
+        </IconField>
+        {options.value && !validateEmail(options.value) && (
+          <small className="p-error mt-1 block">
+            Please enter a valid email address
+          </small>
+        )}
+      </div>
+    );
+  };
+
+  const phoneEditor = (options: ColumnEditorOptions) => {
+    const isValid = !options.value || validatePhone(options.value);
+
+    return (
+      <IconField iconPosition="right" className="w-full">
+        <InputText
+          type="text"
+          value={options.value || ""}
+          onChange={(e) => {
+            // Only allow numeric characters
+            const numericValue = e.target.value.replace(/[^0-9]/g, "");
+            options.editorCallback!(numericValue);
+          }}
+          className={`w-full ${!isValid ? "p-invalid" : ""}`}
+        />
+        <InputIcon
+          className={`${!isValid ? "pi pi-exclamation-circle text-red-500" : ""}`}
+        />
+      </IconField>
+    );
+  };
+
+  const websiteEditor = (options: ColumnEditorOptions) => {
+    const isValid = !options.value || validateWebsite(options.value);
+
+    return (
+      <div className="w-full">
+        <IconField iconPosition="right" className="w-full">
+          <InputText
+            type="text"
+            value={options.value || ""}
+            onChange={(e) => {
+              options.editorCallback!(e.target.value);
+            }}
+            className={`w-full ${!isValid ? "p-invalid" : ""}`}
+            placeholder="https://example.com"
+          />
+          <InputIcon
+            className={`${!isValid ? "pi pi-exclamation-circle text-red-500" : ""}`}
+          />
+        </IconField>
+        {options.value && !validateWebsite(options.value) && (
+          <small className="p-error mt-1 block">
+            Website must start with http:// or https://
+          </small>
+        )}
+      </div>
+    );
+  };
+
+  // // Active status template
+  // const activeBodyTemplate = (rowData: Developer) => {
+  //   return (
+  //     <div className="flex justify-center">
+  //       <span
+  //         className={`rounded-full px-3 py-1 text-xs font-medium ${
+  //           rowData.active
+  //             ? "bg-success/10 text-success"
+  //             : "bg-danger/10 text-danger"
+  //         }`}
+  //       >
+  //         {rowData.active ? "Active" : "Inactive"}
+  //       </span>
+  //     </div>
+  //   );
+  // };
 
   const onGlobalFilterChange = (e: { target: { value: any } }) => {
     const value = e.target.value;
@@ -127,43 +283,30 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
     );
   };
 
-  const activeBodyTemplate = (rowData: Developer) => {
-    return rowData.active ? "Yes" : "No";
-  };
-
   const header = renderHeader();
 
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
-        <h3 className="font-medium text-black dark:text-white">
-          Developer Management
+        <h3 className="text-xl font-semibold text-black dark:text-white">
+          Developers
         </h3>
       </div>
       <div className="p-4">
         {loading ? (
-          <div className="flex h-80 items-center justify-center">
-            <Loader />
-          </div>
+          <Loader />
         ) : (
           <DataTable
             value={developers}
             dataKey="developerId"
             editMode="row"
             filters={filters}
-            globalFilterFields={[
-              "name",
-              "email",
-              "phone",
-              "address",
-              "website",
-            ]}
+            globalFilterFields={["name", "email", "phone", "website"]}
             emptyMessage="No developers found."
             filterDisplay="row"
             header={header}
             removableSort
             stripedRows
-            showGridlines
             className="w-full"
             paginator
             rows={10}
@@ -176,53 +319,39 @@ const DeveloperDataTable: React.FC<DeveloperDataTableProps> = ({
               header="Company Name"
               sortable
               editor={(options) => textEditor(options)}
-            ></Column>
+            />
             <Column
               field="email"
               header="Email"
               sortable
-              editor={(options) => textEditor(options)}
-            ></Column>
+              editor={(options) => emailEditor(options)}
+            />
             <Column
               field="phone"
               header="Phone"
               sortable
-              editor={(options) => textEditor(options)}
-            ></Column>
-            <Column
-              field="address"
-              header="Address"
-              sortable
-              editor={(options) => textEditor(options)}
-            ></Column>
+              editor={(options) => phoneEditor(options)}
+            />
             <Column
               field="website"
               header="Website"
               sortable
-              editor={(options) => textEditor(options)}
-            ></Column>
-            <Column
-              field="foundedYear"
-              header="Founded"
-              sortable
-              editor={(options) => textEditor(options)}
-            ></Column>
-            <Column
-              field="active"
-              header="Active"
-              body={activeBodyTemplate}
-              sortable
-            ></Column>
+              editor={(options) => websiteEditor(options)}
+            />
+            {/* <Column
+            field="active"
+            header="Status"
+            body={activeBodyTemplate}
+            sortable
+          ></Column> */}
             <Column
               rowEditor
               headerStyle={{ width: "10%", minWidth: "8rem" }}
               bodyStyle={{ textAlign: "center" }}
-            ></Column>
+            />
           </DataTable>
         )}
       </div>
     </div>
   );
-};
-
-export default DeveloperDataTable;
+}

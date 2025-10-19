@@ -10,6 +10,8 @@ import { SeverityType } from "@/components/Toast/Basic";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
+import { Checkbox } from "primereact/checkbox";
+
 const client = generateClient<Schema>();
 interface Agency {
   agencyId: string;
@@ -69,10 +71,25 @@ const AgencyDataTable: React.FC<AgencyDataTableProps> = ({
     );
   };
 
+  const validateEmail = (email: string): boolean => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
+
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!agencies) return;
 
     let { newData, index } = e;
+
+    // Validate email before saving
+    const isEmailValid = validateEmail(newData.email);
+
+    if (!isEmailValid) {
+      setToastMessage("Invalid email format");
+      setToastSeverity(SeverityType.ERROR);
+      setShowToast(false); // Reset first
+      setTimeout(() => setShowToast(true), 0); // Then show
+      return;
+    }
 
     try {
       const agencyToUpdate = {
@@ -134,12 +151,46 @@ const AgencyDataTable: React.FC<AgencyDataTableProps> = ({
       />
     );
   };
+
+  const emailEditor = (options: ColumnEditorOptions) => {
+    const isValid = !options.value || validateEmail(options.value);
+
+    return (
+      <IconField iconPosition="right" className="w-full">
+        <InputText
+          type="text"
+          value={options.value || ""}
+          onChange={(e) => {
+            options.editorCallback!(e.target.value);
+          }}
+          className={`w-full ${!isValid ? "p-invalid" : ""}`}
+        />
+        <InputIcon
+          className={`${!isValid ? "pi pi-exclamation-circle text-red-500" : ""}`}
+        />
+      </IconField>
+    );
+  };
+
+  const isBranchEditor = (options: ColumnEditorOptions) => {
+    return (
+      <Checkbox
+        inputId="isBranch"
+        checked={options.value}
+        onChange={(e) =>
+          options.editorCallback && options.editorCallback(e.checked)
+        }
+      />
+    );
+  };
+
   const header = renderHeader();
+
   return (
     <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
-        <h3 className="font-medium text-black dark:text-white">
-          Agency Management
+        <h3 className="text-xl font-semibold text-black dark:text-white">
+          Agencies
         </h3>
       </div>
       <div className="p-4">
@@ -178,7 +229,7 @@ const AgencyDataTable: React.FC<AgencyDataTableProps> = ({
               header="Email"
               sortable
               style={{ width: "20%" }}
-              editor={(options) => textEditor(options)}
+              editor={(options) => emailEditor(options)}
             />
             <Column
               field="abn"
@@ -200,13 +251,13 @@ const AgencyDataTable: React.FC<AgencyDataTableProps> = ({
               body={(rowData) => (rowData.isBranch ? "Yes" : "No")}
               sortable
               style={{ width: "15%" }}
-              editor={(options) => textEditor(options)}
+              editor={(options) => isBranchEditor(options)}
             />
             <Column
               rowEditor
               headerStyle={{ width: "10%", minWidth: "8rem" }}
               bodyStyle={{ textAlign: "center" }}
-            ></Column>
+            />
           </DataTable>
         )}
       </div>

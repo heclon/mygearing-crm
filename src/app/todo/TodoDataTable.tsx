@@ -136,7 +136,9 @@ export default function TodoDataTable({
   return (
     <div className="card p-fluid mt-4 rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
       <div className="border-b border-stroke px-6.5 py-4 dark:border-strokedark">
-        <h3 className="font-medium text-black dark:text-white">Todos</h3>
+        <h3 className="text-xl font-semibold text-black dark:text-white">
+          Todos
+        </h3>
       </div>
       <DataTable
         value={todos}
@@ -159,40 +161,36 @@ export default function TodoDataTable({
         <Column
           field="name"
           header="Name"
-          filter
           sortable
           editor={(options) => textEditor(options)}
           style={{ width: "20%" }}
-        ></Column>
+        />
         <Column
           field="content"
           header="Content"
-          filter
           sortable
           editor={(options) => textEditor(options)}
           style={{ width: "20%" }}
-        ></Column>
+        />
         <Column
           field="account"
           header="Account"
-          filter
           sortable
           editor={(options) => textEditor(options)}
           style={{ width: "20%" }}
-        ></Column>
+        />
         <Column
           field="user"
           header="User"
-          filter
           sortable
           editor={(options) => textEditor(options)}
           style={{ width: "20%" }}
-        ></Column>
+        />
         <Column
           rowEditor
           headerStyle={{ width: "10%", minWidth: "8rem" }}
           bodyStyle={{ textAlign: "center" }}
-        ></Column>
+        />
       </DataTable>
     </div>
   );

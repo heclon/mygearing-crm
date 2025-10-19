@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
@@ -20,56 +20,82 @@ const client = generateClient<Schema>();
 
 const PropertyPage = () => {
   const [properties, setProperties] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const toastRef = useRef<Toast>(null);
   const [toastMessage, setToastMessage] = useState("");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
-  const [subscription, setSubscription] = useState<any>(null);
+  // Using a ref to store the subscription
+  const subscriptionRef = useRef<any>(null);
 
-  function listProperties() {
-    // Clean up previous subscription if exists
-    if (subscription) {
-      subscription.unsubscribe();
-    }
+  // Function to show toast using the ref
+  const showToast = useCallback(
+    (severity: SeverityType, summary: string, detail: string) => {
+      if (toastRef.current) {
+        toastRef.current.show({
+          severity: severity.toLowerCase() as
+            | "success"
+            | "info"
+            | "warn"
+            | "error",
+          summary: summary,
+          detail: detail,
+          life: 3000,
+        });
+      }
+    },
+    [],
+  );
 
-    const newSubscription = client.models.Property.observeQuery().subscribe({
-      next: (data: { items: any }) => setProperties([...data.items]),
+  const setupPropertySubscription = useCallback(() => {
+    setIsLoading(true);
+
+    // First, perform an initial fetch to get data quickly
+    client.models.Property.list().then(({ data, errors }) => {
+      if (errors) {
+        console.error("Error fetching initial properties:", errors);
+      } else if (data) {
+        setProperties(data);
+        setIsLoading(false);
+      }
     });
 
-    setSubscription(newSubscription);
-  }
+    // Then set up a subscription for real-time updates
+    const subscription = client.models.Property.observeQuery().subscribe({
+      next: (data: { items: any }) => {
+        setProperties([...data.items]);
+        setIsLoading(false);
+      },
+      error: (error) => {
+        console.error("Error in property subscription:", error);
+        setIsLoading(false);
+        showToast(
+          SeverityType.ERROR,
+          "Error",
+          "Failed to load properties. Please try again.",
+        );
+      },
+    });
+
+    // Store the subscription in the ref
+    subscriptionRef.current = subscription;
+
+    // Return the subscription for cleanup
+    return subscription;
+  }, [showToast]);
 
   useEffect(() => {
     console.log("Property page mounted, fetching properties...");
-    listProperties();
+    // Set up the subscription
+    setupPropertySubscription();
 
-    // Cleanup subscription on unmount
+    // Clean up the subscription when component unmounts
     return () => {
-      if (subscription) {
-        subscription.unsubscribe();
+      if (subscriptionRef.current) {
+        console.log("Cleaning up property subscription");
+        subscriptionRef.current.unsubscribe();
       }
     };
-  }, []);
-
-  // Function to show toast using the ref
-  const showToast = (
-    severity: SeverityType,
-    summary: string,
-    detail: string,
-  ) => {
-    if (toastRef.current) {
-      toastRef.current.show({
-        severity: severity.toLowerCase() as
-          | "success"
-          | "info"
-          | "warn"
-          | "error",
-        summary: summary,
-        detail: detail,
-        life: 3000,
-      });
-    }
-  };
+  }, [setupPropertySubscription]);
 
   const handleCreateProperty = async (formData: any) => {
     setIsLoading(true);
@@ -96,11 +122,7 @@ const PropertyPage = () => {
         return;
       }
 
-      // Use a direct call instead of the subscription to avoid double updates
-      await client.models.Property.list().then((data) => {
-        setProperties(data.data);
-      });
-
+      // No need to manually refresh - subscription will update automatically
       showToast(
         SeverityType.SUCCESS,
         "Success",

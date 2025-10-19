@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/amplify/node_modules
 /.pnp
 .pnp.js
 .yarn/install-state.gz
@@ -35,7 +36,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# amplify
+# amplify (legacy - to be removed)
 .amplify
 amplify_outputs*
 amplifyconfiguration*
+
+# supabase
+.supabase

@@ -75,6 +75,7 @@ export const getAgency = /* GraphQL */ `query GetAgency($agencyId: ID!) {
       __typename
     }
     accountId
+    accountType
     address
     agencyId
     agents {
@@ -99,6 +100,7 @@ export const getAgent = /* GraphQL */ `query GetAgent($agentId: ID!) {
     agency {
       abn
       accountId
+      accountType
       address
       agencyId
       createdAt
@@ -185,6 +187,7 @@ export const getAssignment = /* GraphQL */ `query GetAssignment($assignmentId: I
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -330,7 +333,7 @@ export const getCustomer = /* GraphQL */ `query GetCustomer($customerId: ID!) {
 >;
 export const getDeveloper = /* GraphQL */ `query GetDeveloper($developerId: ID!) {
   getDeveloper(developerId: $developerId) {
-    account
+    accountId
     createdAt
     developerId
     email
@@ -341,6 +344,7 @@ export const getDeveloper = /* GraphQL */ `query GetDeveloper($developerId: ID!)
       __typename
     }
     updatedAt
+    website
     __typename
   }
 }
@@ -658,13 +662,14 @@ export const getProject = /* GraphQL */ `query GetProject($projectId: ID!) {
     createdAt
     developerId
     developers {
-      account
+      accountId
       createdAt
       developerId
       email
       name
       phone
       updatedAt
+      website
       __typename
     }
     name
@@ -673,6 +678,7 @@ export const getProject = /* GraphQL */ `query GetProject($projectId: ID!) {
       nextToken
       __typename
     }
+    units
     updatedAt
     __typename
   }
@@ -707,6 +713,7 @@ export const getProperty = /* GraphQL */ `query GetProperty($propertyId: ID!) {
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }
@@ -1094,6 +1101,7 @@ export const listAgencies = /* GraphQL */ `query ListAgencies(
     items {
       abn
       accountId
+      accountType
       address
       agencyId
       createdAt
@@ -1362,13 +1370,14 @@ export const listDevelopers = /* GraphQL */ `query ListDevelopers(
     sortDirection: $sortDirection
   ) {
     items {
-      account
+      accountId
       createdAt
       developerId
       email
       name
       phone
       updatedAt
+      website
       __typename
     }
     nextToken
@@ -1661,6 +1670,7 @@ export const listProjects = /* GraphQL */ `query ListProjects(
       developerId
       name
       projectId
+      units
       updatedAt
       __typename
     }

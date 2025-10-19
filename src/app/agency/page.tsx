@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { generateClient } from "aws-amplify/api";
 import type { Schema } from "../../../amplify/data/resource";
@@ -8,7 +8,6 @@ import { Amplify } from "aws-amplify";
 import { Authenticator } from "@aws-amplify/ui-react";
 import outputs from "../../../amplify_outputs.json";
 import { v4 as uuidv4 } from "uuid";
-import { Toast } from "primereact/toast";
 import AgencyDataTable from "./AgencyDataTable";
 import { PrimeReactProvider } from "primereact/api";
 import Tailwind from "primereact/passthrough/tailwind";
@@ -21,30 +20,61 @@ const client = generateClient<Schema>();
 
 const AgencyPage = () => {
   const [agencies, setAgencies] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true); // Set initially to true
+  const [isLoading, setIsLoading] = useState(true);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
-  const toast = useRef<Toast>(null);
+  // Using a ref to store the subscription
+  const subscriptionRef = useRef<any>(null);
 
-  function listAgencies() {
-    setIsLoading(true); // Set loading to true when fetching data
-    client.models.Agency.observeQuery().subscribe({
+  // Memoize the setupAgencySubscription function
+  const setupAgencySubscription = useCallback(() => {
+    setIsLoading(true);
+
+    // First, perform an initial fetch to get data quickly
+    client.models.Agency.list().then(({ data, errors }) => {
+      if (errors) {
+        console.error("Error fetching initial agencies:", errors);
+      } else if (data) {
+        setAgencies(data);
+        setIsLoading(false);
+      }
+    });
+
+    // Then set up a subscription for real-time updates
+    const subscription = client.models.Agency.observeQuery().subscribe({
       next: (data: { items: any }) => {
         setAgencies([...data.items]);
-        setIsLoading(false); // Set loading to false when data is loaded
+        setIsLoading(false);
       },
       error: (error) => {
-        console.error("Error fetching agencies:", error);
-        setIsLoading(false); // Also set loading to false on error
+        console.error("Error in agency subscription:", error);
+        setIsLoading(false);
+        setToastMessage("Failed to load agencies. Please try again.");
+        setToastSeverity(SeverityType.ERROR);
+        setShowToast(true);
       },
     });
-  }
 
-  React.useEffect(() => {
-    console.log("Agency page mounted, fetching agencies...");
-    listAgencies();
+    // Store the subscription in the ref
+    subscriptionRef.current = subscription;
+
+    // Return the subscription for cleanup
+    return subscription;
   }, []);
+
+  useEffect(() => {
+    // Set up the subscription
+    setupAgencySubscription();
+
+    // Clean up the subscription when component unmounts
+    return () => {
+      if (subscriptionRef.current) {
+        console.log("Cleaning up agency subscription");
+        subscriptionRef.current.unsubscribe();
+      }
+    };
+  }, [setupAgencySubscription]);
 
   const handleCreateAgency = async (formData: any) => {
     setIsLoading(true);
@@ -74,7 +104,7 @@ const AgencyPage = () => {
         return;
       }
 
-      await listAgencies();
+      // No need to manually refresh the list - subscription will update automatically
       setToastMessage("Agency created successfully!");
       setToastSeverity(SeverityType.SUCCESS);
       setShowToast(true);
@@ -88,10 +118,6 @@ const AgencyPage = () => {
     }
   };
 
-  const handleEdit = (agency: any) => {
-    console.log("Edit agency:", agency);
-  };
-
   return (
     <>
       <Authenticator className="auth-wrapper">
@@ -102,7 +128,11 @@ const AgencyPage = () => {
                 <Basic
                   item={toastMessage}
                   severity={toastSeverity}
-                  summary="Success!"
+                  summary={
+                    toastSeverity === SeverityType.SUCCESS
+                      ? "Success!"
+                      : "Error"
+                  }
                 />
               )}
               <div className="flex flex-col gap-4">
