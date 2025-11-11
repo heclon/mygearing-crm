@@ -2,13 +2,12 @@ import React, { useState } from "react";
 import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { InputText } from "primereact/inputtext";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import { SeverityType } from "@/components/Toast/Basic";
 import { FilterMatchMode } from "primereact/api";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
-const client = generateClient<Schema>();
+// TODO: Replace with Prisma/GraphQL mutations
+// import { supabase } from "@/lib/supabase/client";
 
 interface Todo {
   id: string;
@@ -45,32 +44,11 @@ export default function TodoDataTable({
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!todos) return;
 
-    let { newData, index } = e;
+    let { newData } = e;
 
     try {
-      const todoToUpdate = {
-        id: newData.id,
-        name: newData.name,
-        content: newData.content,
-        account: newData.account,
-        user: newData.user,
-      };
-
-      console.log("Updating todo:", todoToUpdate);
-
-      const { data: updatedTodo, errors } =
-        await client.models.Todo.update(todoToUpdate);
-
-      if (errors) {
-        console.error("Errors updating todo:", errors);
-        setToastMessage("Error updating Todo");
-        setToastSeverity(SeverityType.ERROR);
-        setShowToast(false); // Reset first
-        setTimeout(() => setShowToast(true), 0); // Then show
-        return;
-      }
-
-      console.log("Todo updated successfully:", updatedTodo);
+      // TODO: Replace with Prisma/GraphQL mutation
+      console.log("TODO: Implement updateTodo with Prisma/GraphQL", newData);
 
       // Reset toast state first
       setShowToast(false);

@@ -4,16 +4,14 @@ import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { FilterMatchMode } from "primereact/api";
 import { InputText } from "primereact/inputtext";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import { SeverityType } from "@/components/Toast/Basic";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
 import { InputNumber } from "primereact/inputnumber";
 import { Dropdown } from "primereact/dropdown";
-
-const client = generateClient<Schema>();
+// TODO: Replace with Prisma/GraphQL mutations
+// import { supabase } from "@/lib/supabase/client";
 
 interface Property {
   propertyId: string;
@@ -75,16 +73,8 @@ const PropertyDataTable: React.FC<PropertyDataTableProps> = ({
 
       console.log("Updating Property:", propertyToUpdate);
 
-      const { data: updatedProperty, errors } =
-        await client.models.Property.update(propertyToUpdate);
-
-      if (errors) {
-        console.error("Errors updating property:", errors);
-        showToast(SeverityType.ERROR, "Error", "Error updating Property");
-        return;
-      }
-
-      console.log("Property updated successfully:", updatedProperty);
+      // TODO: Replace with Prisma/GraphQL mutation
+      console.log("TODO: Implement updateProperty with Prisma/GraphQL", propertyToUpdate);
 
       showToast(
         SeverityType.SUCCESS,

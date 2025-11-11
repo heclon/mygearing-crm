@@ -1,0 +1,579 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  // Use Supabase connection string format:
+  // postgresql://postgres:[YOUR-PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres
+}
+
+// =====================================================
+// ENUMS
+// =====================================================
+
+enum AccountType {
+  INDIVIDUAL
+  COMPANY
+  TRUST
+  SMSF
+}
+
+enum UserRole {
+  ADMINISTRATORS
+  MANAGERS
+  AGENTS
+  CUSTOMERS
+}
+
+enum PropertyType {
+  HOUSE
+  APARTMENT
+  TOWNHOUSE
+  LAND
+  COMMERCIAL
+  INDUSTRIAL
+  RETAIL
+  OFFICE
+}
+
+enum ProjectStatus {
+  PLANNING
+  UNDER_CONSTRUCTION
+  COMPLETED
+}
+
+enum MembershipType {
+  INVESTOR
+  AGENCY
+  BUSINESS
+}
+
+// =====================================================
+// MODELS
+// =====================================================
+
+model Membership {
+  membershipId String            @id @default(uuid()) @map("membership_id")
+  name         MembershipType
+  priceAud     Decimal           @map("price_aud") @db.Decimal(10, 2)
+  credits      Int?
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  accounts Account[]
+
+  @@map("memberships")
+}
+
+model Account {
+  accountId        String        @id @default(uuid()) @map("account_id")
+  abn              String?       @db.VarChar(11)
+  name             String        @db.VarChar(255)
+  email            String        @db.VarChar(255)
+  phone            String?       @db.VarChar(50)
+  mobile           String?       @db.VarChar(50)
+  accountType      AccountType?  @map("account_type")
+  remainingCredits Int           @default(0) @map("remaining_credits")
+  membershipId     String?       @map("membership_id")
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  membership       Membership?   @relation(fields: [membershipId], references: [membershipId], onDelete: SetNull)
+  users             User[]
+  agencies          Agency[]
+  legalEntities     LegalEntity[]
+  customers         Customer[]
+  paymentHistory    PaymentHistory[]
+
+  @@index([membershipId], map: "idx_accounts_membership")
+  @@map("accounts")
+}
+
+model User {
+  userId        String    @id @map("user_id")
+  name          String    @db.VarChar(255)
+  lastName      String    @map("last_name") @db.VarChar(255)
+  email         String    @unique @db.VarChar(255)
+  mobile        String?   @db.VarChar(50)
+  profilePicture String?  @map("profile_picture") @db.Text
+  role          UserRole  @default(AGENTS)
+  accountId     String?   @map("account_id")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account Account? @relation(fields: [accountId], references: [accountId], onDelete: SetNull)
+  todos   Todo[]
+
+  @@index([accountId], map: "idx_users_account")
+  @@index([email], map: "idx_users_email")
+  @@index([role], map: "idx_users_role")
+  @@map("users")
+}
+
+model Agency {
+  agencyId      String      @id @default(uuid()) @map("agency_id")
+  accountId     String      @map("account_id")
+  name          String      @db.VarChar(255)
+  accountType   AccountType? @map("account_type")
+  email         String      @db.VarChar(255)
+  abn           String      @db.VarChar(11)
+  phone         String      @db.VarChar(50)
+  logo          String?     @db.Text
+  address       String?     @db.Text
+  isBranch      Boolean     @default(false) @map("is_branch")
+  parentAgencyId String?    @map("parent_agency_id")
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account       Account     @relation(fields: [accountId], references: [accountId], onDelete: Cascade)
+  parentAgency  Agency?     @relation("AgencyHierarchy", fields: [parentAgencyId], references: [agencyId], onDelete: SetNull)
+  childAgencies Agency[]     @relation("AgencyHierarchy")
+  agents        Agent[]
+
+  @@index([accountId], map: "idx_agencies_account")
+  @@index([parentAgencyId], map: "idx_agencies_parent")
+  @@map("agencies")
+}
+
+model Agent {
+  agentId   String    @id @default(uuid()) @map("agent_id")
+  fullName  String    @map("full_name") @db.VarChar(255)
+  phone     String?   @db.VarChar(50)
+  mobile    String?   @db.VarChar(50)
+  email     String    @db.VarChar(255)
+  photo     String?   @db.Text
+  agencyId  String?   @map("agency_id")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  agency        Agency?         @relation(fields: [agencyId], references: [agencyId], onDelete: SetNull)
+  assignments   Assignment[]
+  sales         Sale[]
+  leads         Lead[]
+
+  @@index([agencyId], map: "idx_agents_agency")
+  @@index([email], map: "idx_agents_email")
+  @@map("agents")
+}
+
+model Developer {
+  developerId String    @id @default(uuid()) @map("developer_id")
+  accountId   String?   @map("account_id")
+  name        String?   @db.VarChar(255)
+  phone       String?   @db.VarChar(50)
+  email       String?   @db.VarChar(255)
+  website     String?   @db.Text
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  projects Project[]
+
+  @@index([accountId], map: "idx_developers_account")
+  @@map("developers")
+}
+
+model Project {
+  projectId  String        @id @default(uuid()) @map("project_id")
+  name       String        @db.VarChar(255)
+  address    String        @db.Text
+  units      Int?
+  status     ProjectStatus?
+  developerId String?       @map("developer_id")
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  developer   Developer?    @relation(fields: [developerId], references: [developerId], onDelete: SetNull)
+  properties  Property[]
+  assignments Assignment[]
+
+  @@index([developerId], map: "idx_projects_developer")
+  @@index([status], map: "idx_projects_status")
+  @@map("projects")
+}
+
+model Property {
+  propertyId      String    @id @default(uuid()) @map("property_id")
+  streetNumber    String?   @map("street_number") @db.VarChar(50)
+  streetName      String?   @map("street_name") @db.VarChar(255)
+  suburb          String?   @db.VarChar(255)
+  state           String?   @db.VarChar(50)
+  postcode        String?   @db.VarChar(10)
+  country         String?   @db.VarChar(100)
+  bedrooms        Int?
+  bathrooms       Int?
+  carSpaces       Int?      @map("car_spaces")
+  landSize        Decimal?  @map("land_size") @db.Decimal(10, 2)
+  floorArea       Decimal?  @map("floor_area") @db.Decimal(10, 2)
+  propertyType    PropertyType? @map("property_type")
+  projectId       String?   @map("project_id")
+  lotNumber       String?   @map("lot_number") @db.VarChar(50)
+  isCommercial    Boolean   @default(false) @map("is_commercial")
+  commercialType  String?   @map("commercial_type") @db.VarChar(100)
+  commercialArea Decimal?  @map("commercial_area") @db.Decimal(10, 2)
+  zoning          String?   @db.VarChar(100)
+  tenancy         String?   @db.VarChar(255)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project           Project?            @relation(fields: [projectId], references: [projectId], onDelete: SetNull)
+  sales             Sale[]
+  investmentPlans  InvestmentPlan[]
+  propertyLoans     PropertyLoan[]
+  propertyReports  PropertyReport[]
+  rentalIncomes     RentalIncome[]
+  rentalExpenses    RentalExpense[]
+  totalMonthlyPayments TotalMonthlyPayment[]
+  upfrontCosts      UpfrontCost[]
+
+  @@index([projectId], map: "idx_properties_project")
+  @@index([propertyType], map: "idx_properties_type")
+  @@index([suburb], map: "idx_properties_suburb")
+  @@map("properties")
+}
+
+model Assignment {
+  assignmentId String    @id @default(uuid()) @map("assignment_id")
+  projectId    String    @map("project_id")
+  agentId      String    @map("agent_id")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project Project @relation(fields: [projectId], references: [projectId], onDelete: Cascade)
+  agent   Agent   @relation(fields: [agentId], references: [agentId], onDelete: Cascade)
+
+  @@index([projectId], map: "idx_assignments_project")
+  @@index([agentId], map: "idx_assignments_agent")
+  @@map("assignments")
+}
+
+model Sale {
+  saleId      String    @id @default(uuid()) @map("sale_id")
+  notes       String?   @db.Text
+  soldOnDate  DateTime? @map("sold_on_date") @db.Date
+  saleValue   Decimal?  @map("sale_value") @db.Decimal(15, 2)
+  agentId     String?   @map("agent_id")
+  propertyId  String?   @map("property_id")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  agent    Agent?    @relation(fields: [agentId], references: [agentId], onDelete: SetNull)
+  property Property? @relation(fields: [propertyId], references: [propertyId], onDelete: SetNull)
+
+  @@index([agentId], map: "idx_sales_agent")
+  @@index([propertyId], map: "idx_sales_property")
+  @@index([soldOnDate], map: "idx_sales_date")
+  @@map("sales")
+}
+
+model Lead {
+  leadId      String    @id @default(uuid()) @map("lead_id")
+  notes       String?   @db.Text
+  agentId     String?   @map("agent_id")
+  createdDate DateTime? @map("created_date") @db.Date
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  agent Agent? @relation(fields: [agentId], references: [agentId], onDelete: SetNull)
+
+  @@index([agentId], map: "idx_leads_agent")
+  @@index([createdDate], map: "idx_leads_date")
+  @@map("leads")
+}
+
+model LegalEntity {
+  legalEntityId String    @id @default(uuid()) @map("legal_entity_id")
+  name          String?   @db.VarChar(255)
+  abn           String?   @db.VarChar(11)
+  accountId     String    @map("account_id")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account       Account       @relation(fields: [accountId], references: [accountId], onDelete: Cascade)
+  customers     Customer[]
+  investmentPlans InvestmentPlan[]
+
+  @@index([accountId], map: "idx_legal_entities_account")
+  @@map("legal_entities")
+}
+
+model Customer {
+  customerId    String    @id @default(uuid()) @map("customer_id")
+  accountId     String    @map("account_id")
+  fullName      String    @map("full_name") @db.VarChar(255)
+  abn           String?   @db.VarChar(11)
+  phone         String?   @db.VarChar(50)
+  mobile        String    @db.VarChar(50)
+  email         String    @db.VarChar(255)
+  legalEntityId String?   @map("legal_entity_id")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account         Account          @relation(fields: [accountId], references: [accountId], onDelete: Cascade)
+  legalEntity     LegalEntity?     @relation(fields: [legalEntityId], references: [legalEntityId], onDelete: SetNull)
+  investmentPlans InvestmentPlan[]
+
+  @@index([accountId], map: "idx_customers_account")
+  @@index([legalEntityId], map: "idx_customers_legal_entity")
+  @@index([email], map: "idx_customers_email")
+  @@map("customers")
+}
+
+model InvestmentPlan {
+  investmentPlanId String    @id @default(uuid()) @map("investment_plan_id")
+  customerId       String    @map("customer_id")
+  legalEntityId    String?   @map("legal_entity_id")
+  notes            String?   @db.Text
+  propertyId       String?   @map("property_id")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  customer      Customer      @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
+  legalEntity   LegalEntity?  @relation(fields: [legalEntityId], references: [legalEntityId], onDelete: SetNull)
+  property      Property?     @relation(fields: [propertyId], references: [propertyId], onDelete: SetNull)
+  assets        Asset[]
+  comments      Comment[]
+  sops          Sop[]
+
+  @@index([customerId], map: "idx_investment_plans_customer")
+  @@index([legalEntityId], map: "idx_investment_plans_legal_entity")
+  @@index([propertyId], map: "idx_investment_plans_property")
+  @@map("investment_plans")
+}
+
+model Asset {
+  assetId          String    @id @default(uuid()) @map("asset_id")
+  type             String?   @db.VarChar(100)
+  description      String?   @db.Text
+  value            Decimal?  @db.Decimal(15, 2)
+  investmentPlanId String    @map("investment_plan_id")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  investmentPlan InvestmentPlan @relation(fields: [investmentPlanId], references: [investmentPlanId], onDelete: Cascade)
+
+  @@index([investmentPlanId], map: "idx_assets_investment_plan")
+  @@map("assets")
+}
+
+model Comment {
+  commentId        String    @id @default(uuid()) @map("comment_id")
+  post             String?   @db.Text
+  content          String?   @db.Text
+  investmentPlanId String    @map("investment_plan_id")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  investmentPlan InvestmentPlan @relation(fields: [investmentPlanId], references: [investmentPlanId], onDelete: Cascade)
+
+  @@index([investmentPlanId], map: "idx_comments_investment_plan")
+  @@map("comments")
+}
+
+model Sop {
+  sopId            String    @id @default(uuid()) @map("sop_id")
+  name             String?   @db.VarChar(255)
+  abn              String?   @db.VarChar(11)
+  status           String?   @db.VarChar(50)
+  investmentPlanId String    @map("investment_plan_id")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  investmentPlan InvestmentPlan @relation(fields: [investmentPlanId], references: [investmentPlanId], onDelete: Cascade)
+
+  @@index([investmentPlanId], map: "idx_sops_investment_plan")
+  @@map("sops")
+}
+
+model Lender {
+  lenderId  String    @id @default(uuid()) @map("lender_id")
+  account   String?   @db.VarChar(255)
+  name      String    @db.VarChar(255)
+  abn       String?   @db.VarChar(11)
+  email     String    @db.VarChar(255)
+  phone     String?   @db.VarChar(50)
+  address   String?   @db.Text
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  loans Loan[]
+
+  @@index([email], map: "idx_lenders_email")
+  @@map("lenders")
+}
+
+model Loan {
+  loanId      String    @id @default(uuid()) @map("loan_id")
+  name        String?   @db.VarChar(255)
+  amount      Decimal?  @db.Decimal(15, 2)
+  interestRate Decimal? @map("interest_rate") @db.Decimal(5, 2)
+  loanType    String?   @map("loan_type") @db.VarChar(100)
+  lenderId    String?   @map("lender_id")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  lender          Lender?           @relation(fields: [lenderId], references: [lenderId], onDelete: SetNull)
+  propertyLoans   PropertyLoan[]
+  loanRepayments  LoanRepayment[]
+
+  @@index([lenderId], map: "idx_loans_lender")
+  @@map("loans")
+}
+
+model PropertyLoan {
+  propertyLoanId String    @id @default(uuid()) @map("property_loan_id")
+  propertyId      String    @map("property_id")
+  loanId          String    @map("loan_id")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  property Property @relation(fields: [propertyId], references: [propertyId], onDelete: Cascade)
+  loan     Loan     @relation(fields: [loanId], references: [loanId], onDelete: Cascade)
+
+  @@unique([propertyId, loanId])
+  @@index([propertyId], map: "idx_property_loans_property")
+  @@index([loanId], map: "idx_property_loans_loan")
+  @@map("property_loans")
+}
+
+model LoanRepayment {
+  loanRepaymentId String    @id @default(uuid()) @map("loan_repayment_id")
+  amount          Decimal?  @db.Decimal(15, 2)
+  date            DateTime? @db.Date
+  loanId          String    @map("loan_id")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  loan Loan @relation(fields: [loanId], references: [loanId], onDelete: Cascade)
+
+  @@index([loanId], map: "idx_loan_repayments_loan")
+  @@index([date], map: "idx_loan_repayments_date")
+  @@map("loan_repayments")
+}
+
+model Brokerage {
+  brokerageId String    @id @default(uuid()) @map("brokerage_id")
+  name        String?   @db.VarChar(255)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  brokers Broker[]
+
+  @@map("brokerages")
+}
+
+model Broker {
+  brokerId    String    @id @default(uuid()) @map("broker_id")
+  name        String?   @db.VarChar(255)
+  brokerageId String?   @map("brokerage_id")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  brokerage Brokerage? @relation(fields: [brokerageId], references: [brokerageId], onDelete: SetNull)
+
+  @@index([brokerageId], map: "idx_brokers_brokerage")
+  @@map("brokers")
+}
+
+model PropertyReport {
+  propertyReportId String    @id @default(uuid()) @map("property_report_id")
+  propertyId      String    @map("property_id")
+  reportData      Json?     @map("report_data") @db.JsonB
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  property Property @relation(fields: [propertyId], references: [propertyId], onDelete: Cascade)
+
+  @@index([propertyId], map: "idx_property_reports_property")
+  @@map("property_reports")
+}
+
+model RentalIncome {
+  rentalIncomeId String    @id @default(uuid()) @map("rental_income_id")
+  amount         Decimal?  @db.Decimal(15, 2)
+  frequency      String?   @db.VarChar(50)
+  propertyId     String    @map("property_id")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  property Property @relation(fields: [propertyId], references: [propertyId], onDelete: Cascade)
+
+  @@index([propertyId], map: "idx_rental_incomes_property")
+  @@map("rental_incomes")
+}
+
+model RentalExpense {
+  rentalExpenseId String    @id @default(uuid()) @map("rental_expense_id")
+  amount         Decimal?  @db.Decimal(15, 2)
+  description    String?   @db.Text
+  propertyId     String    @map("property_id")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  property Property @relation(fields: [propertyId], references: [propertyId], onDelete: Cascade)
+
+  @@index([propertyId], map: "idx_rental_expenses_property")
+  @@map("rental_expenses")
+}
+
+model TotalMonthlyPayment {
+  totalMonthlyPaymentId String    @id @default(uuid()) @map("total_monthly_payment_id")
+  amount                Decimal?  @db.Decimal(15, 2)
+  propertyId            String    @map("property_id")
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  property Property @relation(fields: [propertyId], references: [propertyId], onDelete: Cascade)
+
+  @@index([propertyId], map: "idx_total_monthly_payments_property")
+  @@map("total_monthly_payments")
+}
+
+model UpfrontCost {
+  upfrontCostId String    @id @default(uuid()) @map("upfront_cost_id")
+  amount        Decimal?  @db.Decimal(15, 2)
+  description   String?   @db.Text
+  propertyId    String    @map("property_id")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  property Property @relation(fields: [propertyId], references: [propertyId], onDelete: Cascade)
+
+  @@index([propertyId], map: "idx_upfront_costs_property")
+  @@map("upfront_costs")
+}
+
+model PaymentHistory {
+  paymentHistoryId String    @id @default(uuid()) @map("payment_history_id")
+  date             DateTime  @db.Date
+  amount           Decimal   @db.Decimal(15, 2)
+  paid             Boolean   @default(false)
+  accountId        String    @map("account_id")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account Account @relation(fields: [accountId], references: [accountId], onDelete: Cascade)
+
+  @@index([accountId], map: "idx_payment_history_account")
+  @@index([date], map: "idx_payment_history_date")
+  @@map("payment_history")
+}
+
+model Todo {
+  todoId    String    @id @default(uuid()) @map("todo_id")
+  name      String?   @db.VarChar(255)
+  content   String?   @db.Text
+  account   String?   @db.VarChar(255)
+  userId    String?   @map("user_id")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User? @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId], map: "idx_todos_user")
+  @@map("todos")
+}

@@ -1,12 +1,7 @@
 "use client";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import ProjectCreateForm from "./ProjectCreateForm";
-import { Amplify } from "aws-amplify";
-import { Authenticator } from "@aws-amplify/ui-react";
-import outputs from "../../../amplify_outputs.json";
 import { v4 as uuidv4 } from "uuid";
 import ProjectDataTable from "./ProjectDataTable";
 import { PrimeReactProvider } from "primereact/api";
@@ -14,12 +9,12 @@ import Tailwind from "primereact/passthrough/tailwind";
 import { Toast } from "primereact/toast";
 import { SeverityType } from "@/components/Toast/Basic";
 import Loader from "@/components/common/Loader";
-
-Amplify.configure(outputs);
-
-const client = generateClient<Schema>();
+import { useAuth } from "@/hooks/useSupabaseAuth";
+// TODO: Replace with Prisma/GraphQL queries
+// import { supabase } from "@/lib/supabase/client";
 
 const ProjectPage = () => {
+  const { user, signOut } = useAuth();
   const [projects, setProjects] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const toastRef = useRef<Toast>(null);
@@ -49,23 +44,9 @@ const ProjectPage = () => {
     }
 
     setIsLoading(true);
-    const newSubscription = client.models.Project.observeQuery().subscribe({
-      next: (data: { items: any }) => {
-        setProjects([...data.items]);
-        setIsLoading(false);
-      },
-      error: (error) => {
-        console.error("Error fetching projects:", error);
-        setIsLoading(false);
-        showToast(
-          SeverityType.ERROR,
-          "Error",
-          "Failed to load projects. Please try again.",
-        );
-      },
-    });
-
-    setSubscription(newSubscription);
+    // TODO: Replace with Prisma/GraphQL query
+    console.log("TODO: Implement listProjects with Prisma/GraphQL");
+    setIsLoading(false);
   }, [subscription, showToast]);
 
   useEffect(() => {
@@ -83,28 +64,14 @@ const ProjectPage = () => {
     console.log("Creating Project with data:", formData);
     setIsLoading(true);
     try {
-      const result = await client.models.Project.create({
+      // TODO: Replace with Prisma/GraphQL mutation
+      console.log("TODO: Implement createProject with Prisma/GraphQL", {
         projectId: uuidv4(),
         name: formData.name,
         address: formData.address,
         units: formData.units,
         developerId: formData.developerId || "123",
-        // assignments: [],
-        // properties: [],
       });
-
-      console.log("Project creation result:", result);
-
-      if (result.errors) {
-        console.error("API Errors:", result.errors);
-        const errorMessage = result.errors.map((e) => e.message).join(", ");
-        showToast(
-          SeverityType.ERROR,
-          "Error",
-          `Error creating Project: ${errorMessage}`,
-        );
-        return;
-      }
 
       showToast(
         SeverityType.SUCCESS,
@@ -126,35 +93,29 @@ const ProjectPage = () => {
   };
 
   return (
-    <>
-      <Authenticator>
-        {({ signOut, user }) => (
-          <DefaultLayout user={user} signOut={signOut}>
-            <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
-              <Toast ref={toastRef} />
+    <DefaultLayout user={user} signOut={signOut}>
+      <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
+        <Toast ref={toastRef} />
 
-              <div className="flex flex-col gap-4">
-                <ProjectCreateForm
-                  onSubmit={handleCreateProject}
-                  isLoading={isLoading}
-                />
-                {isLoading ? (
-                  <div className="rounded-sm border border-stroke bg-white p-10 shadow-default dark:border-strokedark dark:bg-boxdark">
-                    <Loader />
-                  </div>
-                ) : (
-                  <ProjectDataTable
-                    projects={projects}
-                    loading={isLoading}
-                    showToast={showToast}
-                  />
-                )}
-              </div>
-            </PrimeReactProvider>
-          </DefaultLayout>
-        )}
-      </Authenticator>
-    </>
+        <div className="flex flex-col gap-4">
+          <ProjectCreateForm
+            onSubmit={handleCreateProject}
+            isLoading={isLoading}
+          />
+          {isLoading ? (
+            <div className="rounded-sm border border-stroke bg-white p-10 shadow-default dark:border-strokedark dark:bg-boxdark">
+              <Loader />
+            </div>
+          ) : (
+            <ProjectDataTable
+              projects={projects}
+              loading={isLoading}
+              showToast={showToast}
+            />
+          )}
+        </div>
+      </PrimeReactProvider>
+    </DefaultLayout>
   );
 };
 

@@ -5,13 +5,13 @@ import DropdownNotification from "./DropdownNotification";
 import DropdownUser from "./DropdownUser";
 import Image from "next/image";
 import { SignOut } from "../Layouts/DefaultLayout";
-import { AuthUser } from "aws-amplify/auth";
+import { User } from '@supabase/supabase-js';
 
 const Header = (props: {
   sidebarOpen: string | boolean | undefined;
   setSidebarOpen: (arg0: boolean) => void;
   signOut?: SignOut;
-  user?: AuthUser;
+  user?: User | null;
 }) => {
   const { signOut, user } = props;
   return (

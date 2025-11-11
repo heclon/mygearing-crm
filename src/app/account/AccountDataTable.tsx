@@ -5,15 +5,13 @@ import { Column, ColumnEditorOptions } from "primereact/column";
 import { FilterMatchMode } from "primereact/api";
 import { InputText } from "primereact/inputtext";
 import { InputNumber } from "primereact/inputnumber";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import { SeverityType } from "@/components/Toast/Basic";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
 import { Dropdown } from "primereact/dropdown";
-
-const client = generateClient<Schema>();
+// TODO: Replace with Prisma/GraphQL mutations
+// import { supabase } from "@/lib/supabase/client";
 
 interface Account {
   accountId: string;
@@ -65,18 +63,10 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
     const fetchMemberships = async () => {
       setLoadingMemberships(true);
       try {
-        const { data, errors } = await client.models.Membership.list();
-        if (errors) {
-          console.error("Error fetching memberships:", errors);
-          return;
-        }
-
-        const formattedMemberships = data.map((membership) => ({
-          value: membership.membershipId,
-          label: `${membership.name} ($${membership.priceAUD})`,
-        }));
-
-        setMemberships(formattedMemberships);
+        // TODO: Replace with Prisma/GraphQL query
+        console.log("TODO: Implement listMemberships with Prisma/GraphQL");
+        // Placeholder - will be replaced with actual query
+        setMemberships([]);
       } catch (error) {
         console.error("Error fetching memberships:", error);
       } finally {
@@ -107,20 +97,8 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
 
       console.log("Updating Account:", accountToUpdate);
 
-      const { data: updatedAccount, errors } =
-        await client.models.Account.update(accountToUpdate);
-
-      if (errors) {
-        console.error("Error in onRowEditComplete:", errors);
-        showToast(
-          SeverityType.ERROR,
-          "Error",
-          "Failed to update account information.",
-        );
-        return;
-      }
-
-      console.log("Account updated successfully:", updatedAccount);
+      // TODO: Replace with Prisma/GraphQL mutation
+      console.log("TODO: Implement updateAccount with Prisma/GraphQL", accountToUpdate);
 
       showToast(
         SeverityType.SUCCESS,

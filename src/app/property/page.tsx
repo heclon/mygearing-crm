@@ -1,24 +1,19 @@
 "use client";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import PropertyCreateForm from "./PropertyCreateForm";
-import { Amplify } from "aws-amplify";
-import { Authenticator } from "@aws-amplify/ui-react";
-import outputs from "../../../amplify_outputs.json";
 import { v4 as uuidv4 } from "uuid";
 import PropertyDataTable from "./PropertyDataTable";
 import { PrimeReactProvider } from "primereact/api";
 import Tailwind from "primereact/passthrough/tailwind";
 import Basic, { SeverityType } from "@/components/Toast/Basic";
 import { Toast } from "primereact/toast";
-
-Amplify.configure(outputs);
-
-const client = generateClient<Schema>();
+import { useAuth } from "@/hooks/useSupabaseAuth";
+// TODO: Replace with Prisma/GraphQL queries
+// import { supabase } from "@/lib/supabase/client";
 
 const PropertyPage = () => {
+  const { user, signOut } = useAuth();
   const [properties, setProperties] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const toastRef = useRef<Toast>(null);
@@ -49,38 +44,9 @@ const PropertyPage = () => {
   const setupPropertySubscription = useCallback(() => {
     setIsLoading(true);
 
-    // First, perform an initial fetch to get data quickly
-    client.models.Property.list().then(({ data, errors }) => {
-      if (errors) {
-        console.error("Error fetching initial properties:", errors);
-      } else if (data) {
-        setProperties(data);
-        setIsLoading(false);
-      }
-    });
-
-    // Then set up a subscription for real-time updates
-    const subscription = client.models.Property.observeQuery().subscribe({
-      next: (data: { items: any }) => {
-        setProperties([...data.items]);
-        setIsLoading(false);
-      },
-      error: (error) => {
-        console.error("Error in property subscription:", error);
-        setIsLoading(false);
-        showToast(
-          SeverityType.ERROR,
-          "Error",
-          "Failed to load properties. Please try again.",
-        );
-      },
-    });
-
-    // Store the subscription in the ref
-    subscriptionRef.current = subscription;
-
-    // Return the subscription for cleanup
-    return subscription;
+    // TODO: Replace with Prisma/GraphQL query
+    console.log("TODO: Implement listProperties with Prisma/GraphQL");
+    setIsLoading(false);
   }, [showToast]);
 
   useEffect(() => {
@@ -100,7 +66,8 @@ const PropertyPage = () => {
   const handleCreateProperty = async (formData: any) => {
     setIsLoading(true);
     try {
-      const result = await client.models.Property.create({
+      // TODO: Replace with Prisma/GraphQL mutation
+      console.log("TODO: Implement createProperty with Prisma/GraphQL", {
         propertyId: uuidv4(),
         type: formData.type || "House",
         address: formData.address,
@@ -115,12 +82,6 @@ const PropertyPage = () => {
         sizeSquareMeters: formData.sizeSquareMeters || 0,
         projectId: formData.projectId,
       });
-
-      if (result.errors) {
-        console.error("Errors:", result.errors);
-        showToast(SeverityType.ERROR, "Error", "Error creating Property");
-        return;
-      }
 
       // No need to manually refresh - subscription will update automatically
       showToast(
@@ -137,29 +98,23 @@ const PropertyPage = () => {
   };
 
   return (
-    <>
-      <Authenticator>
-        {({ signOut, user }) => (
-          <DefaultLayout user={user} signOut={signOut}>
-            <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
-              <Toast ref={toastRef} />
+    <DefaultLayout user={user} signOut={signOut}>
+      <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
+        <Toast ref={toastRef} />
 
-              <div className="flex flex-col gap-4">
-                <PropertyCreateForm
-                  onSubmit={handleCreateProperty}
-                  isLoading={isLoading}
-                />
-                <PropertyDataTable
-                  properties={properties}
-                  loading={isLoading}
-                  showToast={showToast}
-                />
-              </div>
-            </PrimeReactProvider>
-          </DefaultLayout>
-        )}
-      </Authenticator>
-    </>
+        <div className="flex flex-col gap-4">
+          <PropertyCreateForm
+            onSubmit={handleCreateProperty}
+            isLoading={isLoading}
+          />
+          <PropertyDataTable
+            properties={properties}
+            loading={isLoading}
+            showToast={showToast}
+          />
+        </div>
+      </PrimeReactProvider>
+    </DefaultLayout>
   );
 };
 

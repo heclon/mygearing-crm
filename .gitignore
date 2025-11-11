@@ -43,3 +43,4 @@ amplifyconfiguration*
 
 # supabase
 .supabase
+/src/generated/prisma

@@ -1,11 +1,10 @@
 "use client";
-import React, { useState, ReactNode } from "react";
+import React, { useState } from "react";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
-import { AuthUser } from 'aws-amplify/auth';
-import { UseAuthenticator } from '@aws-amplify/ui-react-core';
+import { User } from '@supabase/supabase-js';
 
-export type SignOut = UseAuthenticator['signOut'];
+export type SignOut = () => Promise<void>;
 
 export default function DefaultLayout({
   children,
@@ -13,8 +12,8 @@ export default function DefaultLayout({
   signOut
 }: {
   children: React.ReactNode;
-  user?: AuthUser,
-  signOut?: SignOut,
+  user?: User | null;
+  signOut?: SignOut;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   return (

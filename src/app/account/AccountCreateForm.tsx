@@ -6,8 +6,8 @@ import Loader from "@/components/common/Loader";
 import { InputText } from "primereact/inputtext";
 import { Dropdown } from "primereact/dropdown";
 import { InputNumber } from "primereact/inputnumber";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
+// TODO: Replace with Prisma/GraphQL queries
+// import { prisma } from "@/lib/prisma/client";
 
 export interface AccountCreateFormInputValues {
   accountId?: string;
@@ -56,8 +56,6 @@ const validationSchema = Yup.object().shape({
   membershipId: Yup.string().required("Membership is required"),
 });
 
-const client = generateClient<Schema>();
-
 const AccountCreateForm: React.FC<AccountCreateFormProps> = ({
   onSubmit,
   isLoading = false,
@@ -70,17 +68,10 @@ const AccountCreateForm: React.FC<AccountCreateFormProps> = ({
     const fetchMemberships = async () => {
       setLoadingMemberships(true);
       try {
-        const { data, errors } = await client.models.Membership.list();
-        if (errors) {
-          console.error("Error fetching memberships:", errors);
-          return;
-        }
-
-        const formattedMemberships = data.map((membership) => ({
-          value: membership.membershipId,
-          label: `${membership.name} ($${membership.priceAUD})`,
-        }));
-        setMemberships(formattedMemberships);
+        // TODO: Replace with Prisma/GraphQL query
+        console.log("TODO: Implement listMemberships with Prisma/GraphQL");
+        // Placeholder - will be replaced with actual query
+        setMemberships([]);
       } catch (error) {
         console.error("Error fetching memberships:", error);
       } finally {

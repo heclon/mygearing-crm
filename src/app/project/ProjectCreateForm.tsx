@@ -6,8 +6,8 @@ import Loader from "@/components/common/Loader";
 import { InputText } from "primereact/inputtext";
 import { InputNumber } from "primereact/inputnumber";
 import { Dropdown } from "primereact/dropdown";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
+// TODO: Replace with Prisma/GraphQL queries
+// import { prisma } from "@/lib/prisma/client";
 
 export interface ProjectCreateFormInputValues {
   projectId?: string;
@@ -39,8 +39,6 @@ const validationSchema = Yup.object().shape({
   units: Yup.number().min(1, "Units must be at least 1"),
 });
 
-const client = generateClient<Schema>();
-
 const ProjectCreateForm: React.FC<ProjectCreateFormProps> = ({
   onSubmit,
   isLoading = false,
@@ -53,17 +51,10 @@ const ProjectCreateForm: React.FC<ProjectCreateFormProps> = ({
     const fetchDevelopers = async () => {
       setLoadingDevelopers(true);
       try {
-        const { data, errors } = await client.models.Developer.list();
-        if (errors) {
-          console.error("Error fetching developers:", errors);
-          return;
-        }
-
-        const formattedDevelopers = data.map((dev) => ({
-          value: dev.developerId,
-          label: dev.name || "Unknown Developer",
-        }));
-        setDevelopers(formattedDevelopers);
+        // TODO: Replace with Prisma/GraphQL query
+        console.log("TODO: Implement listDevelopers with Prisma/GraphQL");
+        // Placeholder - will be replaced with actual query
+        setDevelopers([]);
       } catch (error) {
         console.error("Error fetching developers:", error);
       } finally {

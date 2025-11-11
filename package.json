@@ -1,22 +1,34 @@
 {
-  "name": "aws-amplify-gen2",
+  "name": "mygearing",
   "version": "0.1.0",
   "private": true,
+  "description": "Property Investment Management Platform - Tax Gearing Calculation SaaS",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:staging": "bash scripts/migrate.sh && next build",
     "start": "next start",
     "lint": "next lint",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "postinstall": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:pull": "prisma db pull",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:migrate:status": "prisma migrate status",
+    "db:studio": "prisma studio"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.45.0",
     "@supabase/ssr": "^0.5.0",
+    "@supabase/supabase-js": "^2.45.0",
     "apexcharts": "^4.4.0",
     "flatpickr": "^4.6.13",
     "formik": "^2.4.6",
+    "graphql": "^16.12.0",
+    "graphql-request": "^7.3.1",
     "hugeicons-react": "^0.3.0",
     "jsvectormap": "^1.6.0",
     "next": "^14.2.4",
@@ -31,6 +43,7 @@
     "@babel/preset-env": "^7.26.9",
     "@babel/preset-react": "^7.26.3",
     "@babel/preset-typescript": "^7.27.0",
+    "@prisma/client": "^6.19.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
     "@types/jest": "^29.5.14",
@@ -45,6 +58,7 @@
     "postcss": "^8",
     "prettier": "^3.2.5",
     "prettier-plugin-tailwindcss": "^0.5.11",
+    "prisma": "^6.19.0",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
   }

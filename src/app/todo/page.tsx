@@ -1,31 +1,28 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import TodoCreateForm from "./TodoCreateForm";
-import { Amplify } from "aws-amplify";
-import { Authenticator } from "@aws-amplify/ui-react";
-import outputs from "../../../amplify_outputs.json";
 import { PrimeReactProvider } from "primereact/api";
 import Tailwind from "primereact/passthrough/tailwind";
 import TodoDataTable from "./TodoDataTable";
 import Basic, { SeverityType } from "@/components/Toast/Basic";
-Amplify.configure(outputs);
-
-const client = generateClient<Schema>();
+import { useAuth } from "@/hooks/useSupabaseAuth";
+// TODO: Replace with Prisma/GraphQL queries
+// import { supabase } from "@/lib/supabase/client";
 
 const TodoPage = () => {
+  const { user, signOut } = useAuth();
   const [todos, setTodos] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("Todo created successfully");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
+
+  // TODO: Replace with Prisma/GraphQL query
   function listTodos() {
-    client.models.Todo.observeQuery().subscribe({
-      next: (data: { items: any }) => setTodos([...data.items]),
-    });
+    // Placeholder - will be replaced with Prisma/GraphQL
+    console.log("TODO: Implement listTodos with Prisma/GraphQL");
   }
 
   React.useEffect(() => {
@@ -41,54 +38,43 @@ const TodoPage = () => {
   }) => {
     setIsLoading(true);
     try {
-      const result = await client.models.Todo.create(formData);
-
-      if (result.errors) {
-        console.error("Errors:", result.errors);
-        setToastMessage("Error creating Todo");
-        setShowToast(true);
-        return;
-      }
-
+      // TODO: Replace with Prisma/GraphQL mutation
+      console.log("TODO: Implement createTodo with Prisma/GraphQL", formData);
+      
       await listTodos();
       setToastMessage("Todo created successfully!");
+      setToastSeverity(SeverityType.SUCCESS);
       setShowToast(true);
     } catch (error) {
       console.error("Error creating Todo: ", error);
       setToastMessage("Error creating Todo");
+      setToastSeverity(SeverityType.ERROR);
       setShowToast(true);
     } finally {
       setIsLoading(false);
     }
   };
 
-  // ... existing code ...
   return (
-    <>
-      <Authenticator className="auth-wrapper">
-        {({ signOut, user }) => (
-          <DefaultLayout user={user} signOut={signOut}>
-            <TodoCreateForm onSubmit={handleCreateTodo} />
+    <DefaultLayout user={user} signOut={signOut}>
+      <TodoCreateForm onSubmit={handleCreateTodo} />
 
-            <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
-              {showToast && (
-                <Basic
-                  item={toastMessage}
-                  severity={toastSeverity}
-                  summary="Success!"
-                />
-              )}
-              <TodoDataTable
-                setToastMessage={setToastMessage}
-                setToastSeverity={setToastSeverity}
-                setShowToast={setShowToast}
-                todos={todos} // Add this prop
-              />
-            </PrimeReactProvider>
-          </DefaultLayout>
+      <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
+        {showToast && (
+          <Basic
+            item={toastMessage}
+            severity={toastSeverity}
+            summary="Success!"
+          />
         )}
-      </Authenticator>
-    </>
+        <TodoDataTable
+          setToastMessage={setToastMessage}
+          setToastSeverity={setToastSeverity}
+          setShowToast={setShowToast}
+          todos={todos}
+        />
+      </PrimeReactProvider>
+    </DefaultLayout>
   );
 };
 

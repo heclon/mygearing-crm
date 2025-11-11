@@ -4,15 +4,13 @@ import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { FilterMatchMode } from "primereact/api";
 import { InputText } from "primereact/inputtext";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import { SeverityType } from "@/components/Toast/Basic";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
 import { Checkbox } from "primereact/checkbox";
-
-const client = generateClient<Schema>();
+// TODO: Replace with Prisma/GraphQL mutations
+// import { supabase } from "@/lib/supabase/client";
 interface Agency {
   agencyId: string;
   name: string;
@@ -104,19 +102,8 @@ const AgencyDataTable: React.FC<AgencyDataTableProps> = ({
 
       console.log("Updating Agency:", agencyToUpdate);
 
-      const { data: updatedAgency, errors } =
-        await client.models.Agency.update(agencyToUpdate);
-
-      if (errors) {
-        console.error("Errors updating customer:", errors);
-        setToastMessage("Error updating Customer");
-        setToastSeverity(SeverityType.ERROR);
-        setShowToast(false); // Reset first
-        setTimeout(() => setShowToast(true), 0); // Then show
-        return;
-      }
-
-      console.log("Agency updated successfully:", updatedAgency);
+      // TODO: Replace with Prisma/GraphQL mutation
+      console.log("TODO: Implement updateAgency with Prisma/GraphQL", agencyToUpdate);
 
       // Reset toast state first
       setShowToast(false);

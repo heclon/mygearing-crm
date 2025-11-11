@@ -64,10 +64,11 @@ export const investorValidationSchema = Yup.object().shape({
   mobile: Yup.string()
     .required("Mobile is required")
     .min(8, "Mobile number seems too short"),
-  abn: Yup.string()
-    .test("is-valid-abn", "Invalid ABN - please check the number", (value) =>
-      !value || value === "" || validateABNFunction(value),
-    ),
+  abn: Yup.string().test(
+    "is-valid-abn",
+    "Invalid ABN - please check the number",
+    (value) => !value || value === "" || validateABNFunction(value),
+  ),
 });
 
 export const agentValidationSchema = Yup.object().shape({
