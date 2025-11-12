@@ -47,7 +47,7 @@ const ProjectPage = () => {
     // TODO: Replace with Prisma/GraphQL query
     console.log("TODO: Implement listProjects with Prisma/GraphQL");
     setIsLoading(false);
-  }, [subscription, showToast]);
+  }, [subscription]);
 
   useEffect(() => {
     console.log("Project page mounted, fetching Projects...");

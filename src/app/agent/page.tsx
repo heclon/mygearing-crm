@@ -43,16 +43,19 @@ const AgentPage = () => {
     // TODO: Replace with Prisma/GraphQL query
     console.log("TODO: Implement listAgents with Prisma/GraphQL");
     setIsLoading(false);
-  }, [showToast]);
+  }, []);
 
   useEffect(() => {
+    // Capture the ref value at the start of the effect
+    const subscription = subscriptionRef.current;
+    
     console.log("Agent page mounted, fetching agents...");
     setupAgentSubscription();
 
     return () => {
-      if (subscriptionRef.current) {
+      if (subscription) {
         console.log("Cleaning up agent subscription");
-        subscriptionRef.current.unsubscribe();
+        subscription.unsubscribe();
       }
     };
   }, [setupAgentSubscription]);

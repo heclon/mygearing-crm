@@ -47,7 +47,7 @@ const AccountPage = () => {
     // TODO: Replace with Prisma/GraphQL query
     console.log("TODO: Implement listAccounts with Prisma/GraphQL");
     setIsLoading(false);
-  }, [subscription, showToast]);
+  }, [subscription]);
 
   useEffect(() => {
     listAccounts();

@@ -44,7 +44,7 @@ const DeveloperPage = () => {
     // TODO: Replace with Prisma/GraphQL query
     console.log("TODO: Implement listDevelopers with Prisma/GraphQL");
     setIsLoading(false);
-  }, [showToast]);
+  }, []);
 
   useEffect(() => {
     listDevelopers();

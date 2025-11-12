@@ -47,18 +47,21 @@ const PropertyPage = () => {
     // TODO: Replace with Prisma/GraphQL query
     console.log("TODO: Implement listProperties with Prisma/GraphQL");
     setIsLoading(false);
-  }, [showToast]);
+  }, []);
 
   useEffect(() => {
+    // Capture the ref value at the start of the effect
+    const subscription = subscriptionRef.current;
+    
     console.log("Property page mounted, fetching properties...");
     // Set up the subscription
     setupPropertySubscription();
 
     // Clean up the subscription when component unmounts
     return () => {
-      if (subscriptionRef.current) {
+      if (subscription) {
         console.log("Cleaning up property subscription");
-        subscriptionRef.current.unsubscribe();
+        subscription.unsubscribe();
       }
     };
   }, [setupPropertySubscription]);

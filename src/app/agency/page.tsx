@@ -32,14 +32,17 @@ const AgencyPage = () => {
   }, []);
 
   useEffect(() => {
+    // Capture the ref value at the start of the effect
+    const subscription = subscriptionRef.current;
+    
     // Set up the subscription
     setupAgencySubscription();
 
     // Clean up the subscription when component unmounts
     return () => {
-      if (subscriptionRef.current) {
+      if (subscription) {
         console.log("Cleaning up agency subscription");
-        subscriptionRef.current.unsubscribe();
+        subscription.unsubscribe();
       }
     };
   }, [setupAgencySubscription]);
