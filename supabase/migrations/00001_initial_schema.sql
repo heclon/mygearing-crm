@@ -1,9 +1,19 @@
 -- MyGearing Database Schema
 -- Complete schema for property investment management platform
+--
+-- IMPORTANT: This migration must be run in Supabase SQL Editor, not local PostgreSQL!
+-- The pg_graphql extension is only available in Supabase-managed databases.
+--
+-- To run this migration:
+-- 1. Go to Supabase Dashboard → SQL Editor
+-- 2. Copy and paste this entire file
+-- 3. Click RUN
+--
+-- DO NOT run this in DBeaver or local PostgreSQL - pg_graphql extension won't be available!
 
 -- Enable required extensions
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-CREATE EXTENSION IF NOT EXISTS "pg_graphql";
+CREATE EXTENSION IF NOT EXISTS "pg_graphql"; -- Supabase-only extension
 
 -- =====================================================
 -- CUSTOM TYPES & ENUMS

@@ -45,7 +45,6 @@ enable_confirmations = true
 
 [edge_runtime]
 enabled = true
-port = 54327
 
 [analytics]
 enabled = false
