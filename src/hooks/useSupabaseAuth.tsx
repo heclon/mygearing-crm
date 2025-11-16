@@ -201,30 +201,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = async () => {
     console.log("[Auth] ====== SIGN OUT FUNCTION STARTED ======");
-    
-    // Clear local state immediately (don't wait for Supabase call)
-    console.log("[Auth] Clearing local state immediately...");
-    setUser(null);
-    setProfile(null);
-    setSession(null);
-    console.log("[Auth] ✅ Local state cleared");
-    
-    // Sign out from Supabase (non-blocking - don't wait for errors)
-    console.log("[Auth] 📞 Calling supabase.auth.signOut()...");
-    supabase.auth.signOut()
-      .then(({ error }) => {
-        if (error) {
-          console.error("[Auth] ⚠️ Error signing out (non-critical):", error);
-        } else {
-          console.log("[Auth] ✅ Supabase signOut successful");
-        }
-      })
-      .catch((error) => {
-        console.error("[Auth] ⚠️ Exception during signOut (non-critical):", error);
-      });
-    
-    console.log("[Auth] ====== SIGN OUT FUNCTION COMPLETED ======");
-    // Don't throw errors - let the redirect happen regardless
+
+    try {
+      console.log("[Auth] 📞 Calling supabase.auth.signOut()...");
+      await supabase.auth.signOut({ scope: "global" });
+      console.log("[Auth] ✅ Supabase signOut successful");
+    } catch (error) {
+      console.error("[Auth] ⚠️ Error signing out (non-critical):", error);
+    } finally {
+      console.log("[Auth] Clearing local state...");
+      setUser(null);
+      setProfile(null);
+      setSession(null);
+      console.log("[Auth] ====== SIGN OUT FUNCTION COMPLETED ======");
+    }
   };
 
   const refreshSession = async () => {

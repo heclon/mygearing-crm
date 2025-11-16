@@ -113,7 +113,7 @@ const DropdownUser = (props: { signOut?: SignOut; user?: User | null }) => {
             }}
             onMouseEnter={() => console.log("[Logout] Button hovered")}
             onFocus={() => console.log("[Logout] Button focused")}
-            onClick={(e) => {
+            onClick={async (e) => {
               console.log("[Logout] ====== LOGOUT CLICK HANDLER STARTED ======");
               
               e.preventDefault();
@@ -131,21 +131,20 @@ const DropdownUser = (props: { signOut?: SignOut; user?: User | null }) => {
               // Close dropdown immediately
               setDropdownOpen(false);
               
-              // Call signOut (non-blocking - don't wait for it)
-              if (signOut) {
-                console.log("[Logout] 📞 Calling signOut function (non-blocking)...");
-                signOut().catch((error) => {
-                  console.error("[Logout] ⚠️ signOut error (non-critical):", error);
-                });
-              } else {
-                console.warn("[Logout] ⚠️ signOut function not provided");
+              try {
+                if (signOut) {
+                  console.log("[Logout] 📞 Calling signOut function...");
+                  await signOut();
+                } else {
+                  console.warn("[Logout] ⚠️ signOut function not provided");
+                }
+              } catch (error) {
+                console.error("[Logout] ⚠️ signOut threw an error (non-critical):", error);
+              } finally {
+                console.log("[Logout] 🔄 Redirecting to /auth/signin");
+                window.location.replace("/auth/signin");
+                console.log("[Logout] ====== LOGOUT CLICK HANDLER COMPLETED ======");
               }
-              
-              // ALWAYS redirect immediately - this executes regardless of signOut success/failure
-              console.log("[Logout] 🔄 Redirecting to /auth/signin");
-              window.location.replace("/auth/signin");
-              
-              console.log("[Logout] ====== LOGOUT CLICK HANDLER COMPLETED ======");
             }}
             disabled={isLoggingOut}
             className={`flex items-center gap-3.5 px-6 py-4 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base ${
