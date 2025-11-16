@@ -136,49 +136,91 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
+    console.log("[Auth] ====== SIGN OUT FUNCTION STARTED ======");
+    console.log("[Auth] Current user:", user?.id);
+    console.log("[Auth] Current session exists:", !!session);
+    
     try {
-      console.log("[Auth] Starting sign out process");
+      console.log("[Auth] 📞 Calling supabase.auth.signOut()...");
+      const signOutStartTime = Date.now();
       
       // Sign out from Supabase - this clears the session and cookies
-      const { error } = await supabase.auth.signOut();
+      const { error, data } = await supabase.auth.signOut();
+      
+      const signOutDuration = Date.now() - signOutStartTime;
+      console.log(`[Auth] Supabase signOut response received in ${signOutDuration}ms`);
+      console.log("[Auth] SignOut response data:", data);
       
       if (error) {
-        console.error("[Auth] Error signing out:", error);
+        console.error("[Auth] ❌ Error signing out:", error);
+        console.error("[Auth] Error code:", error?.status);
+        console.error("[Auth] Error message:", error?.message);
         throw error;
       }
       
-      console.log("[Auth] Supabase signOut successful, clearing local state");
+      console.log("[Auth] ✅ Supabase signOut successful, clearing local state");
       
       // Clear local state immediately
+      console.log("[Auth] Clearing user state...");
       setUser(null);
+      console.log("[Auth] Clearing profile state...");
       setProfile(null);
+      console.log("[Auth] Clearing session state...");
       setSession(null);
       
-      console.log("[Auth] Local state cleared - session terminated");
+      console.log("[Auth] ✅ Local state cleared - session terminated");
       
       // Verify session is cleared
-      const { data: sessionCheck } = await supabase.auth.getSession();
-      if (sessionCheck?.session) {
-        console.warn("[Auth] Session still exists after signOut, forcing clear");
-        // Force clear if session still exists
-        await supabase.auth.signOut();
+      console.log("[Auth] Verifying session is cleared...");
+      const { data: sessionCheck, error: sessionCheckError } = await supabase.auth.getSession();
+      
+      if (sessionCheckError) {
+        console.warn("[Auth] ⚠️ Error checking session:", sessionCheckError);
       }
       
-      console.log("[Auth] Sign out process completed successfully");
+      if (sessionCheck?.session) {
+        console.warn("[Auth] ⚠️ Session still exists after signOut!");
+        console.warn("[Auth] Session data:", sessionCheck.session);
+        console.warn("[Auth] Forcing clear...");
+        // Force clear if session still exists
+        const { error: retryError } = await supabase.auth.signOut();
+        if (retryError) {
+          console.error("[Auth] ❌ Retry signOut failed:", retryError);
+        } else {
+          console.log("[Auth] ✅ Retry signOut successful");
+        }
+      } else {
+        console.log("[Auth] ✅ Session verified as cleared");
+      }
+      
+      console.log("[Auth] ====== SIGN OUT FUNCTION COMPLETED SUCCESSFULLY ======");
     } catch (error) {
-      console.error("[Auth] Failed to sign out:", error);
+      console.error("[Auth] ❌❌❌ SIGN OUT FUNCTION FAILED ❌❌❌");
+      console.error("[Auth] Error type:", error?.constructor?.name);
+      console.error("[Auth] Error message:", error?.message);
+      console.error("[Auth] Error stack:", error?.stack);
+      
       // Clear local state even if signOut fails
+      console.log("[Auth] Clearing local state despite error...");
       setUser(null);
       setProfile(null);
       setSession(null);
+      console.log("[Auth] ✅ Local state cleared");
       
       // Try one more time to clear session
+      console.log("[Auth] Attempting retry signOut...");
       try {
-        await supabase.auth.signOut();
+        const { error: retryError, data: retryData } = await supabase.auth.signOut();
+        if (retryError) {
+          console.error("[Auth] ❌ Retry signOut also failed:", retryError);
+        } else {
+          console.log("[Auth] ✅ Retry signOut successful:", retryData);
+        }
       } catch (retryError) {
-        console.error("[Auth] Retry signOut also failed:", retryError);
+        console.error("[Auth] ❌ Retry signOut exception:", retryError);
       }
       
+      console.log("[Auth] ====== SIGN OUT FUNCTION ERROR HANDLED ======");
       throw error;
     }
   };

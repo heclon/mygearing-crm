@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import ClickOutside from "@/components/ClickOutside";
@@ -11,10 +11,26 @@ const DropdownUser = (props: { signOut?: SignOut; user?: User | null }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { signOut, user } = props;
+  
+  // Debug logging on mount and when props change
+  useEffect(() => {
+    console.log("[DropdownUser] Component rendered/updated");
+    console.log("[DropdownUser] Props:", {
+      hasSignOut: !!signOut,
+      hasUser: !!user,
+      userEmail: user?.email,
+      isLoggingOut,
+      dropdownOpen,
+    });
+  }, [signOut, user, isLoggingOut, dropdownOpen]);
   return (
     <ClickOutside onClick={() => setDropdownOpen(false)} className="relative">
       <Link
-        onClick={() => setDropdownOpen(!dropdownOpen)}
+        onClick={() => {
+          const newState = !dropdownOpen;
+          console.log("[DropdownUser] Toggle dropdown clicked, new state:", newState);
+          setDropdownOpen(newState);
+        }}
         className="flex items-center gap-4"
         href="#"
       >
@@ -59,6 +75,7 @@ const DropdownUser = (props: { signOut?: SignOut; user?: User | null }) => {
       {dropdownOpen && (
         <div
           className={`absolute right-0 mt-4 flex w-62.5 flex-col rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark`}
+          onMouseEnter={() => console.log("[DropdownUser] Dropdown menu is visible")}
         >
           {/* <ul className="flex flex-col gap-5 border-b border-stroke px-6 py-7.5 dark:border-strokedark">
             <li>
@@ -90,50 +107,114 @@ const DropdownUser = (props: { signOut?: SignOut; user?: User | null }) => {
           <button
             type="button"
             onMouseDown={(e) => {
+              console.log("[Logout] Button onMouseDown event fired");
               // Prevent ClickOutside from closing dropdown before onClick fires
               e.stopPropagation();
             }}
+            onMouseEnter={() => console.log("[Logout] Button hovered")}
+            onFocus={() => console.log("[Logout] Button focused")}
             onClick={async (e) => {
+              console.log("[Logout] ====== LOGOUT CLICK HANDLER STARTED ======");
+              console.log("[Logout] Event:", e);
+              console.log("[Logout] isLoggingOut state:", isLoggingOut);
+              console.log("[Logout] signOut function provided:", !!signOut);
+              
               e.preventDefault();
               e.stopPropagation();
               
               // Prevent multiple clicks
               if (isLoggingOut) {
-                console.log("[Logout] Logout already in progress, ignoring click");
+                console.log("[Logout] ❌ Logout already in progress, ignoring click");
                 return;
               }
               
+              console.log("[Logout] ✅ Setting isLoggingOut to true");
               setIsLoggingOut(true);
-              console.log("[Logout] Button clicked, starting logout process");
+              console.log("[Logout] ✅ Button clicked, starting logout process");
               
               // Close dropdown immediately to prevent UI issues
+              console.log("[Logout] Closing dropdown");
               setDropdownOpen(false);
               
               try {
                 // Sign out first to clear session
                 if (signOut) {
-                  console.log("[Logout] Calling signOut function");
+                  console.log("[Logout] 📞 Calling signOut function...");
+                  const signOutStartTime = Date.now();
+                  
                   await signOut();
-                  console.log("[Logout] signOut completed - session cleared");
+                  
+                  const signOutDuration = Date.now() - signOutStartTime;
+                  console.log(`[Logout] ✅ signOut completed in ${signOutDuration}ms - session cleared`);
                 } else {
-                  console.warn("[Logout] signOut function not provided");
+                  console.warn("[Logout] ⚠️ signOut function not provided");
                 }
                 
                 // Force immediate redirect - use replace to prevent back navigation
-                console.log("[Logout] Redirecting to /auth/signin");
-                window.location.replace("/auth/signin");
+                console.log("[Logout] 🔄 About to redirect to /auth/signin");
+                console.log("[Logout] Current window.location:", {
+                  href: window.location.href,
+                  pathname: window.location.pathname,
+                  replace: typeof window.location.replace,
+                });
+                
+                // Try multiple redirect methods to ensure it works
+                try {
+                  console.log("[Logout] Attempting window.location.replace('/auth/signin')");
+                  window.location.replace("/auth/signin");
+                  console.log("[Logout] ✅ window.location.replace() called successfully");
+                } catch (replaceError) {
+                  console.error("[Logout] ❌ window.location.replace() failed:", replaceError);
+                  try {
+                    console.log("[Logout] Fallback: Attempting window.location.href = '/auth/signin'");
+                    window.location.href = "/auth/signin";
+                    console.log("[Logout] ✅ window.location.href set successfully");
+                  } catch (hrefError) {
+                    console.error("[Logout] ❌ window.location.href also failed:", hrefError);
+                    console.log("[Logout] Fallback: Attempting router.replace('/auth/signin')");
+                    router.replace("/auth/signin");
+                  }
+                }
+                
+                console.log("[Logout] ====== LOGOUT CLICK HANDLER COMPLETED ======");
               } catch (error) {
-                console.error("[Logout] Error during logout:", error);
+                console.error("[Logout] ❌❌❌ ERROR DURING LOGOUT ❌❌❌");
+                console.error("[Logout] Error type:", error?.constructor?.name);
+                console.error("[Logout] Error message:", (error as any)?.message);
+                console.error("[Logout] Error stack:", (error as any)?.stack);
+                console.error("[Logout] Full error object:", error);
+                
                 // Even on error, clear session and redirect
                 try {
+                  console.log("[Logout] Attempting fallback session clear");
                   // Try to clear session directly using the client
                   const { supabase: supabaseClient } = await import("@/lib/supabase/client");
-                  await supabaseClient.auth.signOut();
+                  console.log("[Logout] Supabase client imported, calling signOut");
+                  const { error: signOutError } = await supabaseClient.auth.signOut();
+                  if (signOutError) {
+                    console.error("[Logout] Fallback signOut error:", signOutError);
+                  } else {
+                    console.log("[Logout] ✅ Fallback signOut successful");
+                  }
                 } catch (signOutError) {
-                  console.error("[Logout] Failed to clear session:", signOutError);
+                  console.error("[Logout] ❌ Failed to clear session in fallback:", signOutError);
                 }
+                
                 // Always redirect even if there's an error
-                window.location.replace("/auth/signin");
+                console.log("[Logout] 🔄 Attempting redirect despite error");
+                try {
+                  window.location.replace("/auth/signin");
+                  console.log("[Logout] ✅ Redirect called in error handler");
+                } catch (redirectError) {
+                  console.error("[Logout] ❌ Redirect failed in error handler:", redirectError);
+                  try {
+                    window.location.href = "/auth/signin";
+                  } catch (finalError) {
+                    console.error("[Logout] ❌ All redirect methods failed:", finalError);
+                  }
+                }
+                
+                console.log("[Logout] ====== LOGOUT CLICK HANDLER ERROR HANDLED ======");
               }
             }}
             disabled={isLoggingOut}
