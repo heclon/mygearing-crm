@@ -4,15 +4,12 @@ import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { FilterMatchMode } from "primereact/api";
 import { InputText } from "primereact/inputtext";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import { SeverityType } from "@/components/Toast/Basic";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
 import { Dropdown } from "primereact/dropdown";
-
-const client = generateClient<Schema>();
+import { createClient } from "@/lib/supabase/client";
 
 interface Agent {
   agentId: string;
@@ -50,18 +47,20 @@ const AgentDataTable: React.FC<AgentDataTableProps> = ({
   const [agencies, setAgencies] = useState<AgencyOption[]>([]);
   const [loadingAgencies, setLoadingAgencies] = useState(true);
 
+  const supabase = createClient();
+
   useEffect(() => {
     const fetchAgencies = async () => {
       setLoadingAgencies(true);
       try {
-        const { data, errors } = await client.models.Agency.list();
-        if (errors) {
-          console.error("Error fetching agencies:", errors);
+        const { data, error } = await supabase.from("agencies").select("*");
+        if (error) {
+          console.error("Error fetching agencies:", error);
           return;
         }
 
-        const formattedAgencies = data.map((agency) => ({
-          value: agency.agencyId,
+        const formattedAgencies = (data || []).map((agency) => ({
+          value: agency.agency_id,
           label: agency.name ? agency.name : "Unknown Agency",
         }));
 
@@ -74,7 +73,7 @@ const AgentDataTable: React.FC<AgentDataTableProps> = ({
     };
 
     fetchAgencies();
-  }, []);
+  }, [supabase]);
 
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!agents) return;
@@ -83,21 +82,31 @@ const AgentDataTable: React.FC<AgentDataTableProps> = ({
 
     try {
       const agentToUpdate = {
-        agentId: newData.agentId,
-        fullName: newData.fullName,
+        agent_id: newData.agentId,
+        full_name: newData.fullName,
         phone: newData.phone,
         mobile: newData.mobile,
         email: newData.email,
-        agencyId: newData.agencyId,
+        agency_id: newData.agencyId,
       };
 
       console.log("Updating Agent:", agentToUpdate);
 
-      const { data: updatedAgent, errors } =
-        await client.models.Agent.update(agentToUpdate);
+      const { data: updatedAgent, error } = await supabase
+        .from("agents")
+        .update({
+          full_name: agentToUpdate.full_name,
+          phone: agentToUpdate.phone,
+          mobile: agentToUpdate.mobile,
+          email: agentToUpdate.email,
+          agency_id: agentToUpdate.agency_id,
+        })
+        .eq("agent_id", agentToUpdate.agent_id)
+        .select()
+        .single();
 
-      if (errors) {
-        console.error("Error in onRowEditComplete:", errors);
+      if (error) {
+        console.error("Error in onRowEditComplete:", error);
         showToast(
           SeverityType.ERROR,
           "Error",

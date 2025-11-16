@@ -4,14 +4,11 @@ import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { FilterMatchMode } from "primereact/api";
 import { InputText } from "primereact/inputtext";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import { SeverityType } from "@/components/Toast/Basic";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
-
-const client = generateClient<Schema>();
+import { createClient } from "@/lib/supabase/client";
 
 interface Brokerage {
   brokerageId: string;
@@ -43,6 +40,8 @@ const BrokerageDataTable: React.FC<BrokerageDataTableProps> = ({
   });
   const [globalFilterValue, setGlobalFilterValue] = useState("");
 
+  const supabase = createClient();
+
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!brokerages) return;
 
@@ -50,7 +49,7 @@ const BrokerageDataTable: React.FC<BrokerageDataTableProps> = ({
 
     try {
       const brokerageToUpdate = {
-        brokerageId: newData.brokerageId,
+        brokerage_id: newData.brokerageId,
         name: newData.name,
         abn: newData.abn,
         phone: newData.phone,
@@ -61,11 +60,22 @@ const BrokerageDataTable: React.FC<BrokerageDataTableProps> = ({
 
       console.log("Updating Brokerage:", brokerageToUpdate);
 
-      const { data: updatedBrokerage, errors } =
-        await client.models.Brokerage.update(brokerageToUpdate);
+      const { data: updatedBrokerage, error } = await supabase
+        .from("brokerages")
+        .update({
+          name: brokerageToUpdate.name,
+          abn: brokerageToUpdate.abn,
+          phone: brokerageToUpdate.phone,
+          mobile: brokerageToUpdate.mobile,
+          email: brokerageToUpdate.email,
+          account: brokerageToUpdate.account,
+        })
+        .eq("brokerage_id", brokerageToUpdate.brokerage_id)
+        .select()
+        .single();
 
-      if (errors) {
-        console.error("Error in onRowEditComplete:", errors);
+      if (error) {
+        console.error("Error in onRowEditComplete:", error);
         showToast(
           SeverityType.ERROR,
           "Error",

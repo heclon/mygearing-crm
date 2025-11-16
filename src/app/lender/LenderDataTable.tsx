@@ -4,14 +4,11 @@ import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { FilterMatchMode } from "primereact/api";
 import { InputText } from "primereact/inputtext";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import { SeverityType } from "@/components/Toast/Basic";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
-
-const client = generateClient<Schema>();
+import { createClient } from "@/lib/supabase/client";
 
 interface Lender {
   lenderId: string;
@@ -43,6 +40,8 @@ const LenderDataTable: React.FC<LenderDataTableProps> = ({
   });
   const [globalFilterValue, setGlobalFilterValue] = useState("");
 
+  const supabase = createClient();
+
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!lenders) return;
 
@@ -50,7 +49,7 @@ const LenderDataTable: React.FC<LenderDataTableProps> = ({
 
     try {
       const lenderToUpdate = {
-        lenderId: newData.lenderId,
+        lender_id: newData.lenderId,
         name: newData.name,
         abn: newData.abn,
         email: newData.email,
@@ -61,11 +60,22 @@ const LenderDataTable: React.FC<LenderDataTableProps> = ({
 
       console.log("Updating Lender:", lenderToUpdate);
 
-      const { data: updatedLender, errors } =
-        await client.models.Lender.update(lenderToUpdate);
+      const { data: updatedLender, error } = await supabase
+        .from("lenders")
+        .update({
+          name: lenderToUpdate.name,
+          abn: lenderToUpdate.abn,
+          email: lenderToUpdate.email,
+          phone: lenderToUpdate.phone,
+          address: lenderToUpdate.address,
+          account: lenderToUpdate.account,
+        })
+        .eq("lender_id", lenderToUpdate.lender_id)
+        .select()
+        .single();
 
-      if (errors) {
-        console.error("Error in onRowEditComplete:", errors);
+      if (error) {
+        console.error("Error in onRowEditComplete:", error);
         showToast(
           SeverityType.ERROR,
           "Error",

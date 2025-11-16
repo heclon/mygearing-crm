@@ -6,8 +6,7 @@ import Loader from "@/components/common/Loader";
 import { InputText } from "primereact/inputtext";
 import { InputTextarea } from "primereact/inputtextarea";
 import { Dropdown } from "primereact/dropdown";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
+import { createClient } from "@/lib/supabase/client";
 
 export interface InvestmentPlanCreateFormInputValues {
   investmentPlanId?: string;
@@ -35,8 +34,6 @@ const validationSchema = Yup.object().shape({
   notes: Yup.string().required("Notes are required"),
 });
 
-const client = generateClient<Schema>();
-
 const InvestmentPlanCreateForm: React.FC<InvestmentPlanCreateFormProps> = ({
   onSubmit,
   isLoading = false,
@@ -50,20 +47,21 @@ const InvestmentPlanCreateForm: React.FC<InvestmentPlanCreateFormProps> = ({
   const [loadingProperties, setLoadingProperties] = useState(true);
 
   const formRef = useRef<HTMLFormElement>(null);
+  const supabase = createClient();
 
   useEffect(() => {
     const fetchCustomers = async () => {
       setLoadingCustomers(true);
       try {
-        const { data, errors } = await client.models.Customer.list();
-        if (errors) {
-          console.error("Error fetching customers:", errors);
+        const { data, error } = await supabase.from("customers").select("*");
+        if (error) {
+          console.error("Error fetching customers:", error);
           return;
         }
 
-        const formattedCustomers = data.map((customer) => ({
-          value: customer.customerId,
-          label: customer.fullName || "Unknown Customer",
+        const formattedCustomers = (data || []).map((customer) => ({
+          value: customer.customer_id,
+          label: customer.full_name || "Unknown Customer",
         }));
         setCustomers(formattedCustomers);
       } catch (error) {
@@ -76,14 +74,16 @@ const InvestmentPlanCreateForm: React.FC<InvestmentPlanCreateFormProps> = ({
     const fetchLegalEntities = async () => {
       setLoadingLegalEntities(true);
       try {
-        const { data, errors } = await client.models.LegalEntity.list();
-        if (errors) {
-          console.error("Error fetching legal entities:", errors);
+        const { data, error } = await supabase
+          .from("legal_entities")
+          .select("*");
+        if (error) {
+          console.error("Error fetching legal entities:", error);
           return;
         }
 
-        const formattedLegalEntities = data.map((entity) => ({
-          value: entity.legalEntityId,
+        const formattedLegalEntities = (data || []).map((entity) => ({
+          value: entity.legal_entity_id,
           label: entity.name || "Unknown Legal Entity",
         }));
         setLegalEntities(formattedLegalEntities);
@@ -97,15 +97,17 @@ const InvestmentPlanCreateForm: React.FC<InvestmentPlanCreateFormProps> = ({
     const fetchProperties = async () => {
       setLoadingProperties(true);
       try {
-        const { data, errors } = await client.models.Property.list();
-        if (errors) {
-          console.error("Error fetching properties:", errors);
+        const { data, error } = await supabase.from("properties").select("*");
+        if (error) {
+          console.error("Error fetching properties:", error);
           return;
         }
 
-        const formattedProperties = data.map((property) => ({
-          value: property.propertyId,
-          label: property.address || "Unknown Property",
+        const formattedProperties = (data || []).map((property) => ({
+          value: property.property_id,
+          label:
+            `${property.street_number || ""} ${property.street_name || ""} ${property.suburb || ""}`.trim() ||
+            "Unknown Property",
         }));
         setProperties(formattedProperties);
       } catch (error) {
@@ -118,7 +120,7 @@ const InvestmentPlanCreateForm: React.FC<InvestmentPlanCreateFormProps> = ({
     fetchCustomers();
     fetchLegalEntities();
     fetchProperties();
-  }, []);
+  }, [supabase]);
 
   const initialValues: InvestmentPlanCreateFormInputValues = {
     customerId: "",

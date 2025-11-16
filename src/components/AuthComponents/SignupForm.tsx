@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { useAuth } from "@/hooks/useSupabaseAuth";
+import { supabase } from "@/lib/supabase/client";
 
 // ... (interface definitions remain the same) ...
 interface SignUpFormValues {
@@ -41,7 +42,7 @@ const validationSchema = Yup.object().shape({
 
 const SignupForm = () => {
   const router = useRouter();
-  const { signUp } = useAuth();
+  const { signUp, signIn } = useAuth();
 
   const handleSignUp = async (
     values: SignUpFormValues,
@@ -53,31 +54,83 @@ const SignupForm = () => {
       setErrors: (errors: any) => void;
     },
   ) => {
+    console.log("[Signup] START - handleSignUp called");
     try {
       const { name, lastName, email, mobile, password } = values;
+      console.log("[Signup] Step 1: Extracted form values", { email, name, lastName });
 
-      // Sign up with Supabase
-      const { error } = await signUp(email, password, {
+      console.log("[Signup] Step 2: Calling signUp...");
+      const { data, error } = await signUp(email, password, {
         name,
         lastName,
         mobile: mobile.startsWith("+") ? mobile : `+61${mobile}`,
       });
+      console.log("[Signup] Step 3: signUp completed", { data, error });
 
       if (error) {
+        console.error("[Signup] Step 4: Error detected, throwing", error);
         throw error;
       }
 
-      // Supabase sends confirmation email automatically
-      // Redirect to success page or login
-      router.push(
-        "/auth/signin?message=Check your email to confirm your account",
-      );
+      console.log("[Signup] Step 5: No error, checking session...");
+      let activeSession = data?.session ?? null;
+      console.log("[Signup] Step 6: Session from signUp:", activeSession ? "EXISTS" : "NULL");
+
+      if (!activeSession) {
+        console.log("[Signup] Step 7: Fetching current session...");
+        const { data: sessionData, error: sessionError } =
+          await supabase.auth.getSession();
+        console.log("[Signup] Step 8: getSession result:", { sessionData, sessionError });
+        if (sessionError) {
+          console.error("[Signup] getSession error", sessionError);
+        }
+        activeSession = sessionData?.session ?? null;
+        console.log("[Signup] Step 9: Session after fetch:", activeSession ? "EXISTS" : "NULL");
+      }
+
+      if (!activeSession) {
+        console.log("[Signup] Step 10: Still no session, calling signIn...");
+        const { error: signInError } = await signIn(email, password);
+        console.log("[Signup] Step 11: signIn completed", { signInError });
+        if (signInError) {
+          console.error("[Signup] signIn fallback error", signInError);
+          throw signInError;
+        }
+        console.log("[Signup] Step 12: Fetching session after signIn...");
+        const { data: sessionData } = await supabase.auth.getSession();
+        activeSession = sessionData?.session ?? null;
+        console.log("[Signup] Step 13: Final session:", activeSession ? "EXISTS" : "NULL");
+      }
+
+      if (!activeSession) {
+        console.error("[Signup] Step 14: FATAL - No session after all attempts");
+        throw new Error("Failed to establish session after signup.");
+      }
+
+      // CRITICAL: Wait a brief moment for cookies to be set before redirecting
+      // This ensures the middleware can read the session cookies
+      console.log("[Signup] Step 15: Session confirmed, waiting for cookie sync...");
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      
+      console.log("[Signup] Step 16: SUCCESS - Redirecting to dashboard");
+      // Keep button disabled during redirect - don't reset submitting state
+      // The component will unmount on redirect anyway
+      // Use window.location.assign for immediate, reliable redirect
+      // This ensures cookies are sent with the request
+      window.location.href = "/dashboard";
+      
+      console.log("[Signup] Step 17: Redirect initiated");
+      // Don't return here - let the redirect happen while button stays disabled
+      return;
     } catch (error: any) {
-      console.error("Error during sign up:", error);
+      console.error("[Signup] CATCH BLOCK - Error caught", error);
+      const errorMessage =
+        error?.message || error?.error_description || "Sign up failed. Please try again.";
+      console.log("[Signup] Setting error message:", errorMessage);
       (setErrors as (errors: FormErrors) => void)({
-        submit: error.message || "Sign up failed. Please try again.",
+        submit: errorMessage,
       });
-    } finally {
+      // Only reset submitting state on error so user can retry
       setSubmitting(false);
     }
   };

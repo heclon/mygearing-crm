@@ -4,16 +4,13 @@ import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { FilterMatchMode } from "primereact/api";
 import { InputText } from "primereact/inputtext";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import { SeverityType } from "@/components/Toast/Basic";
 import { IconField } from "primereact/iconfield";
 import { InputNumber } from "primereact/inputnumber";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
 import { Dropdown } from "primereact/dropdown";
-
-const client = generateClient<Schema>();
+import { createClient } from "@/lib/supabase/client";
 
 interface Project {
   projectId: string;
@@ -62,18 +59,20 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
   const [developers, setDevelopers] = useState<DeveloperOption[]>([]);
   const [loadingDevelopers, setLoadingDevelopers] = useState(true);
 
+  const supabase = createClient();
+
   useEffect(() => {
     const fetchDevelopers = async () => {
       setLoadingDevelopers(true);
       try {
-        const { data, errors } = await client.models.Developer.list();
-        if (errors) {
-          console.error("Error fetching developers:", errors);
+        const { data, error } = await supabase.from("developers").select("*");
+        if (error) {
+          console.error("Error fetching developers:", error);
           return;
         }
 
-        const formattedDevelopers = data.map((dev) => ({
-          value: dev.developerId,
+        const formattedDevelopers = (data || []).map((dev) => ({
+          value: dev.developer_id,
           label: dev.name ? dev.name : "Unknown Developer",
         }));
 
@@ -86,7 +85,7 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
     };
 
     fetchDevelopers();
-  }, []);
+  }, [supabase]);
 
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!projects) return;
@@ -95,22 +94,29 @@ const AccountDataTable: React.FC<AccountDataTableProps> = ({
 
     try {
       const projectToUpdate = {
-        projectId: newData.projectId,
+        project_id: newData.projectId,
         name: newData.name,
-        address: newData.accountType,
+        address: newData.address,
       };
 
       console.log("Updating Project:", projectToUpdate);
 
-      const { data: updatedProject, errors } =
-        await client.models.Project.update(projectToUpdate);
+      const { data: updatedProject, error } = await supabase
+        .from("projects")
+        .update({
+          name: projectToUpdate.name,
+          address: projectToUpdate.address,
+        })
+        .eq("project_id", projectToUpdate.project_id)
+        .select()
+        .single();
 
-      if (errors) {
-        console.error("Error in onRowEditComplete:", errors);
+      if (error) {
+        console.error("Error in onRowEditComplete:", error);
         showToast(
           SeverityType.ERROR,
           "Error",
-          "Failed to update account information.",
+          "Failed to update project information.",
         );
         return;
       }

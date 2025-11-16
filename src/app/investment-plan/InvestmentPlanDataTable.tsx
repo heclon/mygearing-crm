@@ -5,15 +5,12 @@ import { Column, ColumnEditorOptions } from "primereact/column";
 import { FilterMatchMode } from "primereact/api";
 import { InputText } from "primereact/inputtext";
 import { InputTextarea } from "primereact/inputtextarea";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import { SeverityType } from "@/components/Toast/Basic";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
 import { Dropdown } from "primereact/dropdown";
-
-const client = generateClient<Schema>();
+import { createClient } from "@/lib/supabase/client";
 
 interface InvestmentPlan {
   investmentPlanId: string;
@@ -53,19 +50,21 @@ const InvestmentPlanDataTable: React.FC<InvestmentPlanDataTableProps> = ({
   const [loadingLegalEntities, setLoadingLegalEntities] = useState(true);
   const [loadingProperties, setLoadingProperties] = useState(true);
 
+  const supabase = createClient();
+
   useEffect(() => {
     const fetchCustomers = async () => {
       setLoadingCustomers(true);
       try {
-        const { data, errors } = await client.models.Customer.list();
-        if (errors) {
-          console.error("Error fetching customers:", errors);
+        const { data, error } = await supabase.from("customers").select("*");
+        if (error) {
+          console.error("Error fetching customers:", error);
           return;
         }
 
-        const formattedCustomers = data.map((customer) => ({
-          value: customer.customerId,
-          label: customer.fullName || "Unknown Customer",
+        const formattedCustomers = (data || []).map((customer) => ({
+          value: customer.customer_id,
+          label: customer.full_name || "Unknown Customer",
         }));
         setCustomers(formattedCustomers);
       } catch (error) {
@@ -78,14 +77,16 @@ const InvestmentPlanDataTable: React.FC<InvestmentPlanDataTableProps> = ({
     const fetchLegalEntities = async () => {
       setLoadingLegalEntities(true);
       try {
-        const { data, errors } = await client.models.LegalEntity.list();
-        if (errors) {
-          console.error("Error fetching legal entities:", errors);
+        const { data, error } = await supabase
+          .from("legal_entities")
+          .select("*");
+        if (error) {
+          console.error("Error fetching legal entities:", error);
           return;
         }
 
-        const formattedLegalEntities = data.map((entity) => ({
-          value: entity.legalEntityId,
+        const formattedLegalEntities = (data || []).map((entity) => ({
+          value: entity.legal_entity_id,
           label: entity.name || "Unknown Legal Entity",
         }));
         setLegalEntities(formattedLegalEntities);
@@ -99,15 +100,17 @@ const InvestmentPlanDataTable: React.FC<InvestmentPlanDataTableProps> = ({
     const fetchProperties = async () => {
       setLoadingProperties(true);
       try {
-        const { data, errors } = await client.models.Property.list();
-        if (errors) {
-          console.error("Error fetching properties:", errors);
+        const { data, error } = await supabase.from("properties").select("*");
+        if (error) {
+          console.error("Error fetching properties:", error);
           return;
         }
 
-        const formattedProperties = data.map((property) => ({
-          value: property.propertyId,
-          label: property.address || "Unknown Property",
+        const formattedProperties = (data || []).map((property) => ({
+          value: property.property_id,
+          label:
+            `${property.street_number || ""} ${property.street_name || ""} ${property.suburb || ""}`.trim() ||
+            "Unknown Property",
         }));
         setProperties(formattedProperties);
       } catch (error) {
@@ -120,7 +123,7 @@ const InvestmentPlanDataTable: React.FC<InvestmentPlanDataTableProps> = ({
     fetchCustomers();
     fetchLegalEntities();
     fetchProperties();
-  }, []);
+  }, [supabase]);
 
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!investmentPlans) return;
@@ -129,20 +132,29 @@ const InvestmentPlanDataTable: React.FC<InvestmentPlanDataTableProps> = ({
 
     try {
       const investmentPlanToUpdate = {
-        investmentPlanId: newData.investmentPlanId,
-        customerId: newData.customerId,
-        legalEntityId: newData.legalEntityId,
-        propertyId: newData.propertyId,
+        investment_plan_id: newData.investmentPlanId,
+        customer_id: newData.customerId,
+        legal_entity_id: newData.legalEntityId,
+        property_id: newData.propertyId,
         notes: newData.notes,
       };
 
       console.log("Updating Investment Plan:", investmentPlanToUpdate);
 
-      const { data: updatedInvestmentPlan, errors } =
-        await client.models.InvestmentPlan.update(investmentPlanToUpdate);
+      const { data: updatedInvestmentPlan, error } = await supabase
+        .from("investment_plans")
+        .update({
+          customer_id: investmentPlanToUpdate.customer_id,
+          legal_entity_id: investmentPlanToUpdate.legal_entity_id,
+          property_id: investmentPlanToUpdate.property_id,
+          notes: investmentPlanToUpdate.notes,
+        })
+        .eq("investment_plan_id", investmentPlanToUpdate.investment_plan_id)
+        .select()
+        .single();
 
-      if (errors) {
-        console.error("Error in onRowEditComplete:", errors);
+      if (error) {
+        console.error("Error in onRowEditComplete:", error);
         showToast(
           SeverityType.ERROR,
           "Error",

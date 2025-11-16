@@ -39,7 +39,10 @@ interface AuthContextType {
       lastName?: string;
       mobile?: string;
     },
-  ) => Promise<{ error: AuthError | null }>;
+  ) => Promise<{
+    data: { user: User | null; session: Session | null } | null;
+    error: AuthError | null;
+  }>;
   signOut: () => Promise<void>;
   refreshSession: () => Promise<void>;
 }
@@ -122,21 +125,62 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     password: string,
     metadata?: { name?: string; lastName?: string; mobile?: string },
   ) => {
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: metadata || {},
       },
     });
-    return { error };
+    return { data: data ?? null, error };
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
-    setProfile(null);
-    setSession(null);
+    try {
+      console.log("[Auth] Starting sign out process");
+      
+      // Sign out from Supabase - this clears the session and cookies
+      const { error } = await supabase.auth.signOut();
+      
+      if (error) {
+        console.error("[Auth] Error signing out:", error);
+        throw error;
+      }
+      
+      console.log("[Auth] Supabase signOut successful, clearing local state");
+      
+      // Clear local state immediately
+      setUser(null);
+      setProfile(null);
+      setSession(null);
+      
+      console.log("[Auth] Local state cleared - session terminated");
+      
+      // Verify session is cleared
+      const { data: sessionCheck } = await supabase.auth.getSession();
+      if (sessionCheck?.session) {
+        console.warn("[Auth] Session still exists after signOut, forcing clear");
+        // Force clear if session still exists
+        await supabase.auth.signOut();
+      }
+      
+      console.log("[Auth] Sign out process completed successfully");
+    } catch (error) {
+      console.error("[Auth] Failed to sign out:", error);
+      // Clear local state even if signOut fails
+      setUser(null);
+      setProfile(null);
+      setSession(null);
+      
+      // Try one more time to clear session
+      try {
+        await supabase.auth.signOut();
+      } catch (retryError) {
+        console.error("[Auth] Retry signOut also failed:", retryError);
+      }
+      
+      throw error;
+    }
   };
 
   const refreshSession = async () => {

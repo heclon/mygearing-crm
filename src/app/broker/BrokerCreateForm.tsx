@@ -3,8 +3,7 @@ import React, { useState, useEffect } from "react";
 import Loader from "@/components/common/Loader";
 import { InputText } from "primereact/inputtext";
 import { Dropdown } from "primereact/dropdown";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
+import { createClient } from "@/lib/supabase/client";
 
 export interface BrokerCreateFormInputValues {
   brokerId?: string;
@@ -25,8 +24,6 @@ interface BrokerageOption {
   value: string;
   label: string;
 }
-
-const client = generateClient<Schema>();
 
 const BrokerCreateForm: React.FC<BrokerCreateFormProps> = ({
   onSubmit,
@@ -55,18 +52,20 @@ const BrokerCreateForm: React.FC<BrokerCreateFormProps> = ({
     brokerageId: false,
   });
 
+  const supabase = createClient();
+
   useEffect(() => {
     const fetchBrokerages = async () => {
       setLoadingBrokerages(true);
       try {
-        const { data, errors } = await client.models.Brokerage.list();
-        if (errors) {
-          console.error("Error fetching brokerages:", errors);
+        const { data, error } = await supabase.from("brokerages").select("*");
+        if (error) {
+          console.error("Error fetching brokerages:", error);
           return;
         }
 
-        const formattedBrokerages = data.map((brokerage) => ({
-          value: brokerage.brokerageId,
+        const formattedBrokerages = (data || []).map((brokerage) => ({
+          value: brokerage.brokerage_id,
           label: brokerage.name || "Unknown Brokerage",
         }));
         setBrokerages(formattedBrokerages);
@@ -78,7 +77,7 @@ const BrokerCreateForm: React.FC<BrokerCreateFormProps> = ({
     };
 
     fetchBrokerages();
-  }, []);
+  }, [supabase]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

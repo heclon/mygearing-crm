@@ -1,11 +1,6 @@
 "use client";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
-import { Amplify } from "aws-amplify";
-import { Authenticator } from "@aws-amplify/ui-react";
-import outputs from "../../../amplify_outputs.json";
 import { v4 as uuidv4 } from "uuid";
 import { PrimeReactProvider } from "primereact/api";
 import Tailwind from "primereact/passthrough/tailwind";
@@ -14,16 +9,16 @@ import { SeverityType } from "@/components/Toast/Basic";
 import Loader from "@/components/common/Loader";
 import LenderCreateForm from "./LenderCreateForm";
 import LenderDataTable from "./LenderDataTable";
-
-Amplify.configure(outputs);
-
-const client = generateClient<Schema>();
+import { useAuth } from "@/hooks/useSupabaseAuth";
+import { createClient } from "@/lib/supabase/client";
 
 const LenderPage = () => {
+  const { user, signOut } = useAuth();
   const [lenders, setLenders] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const toastRef = useRef<Toast>(null);
   const [subscription, setSubscription] = useState<any>(null);
+  const supabase = createClient();
 
   const showToast = useCallback(
     (severity: SeverityType, summary: string, detail: string) => {
@@ -49,24 +44,43 @@ const LenderPage = () => {
     }
 
     setIsLoading(true);
-    const newSubscription = client.models.Lender.observeQuery().subscribe({
-      next: (data: { items: any }) => {
-        setLenders([...data.items]);
-        setIsLoading(false);
-      },
-      error: (error) => {
-        console.error("Error fetching lenders:", error);
-        setIsLoading(false);
-        showToast(
-          SeverityType.ERROR,
-          "Error",
-          "Failed to load lenders. Please try again.",
-        );
-      },
-    });
+    supabase
+      .from("lenders")
+      .select("*")
+      .then(({ data, error }) => {
+        if (error) {
+          console.error("Error fetching lenders:", error);
+          setIsLoading(false);
+          showToast(
+            SeverityType.ERROR,
+            "Error",
+            "Failed to load lenders. Please try again.",
+          );
+        } else {
+          setLenders(data || []);
+          setIsLoading(false);
+        }
+      });
+
+    // Set up realtime subscription
+    const newSubscription = supabase
+      .channel("lenders-changes")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "lenders" },
+        () => {
+          supabase
+            .from("lenders")
+            .select("*")
+            .then(({ data }) => {
+              if (data) setLenders(data);
+            });
+        },
+      )
+      .subscribe();
 
     setSubscription(newSubscription);
-  }, [subscription, showToast]);
+  }, [subscription, showToast, supabase]);
 
   useEffect(() => {
     listLenders();
@@ -81,23 +95,26 @@ const LenderPage = () => {
   const handleCreateLender = async (formData: any) => {
     setIsLoading(true);
     try {
-      const result = await client.models.Lender.create({
-        lenderId: uuidv4(),
-        name: formData.name,
-        abn: formData.abn || "",
-        email: formData.email || "",
-        phone: formData.phone || "",
-        address: formData.address || "",
-        account: formData.account || "",
-      });
+      const { data, error } = await supabase
+        .from("lenders")
+        .insert({
+          lender_id: uuidv4(),
+          name: formData.name,
+          abn: formData.abn || null,
+          email: formData.email || "",
+          phone: formData.phone || null,
+          address: formData.address || null,
+          account: formData.account || null,
+        })
+        .select()
+        .single();
 
-      if (result.errors) {
-        console.error("API Errors:", result.errors);
-        const errorMessage = result.errors.map((e) => e.message).join(", ");
+      if (error) {
+        console.error("API Errors:", error);
         showToast(
           SeverityType.ERROR,
           "Error",
-          `Error creating Lender: ${errorMessage}`,
+          `Error creating Lender: ${error.message}`,
         );
         return;
       }
@@ -122,35 +139,29 @@ const LenderPage = () => {
   };
 
   return (
-    <>
-      <Authenticator>
-        {({ signOut, user }) => (
-          <DefaultLayout user={user} signOut={signOut}>
-            <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
-              <Toast ref={toastRef} />
+    <DefaultLayout user={user} signOut={signOut}>
+      <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
+        <Toast ref={toastRef} />
 
-              <div className="flex flex-col gap-4">
-                <LenderCreateForm
-                  onSubmit={handleCreateLender}
-                  isLoading={isLoading}
-                />
-                {isLoading ? (
-                  <div className="rounded-sm border border-stroke bg-white p-10 shadow-default dark:border-strokedark dark:bg-boxdark">
-                    <Loader />
-                  </div>
-                ) : (
-                  <LenderDataTable
-                    lenders={lenders}
-                    loading={isLoading}
-                    showToast={showToast}
-                  />
-                )}
-              </div>
-            </PrimeReactProvider>
-          </DefaultLayout>
-        )}
-      </Authenticator>
-    </>
+        <div className="flex flex-col gap-4">
+          <LenderCreateForm
+            onSubmit={handleCreateLender}
+            isLoading={isLoading}
+          />
+          {isLoading ? (
+            <div className="rounded-sm border border-stroke bg-white p-10 shadow-default dark:border-strokedark dark:bg-boxdark">
+              <Loader />
+            </div>
+          ) : (
+            <LenderDataTable
+              lenders={lenders}
+              loading={isLoading}
+              showToast={showToast}
+            />
+          )}
+        </div>
+      </PrimeReactProvider>
+    </DefaultLayout>
   );
 };
 

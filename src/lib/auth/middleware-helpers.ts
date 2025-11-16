@@ -102,13 +102,14 @@ export const PROTECTED_ROUTES: RouteConfig[] = [
 
 /**
  * Public routes that don't require authentication
+ * Note: "/" is public but the page component handles redirecting authenticated users to /dashboard
  */
 export const PUBLIC_ROUTES = [
   "/auth/signin",
   "/auth/signup",
   "/auth/reset-password",
   "/auth/verify-email",
-  "/",
+  "/", // Root route - page component handles auth-based redirects
   "/about",
   "/pricing",
   "/contact",

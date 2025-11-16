@@ -1,23 +1,17 @@
 "use client";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import InvestorProfileCreateForm from "./InvestorProfileCreateForm";
-import { Amplify } from "aws-amplify";
-import { Authenticator } from "@aws-amplify/ui-react";
-import outputs from "../../../amplify_outputs.json";
 import { v4 as uuidv4 } from "uuid";
 import { PrimeReactProvider } from "primereact/api";
 import Tailwind from "primereact/passthrough/tailwind";
 import Basic, { SeverityType } from "@/components/Toast/Basic";
 import InvestorProfileDataTable from "./InvestorProfileDataTable";
-
-Amplify.configure(outputs);
-
-const client = generateClient<Schema>();
+import { useAuth } from "@/hooks/useSupabaseAuth";
+import { createClient } from "@/lib/supabase/client";
 
 const InvestorProfilePage = () => {
+  const { user, signOut } = useAuth();
   const [customers, setCustomers] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showToastMessage, setShowToastMessage] = useState(false);
@@ -45,42 +39,56 @@ const InvestorProfilePage = () => {
     [],
   );
 
+  const supabase = createClient();
+
   const setupCustomerSubscription = useCallback(() => {
     setIsLoading(true);
 
     // First, perform an initial fetch to get data quickly
-    client.models.Customer.list().then(({ data, errors }) => {
-      if (errors) {
-        console.error("Error fetching initial customers:", errors);
-      } else if (data) {
-        setCustomers(data);
-        setIsLoading(false);
-      }
-    });
+    supabase
+      .from("customers")
+      .select("*")
+      .then(({ data, error }) => {
+        if (error) {
+          console.error("Error fetching initial customers:", error);
+          setIsLoading(false);
+          showToast(
+            SeverityType.ERROR,
+            "Error",
+            "Failed to load customers. Please try again.",
+          );
+        } else {
+          setCustomers(data || []);
+          setIsLoading(false);
+        }
+      });
 
     // Then set up a subscription for real-time updates
-    const subscription = client.models.Customer.observeQuery().subscribe({
-      next: (data: { items: any }) => {
-        setCustomers([...data.items]);
-        setIsLoading(false);
-      },
-      error: (error) => {
-        console.error("Error in customer subscription:", error);
-        setIsLoading(false);
-        showToast(
-          SeverityType.ERROR,
-          "Error",
-          "Failed to load customers. Please try again.",
-        );
-      },
-    });
+    const subscription = supabase
+      .channel("customers-changes")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "customers" },
+        () => {
+          supabase
+            .from("customers")
+            .select("*")
+            .then(({ data }) => {
+              if (data) {
+                setCustomers(data);
+                setIsLoading(false);
+              }
+            });
+        },
+      )
+      .subscribe();
 
     // Store the subscription in the ref
     subscriptionRef.current = subscription;
 
     // Return the subscription for cleanup
     return subscription;
-  }, [showToast]);
+  }, [showToast, supabase]);
 
   useEffect(() => {
     console.log("Investor Profile page mounted, fetching customers...");
@@ -101,21 +109,24 @@ const InvestorProfilePage = () => {
     try {
       console.log("Creating investor with data:", formData);
 
-      const result = await client.models.Customer.create({
-        customerId: uuidv4(),
-        fullName: formData.fullName,
-        email: formData.email,
-        mobile: formData.mobile,
-        abn: formData.abn || null,
-      });
+      const { data, error } = await supabase
+        .from("customers")
+        .insert({
+          customer_id: uuidv4(),
+          full_name: formData.fullName,
+          email: formData.email,
+          mobile: formData.mobile,
+          abn: formData.abn || null,
+        })
+        .select()
+        .single();
 
-      if (result.errors) {
-        console.error("API Errors:", result.errors);
-        const errorMessage = result.errors.map((e) => e.message).join(", ");
+      if (error) {
+        console.error("API Errors:", error);
         showToast(
           SeverityType.ERROR,
           "Error",
-          `Error creating Investor: ${errorMessage}`,
+          `Error creating Investor: ${error.message}`,
         );
         return;
       }
@@ -141,40 +152,34 @@ const InvestorProfilePage = () => {
   };
 
   return (
-    <>
-      <Authenticator className="auth-wrapper">
-        {({ signOut, user }) => (
-          <DefaultLayout user={user} signOut={signOut}>
-            <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
-              {showToastMessage && (
-                <Basic
-                  item={toastMessage}
-                  severity={toastSeverity}
-                  summary={
-                    toastSeverity === SeverityType.SUCCESS
-                      ? "Success!"
-                      : "Error"
-                  }
-                />
-              )}
-              <div className="flex flex-col gap-4">
-                <InvestorProfileCreateForm
-                  onSubmit={handleCreateInvestor}
-                  isLoading={isLoading}
-                />
-                <InvestorProfileDataTable
-                  customers={customers}
-                  loading={isLoading}
-                  setToastMessage={setToastMessage}
-                  setToastSeverity={setToastSeverity}
-                  setShowToast={setShowToastMessage}
-                />
-              </div>
-            </PrimeReactProvider>
-          </DefaultLayout>
+    <DefaultLayout user={user} signOut={signOut}>
+      <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
+        {showToastMessage && (
+          <Basic
+            item={toastMessage}
+            severity={toastSeverity}
+            summary={
+              toastSeverity === SeverityType.SUCCESS
+                ? "Success!"
+                : "Error"
+            }
+          />
         )}
-      </Authenticator>
-    </>
+        <div className="flex flex-col gap-4">
+          <InvestorProfileCreateForm
+            onSubmit={handleCreateInvestor}
+            isLoading={isLoading}
+          />
+          <InvestorProfileDataTable
+            customers={customers}
+            loading={isLoading}
+            setToastMessage={setToastMessage}
+            setToastSeverity={setToastSeverity}
+            setShowToast={setShowToastMessage}
+          />
+        </div>
+      </PrimeReactProvider>
+    </DefaultLayout>
   );
 };
 

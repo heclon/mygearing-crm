@@ -51,41 +51,61 @@ export async function middleware(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
-  // Allow public routes
+  // Handle public routes first
   if (isPublicRoute(pathname)) {
-    // Redirect authenticated users away from auth pages
+    // Redirect authenticated users away from auth pages to dashboard
     if (
       user &&
       (pathname.startsWith("/auth/signin") ||
-        pathname.startsWith("/auth/signup"))
+        pathname.startsWith("/auth/signup") ||
+        pathname.startsWith("/auth/reset-password") ||
+        pathname.startsWith("/auth/verify-email"))
     ) {
       const url = request.nextUrl.clone();
       url.pathname = "/dashboard";
       return NextResponse.redirect(url);
     }
+    // Allow public routes for unauthenticated users
     return supabaseResponse;
   }
 
   // Check if route requires authentication
   const routeConfig = getRouteConfig(pathname);
 
+  // If route requires auth but user is not authenticated, redirect to signin
   if (routeConfig?.requireAuth && !user) {
-    // Redirect to signin if user is not authenticated
     const url = request.nextUrl.clone();
     url.pathname = getRedirectUrl(pathname, false);
+    // Preserve the original path for redirect after login
+    url.searchParams.set("redirect", pathname);
     return NextResponse.redirect(url);
   }
 
-  // If authenticated and route has role requirements, check authorization
-  if (user && routeConfig) {
-    // Get user role from database
-    const { data: userData } = await supabase
-      .from("users")
-      .select("role")
-      .eq("user_id", user.id)
-      .single();
+  // If route doesn't require auth and user is not authenticated, allow access
+  if (!routeConfig?.requireAuth && !user) {
+    return supabaseResponse;
+  }
 
-    if (userData?.role) {
+  // If authenticated user accessing protected route, check role-based access
+  if (user && routeConfig?.requireAuth) {
+    try {
+      // Get user role from database
+      const { data: userData, error: dbError } = await supabase
+        .from("users")
+        .select("role")
+        .eq("user_id", user.id)
+        .single();
+
+      // If user doesn't exist in database or has no role, deny access
+      if (dbError || !userData?.role) {
+        console.warn(
+          `[Middleware] User ${user.id} not found in database or has no role`,
+        );
+        const url = request.nextUrl.clone();
+        url.pathname = "/dashboard?error=no_role";
+        return NextResponse.redirect(url);
+      }
+
       const userRole = userData.role as UserRole;
 
       // Check if user has permission to access this route
@@ -94,6 +114,12 @@ export async function middleware(request: NextRequest) {
         url.pathname = getRedirectUrl(pathname, true);
         return NextResponse.redirect(url);
       }
+    } catch (error) {
+      console.error("[Middleware] Error checking user role:", error);
+      // On error, redirect to dashboard with error message
+      const url = request.nextUrl.clone();
+      url.pathname = "/dashboard?error=auth_check_failed";
+      return NextResponse.redirect(url);
     }
   }
 

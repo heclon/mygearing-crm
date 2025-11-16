@@ -4,14 +4,11 @@ import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { SeverityType } from "@/components/Toast/Basic";
 import { InputText } from "primereact/inputtext";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import { FilterMatchMode } from "primereact/api";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
-
-const client = generateClient<Schema>();
+import { createClient } from "@/lib/supabase/client";
 
 interface Customer {
   customerId: string;
@@ -45,6 +42,8 @@ export default function InvestorProfileDataTable({
   });
   const [globalFilterValue, setGlobalFilterValue] = useState("");
 
+  const supabase = createClient();
+
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!customers) return;
 
@@ -52,8 +51,8 @@ export default function InvestorProfileDataTable({
 
     try {
       const investorProfileToUpdate = {
-        customerId: newData.customerId,
-        fullName: newData.fullName,
+        customer_id: newData.customerId,
+        full_name: newData.fullName,
         abn: newData.abn,
         mobile: newData.mobile,
         email: newData.email,
@@ -61,11 +60,20 @@ export default function InvestorProfileDataTable({
 
       console.log("Updating Investor Profile:", investorProfileToUpdate);
 
-      const { data: updatedCustomer, errors } =
-        await client.models.Customer.update(investorProfileToUpdate);
+      const { data: updatedCustomer, error } = await supabase
+        .from("customers")
+        .update({
+          full_name: investorProfileToUpdate.full_name,
+          abn: investorProfileToUpdate.abn,
+          mobile: investorProfileToUpdate.mobile,
+          email: investorProfileToUpdate.email,
+        })
+        .eq("customer_id", investorProfileToUpdate.customer_id)
+        .select()
+        .single();
 
-      if (errors) {
-        console.error("Errors updating customer:", errors);
+      if (error) {
+        console.error("Errors updating customer:", error);
         setToastMessage("Error updating Customer");
         setToastSeverity(SeverityType.ERROR);
         setShowToast(false);

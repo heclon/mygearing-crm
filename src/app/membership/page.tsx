@@ -1,35 +1,43 @@
 "use client";
 import React, { useState } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import MembershipCreateForm, {
   MembershipCreateFormInputValues,
 } from "./MembershipCreateForm";
-import { Amplify } from "aws-amplify";
-import { Authenticator } from "@aws-amplify/ui-react";
-import outputs from "../../../amplify_outputs.json";
 import { v4 as uuidv4 } from "uuid";
 import { PrimeReactProvider } from "primereact/api";
 import Tailwind from "primereact/passthrough/tailwind";
 import Basic, { SeverityType } from "@/components/Toast/Basic";
 import MembershipDataTable from "./MembershipDataTable";
-
-Amplify.configure(outputs);
-
-const client = generateClient<Schema>();
+import { useAuth } from "@/hooks/useSupabaseAuth";
+import { createClient } from "@/lib/supabase/client";
 
 const MembershipPage = () => {
+  const { user, signOut } = useAuth();
   const [memberships, setMemberships] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
 
+  const supabase = createClient();
+
   function listMemberships() {
-    client.models.Membership.observeQuery().subscribe({
-      next: (data: { items: any }) => setMemberships([...data.items]),
-    });
+    setIsLoading(true);
+    supabase
+      .from("memberships")
+      .select("*")
+      .then(({ data, error }) => {
+        if (error) {
+          console.error("Error fetching memberships:", error);
+          setToastMessage("Error loading memberships");
+          setToastSeverity(SeverityType.ERROR);
+          setShowToast(true);
+        } else {
+          setMemberships(data || []);
+        }
+        setIsLoading(false);
+      });
   }
 
   React.useEffect(() => {
@@ -42,15 +50,19 @@ const MembershipPage = () => {
   ) => {
     setIsLoading(true);
     try {
-      const result = await client.models.Membership.create({
-        membershipId: uuidv4(),
-        name: formData.name || "INVESTOR",
-        priceAUD: formData.priceAUD || 0,
-        credits: formData.credits || 0,
-      });
+      const { data, error } = await supabase
+        .from("memberships")
+        .insert({
+          membership_id: uuidv4(),
+          name: formData.name || "INVESTOR",
+          price_aud: formData.priceAUD || 0,
+          credits: formData.credits || 0,
+        })
+        .select()
+        .single();
 
-      if (result.errors) {
-        console.error("Errors:", result.errors);
+      if (error) {
+        console.error("Error:", error);
         setToastMessage("Error creating Membership");
         setToastSeverity(SeverityType.ERROR);
         setShowToast(true);
@@ -72,33 +84,27 @@ const MembershipPage = () => {
   };
 
   return (
-    <>
-      <Authenticator className="auth-wrapper">
-        {({ signOut, user }) => (
-          <DefaultLayout user={user} signOut={signOut}>
-            <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
-              <MembershipCreateForm
-                onSubmit={handleCreateMembership}
-                isLoading={isLoading}
-              />
-              {showToast && (
-                <Basic
-                  item={toastMessage}
-                  severity={toastSeverity}
-                  summary="Success!"
-                />
-              )}
-              <MembershipDataTable
-                setToastMessage={setToastMessage}
-                setToastSeverity={setToastSeverity}
-                setShowToast={setShowToast}
-                memberships={memberships}
-              />
-            </PrimeReactProvider>
-          </DefaultLayout>
+    <DefaultLayout user={user} signOut={signOut}>
+      <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
+        <MembershipCreateForm
+          onSubmit={handleCreateMembership}
+          isLoading={isLoading}
+        />
+        {showToast && (
+          <Basic
+            item={toastMessage}
+            severity={toastSeverity}
+            summary="Success!"
+          />
         )}
-      </Authenticator>
-    </>
+        <MembershipDataTable
+          setToastMessage={setToastMessage}
+          setToastSeverity={setToastSeverity}
+          setShowToast={setShowToast}
+          memberships={memberships}
+        />
+      </PrimeReactProvider>
+    </DefaultLayout>
   );
 };
 

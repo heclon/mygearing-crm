@@ -5,8 +5,7 @@ import * as Yup from "yup";
 import Loader from "../../components/common/Loader/index";
 
 import { Dropdown } from "primereact/dropdown";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
+import { createClient } from "@/lib/supabase/client";
 
 import EmailField from "../../components/common/EmailField";
 import PhoneNumberField from "../../components/common/PhoneNumberField";
@@ -52,8 +51,6 @@ const validationSchema = Yup.object().shape({
   agencyId: Yup.string().required("Agency is required"),
 });
 
-const client = generateClient<Schema>();
-
 const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
   onSubmit,
   isLoading = false,
@@ -63,21 +60,23 @@ const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
   const [agencyLoadError, setAgencyLoadError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
+  const supabase = createClient();
+
   useEffect(() => {
     const fetchAgencies = async () => {
       setLoadingAgencies(true);
       try {
-        const { data, errors: fetchErrors } = await client.models.Agency.list({
-          selectionSet: ["agencyId", "name"],
-        });
-        if (fetchErrors) {
-          console.error("Error fetching agencies:", fetchErrors);
+        const { data, error } = await supabase
+          .from("agencies")
+          .select("agency_id, name");
+        if (error) {
+          console.error("Error fetching agencies:", error);
           setAgencyLoadError("Failed to load agencies");
           return;
         }
 
-        const formattedAgencies = data.map((agency) => ({
-          value: agency.agencyId,
+        const formattedAgencies = (data || []).map((agency) => ({
+          value: agency.agency_id,
           label: agency.name || "Unknown Agency",
         }));
         setAgencies(formattedAgencies);
@@ -91,7 +90,7 @@ const AgentCreateForm: React.FC<AgentCreateFormProps> = ({
     };
 
     fetchAgencies();
-  }, []);
+  }, [supabase]);
 
   const initialValues: AgentCreateFormInputValues = {
     fullName: "",

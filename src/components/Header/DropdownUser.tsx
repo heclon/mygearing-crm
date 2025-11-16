@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 const DropdownUser = (props: { signOut?: SignOut; user?: User | null }) => {
   const router = useRouter();
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { signOut, user } = props;
   return (
     <ClickOutside onClick={() => setDropdownOpen(false)} className="relative">
@@ -87,13 +88,58 @@ const DropdownUser = (props: { signOut?: SignOut; user?: User | null }) => {
             </li>
           </ul> */}
           <button
-            onClick={async () => {
-              if (signOut) {
-                await signOut();
-              }
-              router.push("/auth/signin");
+            type="button"
+            onMouseDown={(e) => {
+              // Prevent ClickOutside from closing dropdown before onClick fires
+              e.stopPropagation();
             }}
-            className="flex items-center gap-3.5 px-6 py-4 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+            onClick={async (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              
+              // Prevent multiple clicks
+              if (isLoggingOut) {
+                console.log("[Logout] Logout already in progress, ignoring click");
+                return;
+              }
+              
+              setIsLoggingOut(true);
+              console.log("[Logout] Button clicked, starting logout process");
+              
+              // Close dropdown immediately to prevent UI issues
+              setDropdownOpen(false);
+              
+              try {
+                // Sign out first to clear session
+                if (signOut) {
+                  console.log("[Logout] Calling signOut function");
+                  await signOut();
+                  console.log("[Logout] signOut completed - session cleared");
+                } else {
+                  console.warn("[Logout] signOut function not provided");
+                }
+                
+                // Force immediate redirect - use replace to prevent back navigation
+                console.log("[Logout] Redirecting to /auth/signin");
+                window.location.replace("/auth/signin");
+              } catch (error) {
+                console.error("[Logout] Error during logout:", error);
+                // Even on error, clear session and redirect
+                try {
+                  // Try to clear session directly using the client
+                  const { supabase: supabaseClient } = await import("@/lib/supabase/client");
+                  await supabaseClient.auth.signOut();
+                } catch (signOutError) {
+                  console.error("[Logout] Failed to clear session:", signOutError);
+                }
+                // Always redirect even if there's an error
+                window.location.replace("/auth/signin");
+              }
+            }}
+            disabled={isLoggingOut}
+            className={`flex items-center gap-3.5 px-6 py-4 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base ${
+              isLoggingOut ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+            }`}
           >
             <svg
               className="fill-current"
@@ -112,7 +158,7 @@ const DropdownUser = (props: { signOut?: SignOut; user?: User | null }) => {
                 fill=""
               />
             </svg>
-            Log Out
+            {isLoggingOut ? "Logging out..." : "Log Out"}
           </button>
         </div>
       )}

@@ -4,14 +4,11 @@ import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { FilterMatchMode } from "primereact/api";
 import { InputText } from "primereact/inputtext";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import { SeverityType } from "@/components/Toast/Basic";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
-
-const client = generateClient<Schema>();
+import { createClient } from "@/lib/supabase/client";
 
 interface Developer {
   developerId: string;
@@ -106,23 +103,34 @@ export default function DeveloperDataTable({
     }
 
     // Proceed with the update only if all validations pass
+    const supabase = createClient();
     try {
       const developerToUpdate = {
-        developerId: newData.developerId,
+        developer_id: newData.developerId,
         name: newData.name,
-        phone: newData.phone || "123",
+        phone: newData.phone || null,
         email: newData.email,
-        accountId: newData.accountId || "123",
-        website: newData.website,
+        account_id: newData.accountId || null,
+        website: newData.website || null,
       };
 
       console.log("Updating Developer:", developerToUpdate);
 
-      const { data: updatedDeveloper, errors } =
-        await client.models.Developer.update(developerToUpdate);
+      const { data: updatedDeveloper, error } = await supabase
+        .from("developers")
+        .update({
+          name: developerToUpdate.name,
+          phone: developerToUpdate.phone,
+          email: developerToUpdate.email,
+          account_id: developerToUpdate.account_id,
+          website: developerToUpdate.website,
+        })
+        .eq("developer_id", developerToUpdate.developer_id)
+        .select()
+        .single();
 
-      if (errors) {
-        console.error("Errors updating developer:", errors);
+      if (error) {
+        console.error("Errors updating developer:", error);
         setToastMessage("Error updating Developer");
         setToastSeverity(SeverityType.ERROR);
         setShowToast(false);

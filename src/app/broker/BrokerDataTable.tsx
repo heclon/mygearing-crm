@@ -4,15 +4,12 @@ import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { FilterMatchMode } from "primereact/api";
 import { InputText } from "primereact/inputtext";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import { SeverityType } from "@/components/Toast/Basic";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import Loader from "@/components/common/Loader";
 import { Dropdown } from "primereact/dropdown";
-
-const client = generateClient<Schema>();
+import { createClient } from "@/lib/supabase/client";
 
 interface Broker {
   brokerId: string;
@@ -50,18 +47,20 @@ const BrokerDataTable: React.FC<BrokerDataTableProps> = ({
   const [brokerages, setBrokerages] = useState<BrokerageOption[]>([]);
   const [loadingBrokerages, setLoadingBrokerages] = useState(true);
 
+  const supabase = createClient();
+
   useEffect(() => {
     const fetchBrokerages = async () => {
       setLoadingBrokerages(true);
       try {
-        const { data, errors } = await client.models.Brokerage.list();
-        if (errors) {
-          console.error("Error fetching brokerages:", errors);
+        const { data, error } = await supabase.from("brokerages").select("*");
+        if (error) {
+          console.error("Error fetching brokerages:", error);
           return;
         }
 
-        const formattedBrokerages = data.map((brokerage) => ({
-          value: brokerage.brokerageId,
+        const formattedBrokerages = (data || []).map((brokerage) => ({
+          value: brokerage.brokerage_id,
           label: brokerage.name ? brokerage.name : "Unknown Brokerage",
         }));
 
@@ -74,7 +73,7 @@ const BrokerDataTable: React.FC<BrokerDataTableProps> = ({
     };
 
     fetchBrokerages();
-  }, []);
+  }, [supabase]);
 
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!brokers) return;
@@ -83,22 +82,33 @@ const BrokerDataTable: React.FC<BrokerDataTableProps> = ({
 
     try {
       const brokerToUpdate = {
-        brokerId: newData.brokerId,
+        broker_id: newData.brokerId,
         name: newData.name,
         abn: newData.abn,
         phone: newData.phone,
         mobile: newData.mobile,
         email: newData.email,
-        brokerageId: newData.brokerageId,
+        brokerage_id: newData.brokerageId,
       };
 
       console.log("Updating Broker:", brokerToUpdate);
 
-      const { data: updatedBroker, errors } =
-        await client.models.Broker.update(brokerToUpdate);
+      const { data: updatedBroker, error } = await supabase
+        .from("brokers")
+        .update({
+          name: brokerToUpdate.name,
+          abn: brokerToUpdate.abn,
+          phone: brokerToUpdate.phone,
+          mobile: brokerToUpdate.mobile,
+          email: brokerToUpdate.email,
+          brokerage_id: brokerToUpdate.brokerage_id,
+        })
+        .eq("broker_id", brokerToUpdate.broker_id)
+        .select()
+        .single();
 
-      if (errors) {
-        console.error("Error in onRowEditComplete:", errors);
+      if (error) {
+        console.error("Error in onRowEditComplete:", error);
         showToast(
           SeverityType.ERROR,
           "Error",
