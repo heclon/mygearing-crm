@@ -78,73 +78,100 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Initialize auth state
   useEffect(() => {
-    console.log("[Auth] Initializing auth state...");
-    
-    // Get initial session with error handling
-    supabase.auth.getSession()
-      .then(({ data: { session }, error }) => {
-        console.log("[Auth] Initial session check:", { 
-          hasSession: !!session, 
+    let isMounted = true;
+
+    const initializeAuth = async () => {
+      console.log("[Auth] Initializing auth state...");
+
+      try {
+        const { data, error } = await supabase.auth.getSession();
+
+        if (!isMounted) {
+          return;
+        }
+
+        const session = data?.session ?? null;
+        console.log("[Auth] Initial session check:", {
+          hasSession: !!session,
           hasUser: !!session?.user,
-          error: error?.message 
+          error: error?.message,
         });
-        
+
         setSession(session);
         setUser(session?.user ?? null);
 
         if (session?.user) {
-          console.log("[Auth] Fetching user profile for:", session.user.id);
-          // Don't wait for profile fetch - it's not critical for auth state
-          fetchUserProfile(session.user.id)
-            .then((profile) => {
-              console.log("[Auth] User profile fetched:", profile ? "success" : "null");
+          try {
+            const profile = await fetchUserProfile(session.user.id);
+            if (isMounted) {
               setProfile(profile);
-            })
-            .catch((error) => {
-              console.error("[Auth] Error fetching profile (non-critical):", error);
-              // Profile fetch failure shouldn't block auth
-            });
+            }
+          } catch (profileError) {
+            console.error("[Auth] Error fetching initial profile (non-critical):", profileError);
+            if (isMounted) {
+              setProfile(null);
+            }
+          }
         } else {
-          console.log("[Auth] No session found");
+          setProfile(null);
         }
+      } catch (error) {
+        if (isMounted) {
+          console.error("[Auth] Error getting initial session:", error);
+          setSession(null);
+          setUser(null);
+          setProfile(null);
+        }
+      } finally {
+        if (isMounted) {
+          console.log("[Auth] Initial auth check complete");
+          setLoading(false);
+        }
+      }
+    };
 
-        console.log("[Auth] Setting loading to false");
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.error("[Auth] Error getting initial session:", error);
-        // Even on error, set loading to false so UI doesn't hang
-        setLoading(false);
-      });
+    void initializeAuth();
 
     // Listen for auth changes
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log("[Auth] Auth state changed:", event, { hasSession: !!session, hasUser: !!session?.user });
-      
+      if (!isMounted) {
+        return;
+      }
+
+      console.log("[Auth] Auth state changed:", event, {
+        hasSession: !!session,
+        hasUser: !!session?.user,
+      });
+
       setSession(session);
       setUser(session?.user ?? null);
 
       if (session?.user) {
         try {
-          const userProfile = await fetchUserProfile(session.user.id);
-          console.log("[Auth] Profile fetched on auth change:", userProfile ? "success" : "null");
-          setProfile(userProfile);
-        } catch (error) {
-          console.error("[Auth] Error fetching profile on auth change:", error);
-          // Don't block auth state update if profile fetch fails
+          const profile = await fetchUserProfile(session.user.id);
+          if (isMounted) {
+            setProfile(profile);
+          }
+        } catch (profileError) {
+          console.error("[Auth] Error fetching profile on auth change:", profileError);
+          if (isMounted) {
+            setProfile(null);
+          }
         }
       } else {
         setProfile(null);
       }
 
-      console.log("[Auth] Setting loading to false after auth change");
-      setLoading(false);
+      if (isMounted) {
+        setLoading(false);
+      }
     });
 
     return () => {
       console.log("[Auth] Cleaning up auth subscription");
+      isMounted = false;
       subscription.unsubscribe();
     };
   }, []);
@@ -174,91 +201,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = async () => {
     console.log("[Auth] ====== SIGN OUT FUNCTION STARTED ======");
-    console.log("[Auth] Current user:", user?.id);
-    console.log("[Auth] Current session exists:", !!session);
     
-    try {
-      console.log("[Auth] 📞 Calling supabase.auth.signOut()...");
-      const signOutStartTime = Date.now();
-      
-      // Sign out from Supabase - this clears the session and cookies
-      const { error } = await supabase.auth.signOut();
-      
-      const signOutDuration = Date.now() - signOutStartTime;
-      console.log(`[Auth] Supabase signOut response received in ${signOutDuration}ms`);
-      
-      if (error) {
-        console.error("[Auth] ❌ Error signing out:", error);
-        console.error("[Auth] Error code:", error?.status);
-        console.error("[Auth] Error message:", error?.message);
-        throw error;
-      }
-      
-      console.log("[Auth] ✅ Supabase signOut successful, clearing local state");
-      
-      // Clear local state immediately
-      console.log("[Auth] Clearing user state...");
-      setUser(null);
-      console.log("[Auth] Clearing profile state...");
-      setProfile(null);
-      console.log("[Auth] Clearing session state...");
-      setSession(null);
-      
-      console.log("[Auth] ✅ Local state cleared - session terminated");
-      
-      // Verify session is cleared
-      console.log("[Auth] Verifying session is cleared...");
-      const { data: sessionCheck, error: sessionCheckError } = await supabase.auth.getSession();
-      
-      if (sessionCheckError) {
-        console.warn("[Auth] ⚠️ Error checking session:", sessionCheckError);
-      }
-      
-      if (sessionCheck?.session) {
-        console.warn("[Auth] ⚠️ Session still exists after signOut!");
-        console.warn("[Auth] Session data:", sessionCheck.session);
-        console.warn("[Auth] Forcing clear...");
-        // Force clear if session still exists
-        const { error: retryError } = await supabase.auth.signOut();
-        if (retryError) {
-          console.error("[Auth] ❌ Retry signOut failed:", retryError);
+    // Clear local state immediately (don't wait for Supabase call)
+    console.log("[Auth] Clearing local state immediately...");
+    setUser(null);
+    setProfile(null);
+    setSession(null);
+    console.log("[Auth] ✅ Local state cleared");
+    
+    // Sign out from Supabase (non-blocking - don't wait for errors)
+    console.log("[Auth] 📞 Calling supabase.auth.signOut()...");
+    supabase.auth.signOut()
+      .then(({ error }) => {
+        if (error) {
+          console.error("[Auth] ⚠️ Error signing out (non-critical):", error);
         } else {
-          console.log("[Auth] ✅ Retry signOut successful");
+          console.log("[Auth] ✅ Supabase signOut successful");
         }
-      } else {
-        console.log("[Auth] ✅ Session verified as cleared");
-      }
-      
-      console.log("[Auth] ====== SIGN OUT FUNCTION COMPLETED SUCCESSFULLY ======");
-    } catch (error) {
-      console.error("[Auth] ❌❌❌ SIGN OUT FUNCTION FAILED ❌❌❌");
-      console.error("[Auth] Error type:", (error as any)?.constructor?.name);
-      console.error("[Auth] Error message:", (error as any)?.message);
-      console.error("[Auth] Error stack:", (error as any)?.stack);
-      
-      // Clear local state even if signOut fails
-      console.log("[Auth] Clearing local state despite error...");
-      setUser(null);
-      setProfile(null);
-      setSession(null);
-      console.log("[Auth] ✅ Local state cleared");
-      
-      // Try one more time to clear session
-      console.log("[Auth] Attempting retry signOut...");
-      try {
-        const { error: retryError } = await supabase.auth.signOut();
-        if (retryError) {
-          console.error("[Auth] ❌ Retry signOut also failed:", retryError);
-        } else {
-          console.log("[Auth] ✅ Retry signOut successful");
-        }
-      } catch (retryError) {
-        console.error("[Auth] ❌ Retry signOut exception:", retryError);
-      }
-      
-      console.log("[Auth] ====== SIGN OUT FUNCTION ERROR HANDLED ======");
-      throw error;
-    }
+      })
+      .catch((error) => {
+        console.error("[Auth] ⚠️ Exception during signOut (non-critical):", error);
+      });
+    
+    console.log("[Auth] ====== SIGN OUT FUNCTION COMPLETED ======");
+    // Don't throw errors - let the redirect happen regardless
   };
 
   const refreshSession = async () => {
