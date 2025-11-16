@@ -51,8 +51,11 @@ export async function middleware(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
+  console.log(`[Middleware] Processing request: ${pathname}, User authenticated: ${!!user}`);
+
   // Handle public routes first
   if (isPublicRoute(pathname)) {
+    console.log(`[Middleware] Route ${pathname} is public`);
     // Redirect authenticated users away from auth pages to dashboard
     if (
       user &&
@@ -61,28 +64,34 @@ export async function middleware(request: NextRequest) {
         pathname.startsWith("/auth/reset-password") ||
         pathname.startsWith("/auth/verify-email"))
     ) {
+      console.log(`[Middleware] Authenticated user accessing auth page, redirecting to /dashboard`);
       const url = request.nextUrl.clone();
       url.pathname = "/dashboard";
       return NextResponse.redirect(url);
     }
     // Allow public routes for unauthenticated users
+    console.log(`[Middleware] Allowing public route access`);
     return supabaseResponse;
   }
 
   // Check if route requires authentication
   const routeConfig = getRouteConfig(pathname);
+  console.log(`[Middleware] Route config for ${pathname}:`, routeConfig ? `requireAuth=${routeConfig.requireAuth}` : 'null');
 
   // If route requires auth but user is not authenticated, redirect to signin
   if (routeConfig?.requireAuth && !user) {
+    console.log(`[Middleware] ⚠️ Unauthenticated user accessing protected route ${pathname}, redirecting to /auth/signin`);
     const url = request.nextUrl.clone();
     url.pathname = getRedirectUrl(pathname, false);
     // Preserve the original path for redirect after login
     url.searchParams.set("redirect", pathname);
+    console.log(`[Middleware] Redirect URL: ${url.toString()}`);
     return NextResponse.redirect(url);
   }
 
   // If route doesn't require auth and user is not authenticated, allow access
   if (!routeConfig?.requireAuth && !user) {
+    console.log(`[Middleware] Route ${pathname} doesn't require auth, allowing access`);
     return supabaseResponse;
   }
 
