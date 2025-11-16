@@ -81,7 +81,7 @@ export default function AuthLayout({
   }, []);
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col bg-gradient-to-br from-primary via-indigo-600 to-[#1C2434] lg:flex-row">
+    <div className="relative flex min-h-screen w-full flex-col bg-[#1C2434] bg-[linear-gradient(105deg,_rgba(60,75,180,0.95)_0%,_rgba(60,75,180,0.95)_30%,_rgba(94,53,177,0.92)_70%,_rgba(28,36,52,1)_100%)] lg:flex-row">
       <div className="relative hidden flex-1 overflow-hidden lg:flex">
         <div className="relative z-10 flex flex-1 flex-col justify-between px-12 py-14 text-white">
           {hero ?? <DefaultHero />}
