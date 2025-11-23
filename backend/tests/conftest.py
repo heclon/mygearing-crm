@@ -20,6 +20,8 @@ os.environ.setdefault("AZURE_OPENAI_EMBEDDING_DEPLOYMENT", "text-embedding-3-lar
 os.environ.setdefault("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/postgres")
 os.environ.setdefault("AZURE_STORAGE_ACCOUNT_NAME", "teststorage")
 os.environ.setdefault("AZURE_STORAGE_PROPERTY_CONTAINER", "property-images")
+os.environ.setdefault("SUPABASE_URL", "http://localhost:54321")
+os.environ.setdefault("SUPABASE_ANON_KEY", "test-anon-key")
 os.environ.setdefault("ENTRA_B2C_TENANT", "contoso")
 os.environ.setdefault("ENTRA_B2C_DOMAIN", "contoso.b2clogin.com")
 os.environ.setdefault("ENTRA_B2C_SIGN_IN_POLICY", "B2C_1_signupsignin")
