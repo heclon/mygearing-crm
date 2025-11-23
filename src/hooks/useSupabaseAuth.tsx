@@ -78,100 +78,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Initialize auth state
   useEffect(() => {
-    let isMounted = true;
+    // Get initial session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setUser(session?.user ?? null);
 
-    const initializeAuth = async () => {
-      console.log("[Auth] Initializing auth state...");
-
-      try {
-        const { data, error } = await supabase.auth.getSession();
-
-        if (!isMounted) {
-          return;
-        }
-
-        const session = data?.session ?? null;
-        console.log("[Auth] Initial session check:", {
-          hasSession: !!session,
-          hasUser: !!session?.user,
-          error: error?.message,
-        });
-
-        setSession(session);
-        setUser(session?.user ?? null);
-
-        if (session?.user) {
-          try {
-            const profile = await fetchUserProfile(session.user.id);
-            if (isMounted) {
-              setProfile(profile);
-            }
-          } catch (profileError) {
-            console.error("[Auth] Error fetching initial profile (non-critical):", profileError);
-            if (isMounted) {
-              setProfile(null);
-            }
-          }
-        } else {
-          setProfile(null);
-        }
-      } catch (error) {
-        if (isMounted) {
-          console.error("[Auth] Error getting initial session:", error);
-          setSession(null);
-          setUser(null);
-          setProfile(null);
-        }
-      } finally {
-        if (isMounted) {
-          console.log("[Auth] Initial auth check complete");
-          setLoading(false);
-        }
+      if (session?.user) {
+        fetchUserProfile(session.user.id).then(setProfile);
       }
-    };
 
-    void initializeAuth();
+      setLoading(false);
+    });
 
     // Listen for auth changes
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (!isMounted) {
-        return;
-      }
-
-      console.log("[Auth] Auth state changed:", event, {
-        hasSession: !!session,
-        hasUser: !!session?.user,
-      });
-
       setSession(session);
       setUser(session?.user ?? null);
 
       if (session?.user) {
-        try {
-          const profile = await fetchUserProfile(session.user.id);
-          if (isMounted) {
-            setProfile(profile);
-          }
-        } catch (profileError) {
-          console.error("[Auth] Error fetching profile on auth change:", profileError);
-          if (isMounted) {
-            setProfile(null);
-          }
-        }
+        const userProfile = await fetchUserProfile(session.user.id);
+        setProfile(userProfile);
       } else {
         setProfile(null);
       }
 
-      if (isMounted) {
-        setLoading(false);
-      }
+      setLoading(false);
     });
 
     return () => {
-      console.log("[Auth] Cleaning up auth subscription");
-      isMounted = false;
       subscription.unsubscribe();
     };
   }, []);
@@ -200,20 +136,50 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
-    console.log("[Auth] ====== SIGN OUT FUNCTION STARTED ======");
-
     try {
-      console.log("[Auth] 📞 Calling supabase.auth.signOut()...");
-      await supabase.auth.signOut({ scope: "global" });
-      console.log("[Auth] ✅ Supabase signOut successful");
-    } catch (error) {
-      console.error("[Auth] ⚠️ Error signing out (non-critical):", error);
-    } finally {
-      console.log("[Auth] Clearing local state...");
+      console.log("[Auth] Starting sign out process");
+      
+      // Sign out from Supabase - this clears the session and cookies
+      const { error } = await supabase.auth.signOut();
+      
+      if (error) {
+        console.error("[Auth] Error signing out:", error);
+        throw error;
+      }
+      
+      console.log("[Auth] Supabase signOut successful, clearing local state");
+      
+      // Clear local state immediately
       setUser(null);
       setProfile(null);
       setSession(null);
-      console.log("[Auth] ====== SIGN OUT FUNCTION COMPLETED ======");
+      
+      console.log("[Auth] Local state cleared - session terminated");
+      
+      // Verify session is cleared
+      const { data: sessionCheck } = await supabase.auth.getSession();
+      if (sessionCheck?.session) {
+        console.warn("[Auth] Session still exists after signOut, forcing clear");
+        // Force clear if session still exists
+        await supabase.auth.signOut();
+      }
+      
+      console.log("[Auth] Sign out process completed successfully");
+    } catch (error) {
+      console.error("[Auth] Failed to sign out:", error);
+      // Clear local state even if signOut fails
+      setUser(null);
+      setProfile(null);
+      setSession(null);
+      
+      // Try one more time to clear session
+      try {
+        await supabase.auth.signOut();
+      } catch (retryError) {
+        console.error("[Auth] Retry signOut also failed:", retryError);
+      }
+      
+      throw error;
     }
   };
 

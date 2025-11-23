@@ -2,17 +2,19 @@
 import React, { useState } from "react";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
-import { User } from '@supabase/supabase-js';
+import { AuthUser, UserProfile } from "@/hooks/useAuth";
 
 export type SignOut = () => Promise<void>;
 
 export default function DefaultLayout({
   children,
   user,
-  signOut
+  profile,
+  signOut,
 }: {
   children: React.ReactNode;
-  user?: User | null;
+  user?: AuthUser | null;
+  profile?: UserProfile;
   signOut?: SignOut;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -27,7 +29,7 @@ export default function DefaultLayout({
         {/* <!-- ===== Content Area Start ===== --> */}
         <div className="relative flex flex-1 flex-col lg:ml-72.5">
           {/* <!-- ===== Header Start ===== --> */}
-          <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} user={user} signOut={signOut}/>
+          <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} user={user} profile={profile} signOut={signOut}/>
           {/* <!-- ===== Header End ===== --> */}
 
           {/* <!-- ===== Main Content Start ===== --> */}

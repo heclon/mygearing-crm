@@ -1,34 +1,44 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import TodoCreateForm from "./TodoCreateForm";
 import { PrimeReactProvider } from "primereact/api";
 import Tailwind from "primereact/passthrough/tailwind";
 import TodoDataTable from "./TodoDataTable";
 import Basic, { SeverityType } from "@/components/Toast/Basic";
-import { useAuth } from "@/hooks/useSupabaseAuth";
-// TODO: Replace with Prisma/GraphQL queries
-// import { supabase } from "@/lib/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { backendClient, BackendTodo } from "@/lib/api/client";
 
 const TodoPage = () => {
-  const { user, signOut } = useAuth();
-  const [todos, setTodos] = useState<any[]>([]);
+  const { user, profile, signOut, accessToken } = useAuth();
+  const [todos, setTodos] = useState<BackendTodo[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("Todo created successfully");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
 
-  // TODO: Replace with Prisma/GraphQL query
-  function listTodos() {
-    // Placeholder - will be replaced with Prisma/GraphQL
-    console.log("TODO: Implement listTodos with Prisma/GraphQL");
-  }
+  const listTodos = useCallback(async () => {
+    if (!accessToken) {
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const data = await backendClient.getTodos(accessToken);
+      setTodos(data);
+    } catch (error) {
+      console.error("Error loading todos:", error);
+      setToastMessage("Failed to load todos from backend");
+      setToastSeverity(SeverityType.ERROR);
+      setShowToast(true);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [accessToken, setToastMessage, setToastSeverity]);
 
-  React.useEffect(() => {
-    console.log("Todo page mounted, fetching todos...");
-    listTodos();
-  }, []);
+  useEffect(() => {
+    void listTodos();
+  }, [listTodos]);
 
   const handleCreateTodo = async (formData: {
     name: string;
@@ -36,27 +46,15 @@ const TodoPage = () => {
     account: string;
     user: string;
   }) => {
-    setIsLoading(true);
-    try {
-      // TODO: Replace with Prisma/GraphQL mutation
-      console.log("TODO: Implement createTodo with Prisma/GraphQL", formData);
-      
-      await listTodos();
-      setToastMessage("Todo created successfully!");
-      setToastSeverity(SeverityType.SUCCESS);
-      setShowToast(true);
-    } catch (error) {
-      console.error("Error creating Todo: ", error);
-      setToastMessage("Error creating Todo");
-      setToastSeverity(SeverityType.ERROR);
-      setShowToast(true);
-    } finally {
-      setIsLoading(false);
-    }
+    console.log("Create todo placeholder invoked", formData);
+    setToastMessage("Todo creation will be available after Azure migration.");
+    setToastSeverity(SeverityType.INFO);
+    setShowToast(true);
+    await listTodos();
   };
 
   return (
-    <DefaultLayout user={user} signOut={signOut}>
+    <DefaultLayout user={user} profile={profile} signOut={signOut}>
       <TodoCreateForm onSubmit={handleCreateTodo} />
 
       <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
@@ -73,6 +71,7 @@ const TodoPage = () => {
           setShowToast={setShowToast}
           todos={todos}
         />
+        {isLoading && <p className="mt-4 text-center text-sm text-gray-500">Loading todos from Azure backend…</p>}
       </PrimeReactProvider>
     </DefaultLayout>
   );

@@ -6,17 +6,13 @@ import { SeverityType } from "@/components/Toast/Basic";
 import { FilterMatchMode } from "primereact/api";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
-// TODO: Replace with Prisma/GraphQL mutations
-// import { supabase } from "@/lib/supabase/client";
-
 interface Todo {
-  id: string;
-  name: string;
-  content: string;
-  account: string;
-  user: string;
-  createdAt: string;
-  updatedAt: string;
+  todo_id: string;
+  name?: string;
+  content?: string;
+  account?: string;
+  created_at: string;
+  updated_at: string;
 }
 
 interface TodoDataTableProps {
@@ -120,10 +116,10 @@ export default function TodoDataTable({
       </div>
       <DataTable
         value={todos}
-        dataKey="id"
+        dataKey="todo_id"
         editMode="row"
         filters={filters}
-        globalFilterFields={["name", "content", "account", "user"]}
+        globalFilterFields={["name", "content", "account"]}
         emptyMessage="No todos found."
         filterDisplay="row"
         header={header}
@@ -153,13 +149,6 @@ export default function TodoDataTable({
         <Column
           field="account"
           header="Account"
-          sortable
-          editor={(options) => textEditor(options)}
-          style={{ width: "20%" }}
-        />
-        <Column
-          field="user"
-          header="User"
           sortable
           editor={(options) => textEditor(options)}
           style={{ width: "20%" }}

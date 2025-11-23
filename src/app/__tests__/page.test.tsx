@@ -2,18 +2,10 @@ import React from "react";
 import { render, waitFor } from "@testing-library/react";
 import { useRouter } from "next/navigation";
 import Home from "../page";
-import { useAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 
 jest.mock("next/navigation");
-jest.mock("@/hooks/useSupabaseAuth");
-jest.mock("@/lib/supabase/client", () => ({
-  supabase: {
-    auth: {
-      getSession: jest.fn(),
-      signOut: jest.fn(),
-    },
-  },
-}));
+jest.mock("@/hooks/useAuth");
 
 const mockReplace = jest.fn();
 const mockPush = jest.fn();

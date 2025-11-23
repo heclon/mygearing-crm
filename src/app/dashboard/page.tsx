@@ -4,12 +4,12 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import ECommerce from "@/components/Dashboard/E-commerce";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
-import { useAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 import Loader from "@/components/common/Loader";
 
 export default function Dashboard() {
   const router = useRouter();
-  const { user, signOut, loading } = useAuth();
+  const { user, profile, signOut, loading } = useAuth();
   const isAuthenticated = !!user;
 
   console.log("[Dashboard] Render state:", {
@@ -43,7 +43,7 @@ export default function Dashboard() {
   
   // Render dashboard only for authenticated users
   return (
-    <DefaultLayout user={user} signOut={signOut}>
+    <DefaultLayout user={user} profile={profile} signOut={signOut}>
       <ECommerce />
     </DefaultLayout>
   );

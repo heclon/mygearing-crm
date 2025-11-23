@@ -1,6 +1,6 @@
 #!/bin/bash
-# Migration script for Vercel CI/CD
-# Runs Prisma migrations before building the application
+# Migration helper for Azure Static Web Apps / Container Apps CI pipelines.
+# Runs Prisma migrations before building the application.
 
 set -e
 

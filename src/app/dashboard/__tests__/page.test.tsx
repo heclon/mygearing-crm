@@ -1,20 +1,12 @@
 import React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import Dashboard from "../page";
-import { useAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 
-jest.mock("@/hooks/useSupabaseAuth");
+jest.mock("@/hooks/useAuth");
 jest.mock("next/navigation", () => ({
   useRouter: jest.fn(),
-}));
-jest.mock("@/lib/supabase/client", () => ({
-  supabase: {
-    auth: {
-      getSession: jest.fn(),
-      signOut: jest.fn(),
-    },
-  },
 }));
 jest.mock("@/components/Layouts/DefaultLayout", () => {
   return function MockDefaultLayout({ children }: { children: React.ReactNode }) {
