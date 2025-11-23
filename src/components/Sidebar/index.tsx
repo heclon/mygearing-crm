@@ -165,14 +165,15 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
       >
         {/* <!-- SIDEBAR HEADER --> */}
         <div className="flex items-center justify-between gap-2 px-6 py-5.5 lg:py-6.5">
-          <Link href="/">
+          <Link href="/" className="flex items-center gap-2">
             <Image
-              width={176}
+              width={32}
               height={32}
-              src={"/images/logo/logo.svg"}
+              src={"/images/logo/logo-new.svg"}
               alt="Logo"
               priority
             />
+            <span className="text-2xl font-semibold text-white">MyGearing</span>
           </Link>
 
           <button

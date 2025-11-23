@@ -6,7 +6,7 @@ import { AuthUser } from "@/hooks/useAuth";
 
 jest.mock("next/navigation");
 
-const mockRouterPush = jest.fn();
+const mockRouterReplace = jest.fn();
 
 describe("DropdownUser - Logout", () => {
   const mockUser: AuthUser = {
@@ -19,7 +19,7 @@ describe("DropdownUser - Logout", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (useRouter as jest.Mock).mockReturnValue({
-      push: mockRouterPush,
+      replace: mockRouterReplace,
     });
   });
 
@@ -45,7 +45,7 @@ describe("DropdownUser - Logout", () => {
 
     await waitFor(() => {
       expect(mockSignOut).toHaveBeenCalled();
-      expect(mockRouterPush).toHaveBeenCalledWith("/auth/signin");
+      expect(mockRouterReplace).toHaveBeenCalledWith("/auth/signin");
     });
   });
 
@@ -61,7 +61,7 @@ describe("DropdownUser - Logout", () => {
     fireEvent.click(getByText("Sign Out"));
 
     await waitFor(() => {
-      expect(mockRouterPush).toHaveBeenCalledWith("/auth/signin");
+      expect(mockRouterReplace).toHaveBeenCalledWith("/auth/signin");
     });
   });
 
@@ -82,10 +82,36 @@ describe("DropdownUser - Logout", () => {
     await waitFor(() => {
       expect(errorSignOut).toHaveBeenCalled();
       expect(consoleErrorSpy).toHaveBeenCalled();
-      expect(mockRouterPush).toHaveBeenCalledWith("/auth/signin");
+      expect(mockRouterReplace).toHaveBeenCalledWith("/auth/signin");
     });
 
     consoleErrorSpy.mockRestore();
+  });
+
+  it("redirects immediately even if signOut never resolves", async () => {
+    const neverResolvingSignOut = jest.fn(
+      () =>
+        new Promise<void>(() => {
+          // intentionally never resolve
+        }),
+    );
+
+    const { getByText, container } = render(
+      <DropdownUser user={mockUser} signOut={neverResolvingSignOut} />,
+    );
+
+    openDropdown(container);
+
+    await waitFor(() => {
+      expect(getByText("Sign Out")).toBeInTheDocument();
+    });
+
+    fireEvent.click(getByText("Sign Out"));
+
+    await waitFor(() => {
+      expect(neverResolvingSignOut).toHaveBeenCalled();
+      expect(mockRouterReplace).toHaveBeenCalledWith("/auth/signin");
+    });
   });
 });
 
