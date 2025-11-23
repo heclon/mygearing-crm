@@ -1,131 +1,20 @@
 "use client";
-import React, { useState } from "react";
+
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
-import AgencyCreateForm, {
-  AgencyCreateFormInputValues,
-} from "./gearing-report";
-import { Amplify } from "aws-amplify";
-import { Authenticator } from "@aws-amplify/ui-react";
-import outputs from "../../../amplify_outputs.json";
-import { v4 as uuidv4 } from "uuid";
+import { useAuth } from "@/hooks/useAuth";
 
-console.log("Amplify outputs for Agency:", outputs);
-Amplify.configure(outputs);
-
-const client = generateClient<Schema>();
-
-const AgencyPage = () => {
-  const [agencies, setAgencies] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-
-  function fetchAgencies() {
-    client.models.Agency.observeQuery().subscribe({
-      next: (data: { items: any }) => setAgencies([...data.items]),
-    });
-  }
-
-  React.useEffect(() => {
-    console.log("Agency page mounted, fetching agencies...");
-    fetchAgencies();
-  }, []);
-
-  const handleCreateAgency = async (formData: AgencyCreateFormInputValues) => {
-    console.log("Starting handleCreateAgency with formData:", formData);
-    setIsLoading(true);
-    try {
-      const result = await client.models.Agency.create({
-        agencyId: uuidv4(),
-        accountId: formData?.accountId || "",
-        name: formData.name || "",
-        accountType: formData.accountType as
-          | "INDIVIDUAL"
-          | "COMPANY"
-          | "TRUST"
-          | "SMSF",
-        email: formData.email || "",
-        abn: formData.abn || "",
-        phone: formData.phone || "",
-        logo: formData.logo || "",
-        address: formData.address || "",
-        isBranch: formData.isBranch || false,
-        parentAgencyId: formData.parentAgencyId || "",
-      });
-
-      console.log("Create agency API response:", result);
-
-      if (result.errors) {
-        console.error("API returned errors:", result.errors);
-        return;
-      }
-
-      console.log("Agency created successfully, fetching updated list...");
-      await fetchAgencies();
-    } catch (error) {
-      console.error("Error in handleCreateAgency:", error);
-    } finally {
-      setIsLoading(false);
-      console.log("handleCreateAgency completed");
-    }
-  };
-
-  React.useEffect(() => {
-    console.log("GearingReportPage mounted");
-    fetchAgencies();
-  }, []);
+export default function GearingReportPage() {
+  const { user, profile, signOut } = useAuth();
 
   return (
-    <>
-      <Authenticator className="auth-wrapper">
-        {({ signOut, user }) => (
-          <DefaultLayout user={user} signOut={signOut}>
-            <AgencyCreateForm
-              onSubmit={handleCreateAgency}
-              isLoading={isLoading}
-            />
-
-            <div className="mt-8">
-              <ul className="space-y-4">
-                {agencies.map((agency) => (
-                  <li
-                    key={agency.id}
-                    className="flex items-center justify-between rounded bg-white p-4 shadow"
-                  >
-                    <div>
-                      <h3 className="font-bold">{agency.name}</h3>
-                      <p>{agency.email}</p>
-                      <p>{agency.phone}</p>
-                      <small>Address: {agency.address}</small>
-                    </div>
-                    <button
-                      onClick={async () => {
-                        try {
-                          console.log("Deleting agency:", agency.agencyId);
-                          await client.models.Agency.delete({
-                            agencyId: agency.agencyId,
-                          });
-                          console.log("Agency deleted successfully");
-                          setAgencies(
-                            agencies.filter((a) => a.id !== agency.id),
-                          );
-                        } catch (error) {
-                          console.error("Error deleting agency:", error);
-                        }
-                      }}
-                      className="rounded bg-red-500 px-4 py-2 text-white hover:bg-red-600"
-                    >
-                      Delete
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </DefaultLayout>
-        )}
-      </Authenticator>
-    </>
+    <DefaultLayout user={user} profile={profile} signOut={signOut}>
+      <div className="rounded-sm border border-dashed border-stroke bg-white p-10 text-center shadow-default dark:border-strokedark dark:bg-boxdark">
+        <h2 className="text-2xl font-semibold text-black dark:text-white">Gearing Reports</h2>
+        <p className="mt-4 text-gray-600 dark:text-gray-300">
+          Automated gearing reports will return once Azure OpenAI capabilities are wired into the backend.
+        </p>
+      </div>
+    </DefaultLayout>
   );
-};
+}
 
-export default AgencyPage;

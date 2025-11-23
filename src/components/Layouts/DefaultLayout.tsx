@@ -1,20 +1,21 @@
 "use client";
-import React, { useState, ReactNode } from "react";
+import React, { useState } from "react";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
-import { AuthUser } from 'aws-amplify/auth';
-import { UseAuthenticator } from '@aws-amplify/ui-react-core';
+import { AuthUser, UserProfile } from "@/hooks/useAuth";
 
-export type SignOut = UseAuthenticator['signOut'];
+export type SignOut = () => Promise<void>;
 
 export default function DefaultLayout({
   children,
   user,
-  signOut
+  profile,
+  signOut,
 }: {
   children: React.ReactNode;
-  user?: AuthUser,
-  signOut?: SignOut,
+  user?: AuthUser | null;
+  profile?: UserProfile;
+  signOut?: SignOut;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   return (
@@ -28,7 +29,7 @@ export default function DefaultLayout({
         {/* <!-- ===== Content Area Start ===== --> */}
         <div className="relative flex flex-1 flex-col lg:ml-72.5">
           {/* <!-- ===== Header Start ===== --> */}
-          <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} user={user} signOut={signOut}/>
+          <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} user={user} profile={profile} signOut={signOut}/>
           {/* <!-- ===== Header End ===== --> */}
 
           {/* <!-- ===== Main Content Start ===== --> */}

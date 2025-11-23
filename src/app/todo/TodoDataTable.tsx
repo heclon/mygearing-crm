@@ -2,22 +2,17 @@ import React, { useState } from "react";
 import { DataTable, DataTableRowEditCompleteEvent } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { InputText } from "primereact/inputtext";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import { SeverityType } from "@/components/Toast/Basic";
 import { FilterMatchMode } from "primereact/api";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
-const client = generateClient<Schema>();
-
 interface Todo {
-  id: string;
-  name: string;
-  content: string;
-  account: string;
-  user: string;
-  createdAt: string;
-  updatedAt: string;
+  todo_id: string;
+  name?: string;
+  content?: string;
+  account?: string;
+  created_at: string;
+  updated_at: string;
 }
 
 interface TodoDataTableProps {
@@ -45,32 +40,11 @@ export default function TodoDataTable({
   const onRowEditComplete = async (e: DataTableRowEditCompleteEvent) => {
     if (!todos) return;
 
-    let { newData, index } = e;
+    let { newData } = e;
 
     try {
-      const todoToUpdate = {
-        id: newData.id,
-        name: newData.name,
-        content: newData.content,
-        account: newData.account,
-        user: newData.user,
-      };
-
-      console.log("Updating todo:", todoToUpdate);
-
-      const { data: updatedTodo, errors } =
-        await client.models.Todo.update(todoToUpdate);
-
-      if (errors) {
-        console.error("Errors updating todo:", errors);
-        setToastMessage("Error updating Todo");
-        setToastSeverity(SeverityType.ERROR);
-        setShowToast(false); // Reset first
-        setTimeout(() => setShowToast(true), 0); // Then show
-        return;
-      }
-
-      console.log("Todo updated successfully:", updatedTodo);
+      // TODO: Replace with Prisma/GraphQL mutation
+      console.log("TODO: Implement updateTodo with Prisma/GraphQL", newData);
 
       // Reset toast state first
       setShowToast(false);
@@ -142,10 +116,10 @@ export default function TodoDataTable({
       </div>
       <DataTable
         value={todos}
-        dataKey="id"
+        dataKey="todo_id"
         editMode="row"
         filters={filters}
-        globalFilterFields={["name", "content", "account", "user"]}
+        globalFilterFields={["name", "content", "account"]}
         emptyMessage="No todos found."
         filterDisplay="row"
         header={header}
@@ -175,13 +149,6 @@ export default function TodoDataTable({
         <Column
           field="account"
           header="Account"
-          sortable
-          editor={(options) => textEditor(options)}
-          style={{ width: "20%" }}
-        />
-        <Column
-          field="user"
-          header="User"
           sortable
           editor={(options) => textEditor(options)}
           style={{ width: "20%" }}

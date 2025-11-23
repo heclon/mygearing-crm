@@ -1,27 +1,26 @@
 'use client';
 
-import ECommerce from "@/components/Dashboard/E-commerce";
-import DefaultLayout from "@/components/Layouts/DefaultLayout";
-import { Authenticator } from '@aws-amplify/ui-react';
-import { Amplify } from 'aws-amplify';
-import outputs from '../../amplify_outputs.json';
-import './auth-wrapper.css';
-import '@aws-amplify/ui-react/styles.css';
-
-Amplify.configure(outputs);
-
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/useAuth";
+import Loader from "@/components/common/Loader";
 
 export default function Home() {
-  return (
-    <>
-    <Authenticator
-      className="auth-wrapper">
-    {({ signOut, user }) => (    
-       <DefaultLayout user={user} signOut={signOut}>
-        <ECommerce />
-      </DefaultLayout>
-      )}
-    </Authenticator>
-    </>
-  );
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading) {
+      if (user) {
+        // Redirect authenticated users to dashboard
+        router.replace("/dashboard");
+      } else {
+        // Redirect unauthenticated users to signin
+        router.replace("/auth/signin");
+      }
+    }
+  }, [user, loading, router]);
+
+  // Show loader while checking auth state
+  return <Loader />;
 }

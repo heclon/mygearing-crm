@@ -1,9 +1,6 @@
 "use client";
 import React, { useState, useRef } from "react";
 import Loader from "@/components/common/Loader";
-import { Amplify } from "aws-amplify";
-import outputs from "../../../amplify_outputs.json";
-Amplify.configure(outputs);
 
 export declare type TodoCreateFormInputValues = {
   name?: string;

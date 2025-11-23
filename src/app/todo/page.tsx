@@ -1,37 +1,44 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
-import { generateClient } from "aws-amplify/api";
-import type { Schema } from "../../../amplify/data/resource";
 import TodoCreateForm from "./TodoCreateForm";
-import { Amplify } from "aws-amplify";
-import { Authenticator } from "@aws-amplify/ui-react";
-import outputs from "../../../amplify_outputs.json";
 import { PrimeReactProvider } from "primereact/api";
 import Tailwind from "primereact/passthrough/tailwind";
 import TodoDataTable from "./TodoDataTable";
 import Basic, { SeverityType } from "@/components/Toast/Basic";
-Amplify.configure(outputs);
-
-const client = generateClient<Schema>();
+import { useAuth } from "@/hooks/useAuth";
+import { backendClient, BackendTodo } from "@/lib/api/client";
 
 const TodoPage = () => {
-  const [todos, setTodos] = useState<any[]>([]);
+  const { user, profile, signOut, accessToken } = useAuth();
+  const [todos, setTodos] = useState<BackendTodo[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("Todo created successfully");
   const [toastSeverity, setToastSeverity] = useState(SeverityType.SUCCESS);
-  function listTodos() {
-    client.models.Todo.observeQuery().subscribe({
-      next: (data: { items: any }) => setTodos([...data.items]),
-    });
-  }
 
-  React.useEffect(() => {
-    console.log("Todo page mounted, fetching todos...");
-    listTodos();
-  }, []);
+  const listTodos = useCallback(async () => {
+    if (!accessToken) {
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const data = await backendClient.getTodos(accessToken);
+      setTodos(data);
+    } catch (error) {
+      console.error("Error loading todos:", error);
+      setToastMessage("Failed to load todos from backend");
+      setToastSeverity(SeverityType.ERROR);
+      setShowToast(true);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [accessToken, setToastMessage, setToastSeverity]);
+
+  useEffect(() => {
+    void listTodos();
+  }, [listTodos]);
 
   const handleCreateTodo = async (formData: {
     name: string;
@@ -39,56 +46,34 @@ const TodoPage = () => {
     account: string;
     user: string;
   }) => {
-    setIsLoading(true);
-    try {
-      const result = await client.models.Todo.create(formData);
-
-      if (result.errors) {
-        console.error("Errors:", result.errors);
-        setToastMessage("Error creating Todo");
-        setShowToast(true);
-        return;
-      }
-
-      await listTodos();
-      setToastMessage("Todo created successfully!");
-      setShowToast(true);
-    } catch (error) {
-      console.error("Error creating Todo: ", error);
-      setToastMessage("Error creating Todo");
-      setShowToast(true);
-    } finally {
-      setIsLoading(false);
-    }
+    console.log("Create todo placeholder invoked", formData);
+    setToastMessage("Todo creation will be available after Azure migration.");
+    setToastSeverity(SeverityType.INFO);
+    setShowToast(true);
+    await listTodos();
   };
 
-  // ... existing code ...
   return (
-    <>
-      <Authenticator className="auth-wrapper">
-        {({ signOut, user }) => (
-          <DefaultLayout user={user} signOut={signOut}>
-            <TodoCreateForm onSubmit={handleCreateTodo} />
+    <DefaultLayout user={user} profile={profile} signOut={signOut}>
+      <TodoCreateForm onSubmit={handleCreateTodo} />
 
-            <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
-              {showToast && (
-                <Basic
-                  item={toastMessage}
-                  severity={toastSeverity}
-                  summary="Success!"
-                />
-              )}
-              <TodoDataTable
-                setToastMessage={setToastMessage}
-                setToastSeverity={setToastSeverity}
-                setShowToast={setShowToast}
-                todos={todos} // Add this prop
-              />
-            </PrimeReactProvider>
-          </DefaultLayout>
+      <PrimeReactProvider value={{ unstyled: true, pt: Tailwind }}>
+        {showToast && (
+          <Basic
+            item={toastMessage}
+            severity={toastSeverity}
+            summary="Success!"
+          />
         )}
-      </Authenticator>
-    </>
+        <TodoDataTable
+          setToastMessage={setToastMessage}
+          setToastSeverity={setToastSeverity}
+          setShowToast={setShowToast}
+          todos={todos}
+        />
+        {isLoading && <p className="mt-4 text-center text-sm text-gray-500">Loading todos from Azure backend…</p>}
+      </PrimeReactProvider>
+    </DefaultLayout>
   );
 };
 

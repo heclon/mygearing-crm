@@ -2,7 +2,6 @@
 
 # dependencies
 /node_modules
-/amplify/node_modules
 /.pnp
 .pnp.js
 .yarn/install-state.gz
@@ -31,15 +30,95 @@ yarn-error.log*
 
 # vercel
 .vercel
+.cache
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
 
-# amplify (legacy - to be removed)
-.amplify
-amplify_outputs*
-amplifyconfiguration*
-
+# python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+venv/
+ENV/
+.venv/
 # supabase
 .supabase
+supabase/.branches/
+supabase/.temp/
+/src/generated/prisma
+venv/
+ENV/
+.venv/
+.history/
+**/node_modules/
+**/dist/
+**/.vscode
+*.backup
+*.db
+*.njsproj
+*.ntvs*
+*.pem
+*.sln
+*.sqlite
+*.suo
+*.sw?
+*.swo
+*.swp
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*_override.tf
+*_override.tf.json
+*storybook.log
+*~
+.DS_Store?
+.Spotlight-V100
+.Trashes
+._*
+.clerk/
+.env.production
+!typescript/apps/word-add-in/.env.staging
+!typescript/apps/word-add-in/.env.production
+.history
+.idea
+.idea/
+.pnp.js
+.swc/
+.terraform/
+.vercel
+.vscode/
+**/.next
+**/.pnp
+**/build
+**/coverage
+**/node_modules
+**/out
+**/playwright-report/
+/playwright/.cache/
+**/test-results/
+**/dist/
+**/*.tfvars
+**/.terraform*
+override.tf
+override.tf.json
+storybook-static
+stripe.exe
+temp*/
+test/testBuild
+test_output/
+tests/**/test_data/
+tmp*/
+yarn-error.log*
+**/.next/
+**/out/
+typescript/apps/web/tests/e2e/.runs/
+tsconfig.tsbuildinfo
