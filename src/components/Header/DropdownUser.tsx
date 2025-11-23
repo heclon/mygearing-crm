@@ -43,23 +43,27 @@ const DropdownUser = ({ signOut, user, profile }: Props) => {
     setDropdownOpen((open) => !open);
   };
 
-  const handleSignOut = async () => {
+  const handleSignOut = () => {
     if (isLoggingOut) {
       return;
     }
     setIsLoggingOut(true);
     setDropdownOpen(false);
-    try {
-      if (signOut) {
-        await signOut();
-      }
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error("Error signing out:", error);
-    } finally {
+    router.replace("/auth/signin");
+
+    if (!signOut) {
       setIsLoggingOut(false);
-      router.push("/auth/signin");
+      return;
     }
+
+    Promise.resolve(signOut())
+      .catch((error) => {
+        // eslint-disable-next-line no-console
+        console.error("Error signing out:", error);
+      })
+      .finally(() => {
+        setIsLoggingOut(false);
+      });
   };
 
   return (
