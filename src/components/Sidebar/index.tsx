@@ -8,6 +8,7 @@ import SidebarItem from "@/components/Sidebar/SidebarItem";
 import ClickOutside from "@/components/ClickOutside";
 import useLocalStorage from "@/hooks/useLocalStorage";
 import {
+  Home01Icon,
   Home05Icon,
   AiUserIcon,
   PermanentJobIcon,
@@ -29,6 +30,12 @@ interface SidebarProps {
   sidebarOpen: boolean;
   setSidebarOpen: (arg: boolean) => void;
 }
+
+const homeMenuItem = {
+  icon: <Home01Icon size={24} color={"white"} />,
+  label: "Home",
+  route: "/",
+};
 
 const menuGroups = [
   {
@@ -193,6 +200,13 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
         <div className="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear">
           {/* <!-- Sidebar Menu --> */}
           <nav className="mt-5 px-4 py-4 lg:mt-9 lg:px-6">
+            <ul className="mb-6 flex flex-col gap-1.5">
+              <SidebarItem
+                item={homeMenuItem}
+                pageName={pageName}
+                setPageName={setPageName}
+              />
+            </ul>
             {menuGroups.map((group, groupIndex) => (
               <div key={groupIndex}>
                 <h3 className="mb-4 ml-4 text-sm font-semibold text-bodydark2">
