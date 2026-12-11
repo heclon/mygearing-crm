@@ -13,7 +13,7 @@ const config: Config = {
   darkMode: "class",
   theme: {
     fontFamily: {
-      satoshi: ["Satoshi", "sans-serif"],
+      satoshi: ["system-ui", "sans-serif"],
     },
     screens: {
       "2xsm": "375px",
