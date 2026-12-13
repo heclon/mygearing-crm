@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
 
 interface FooterPrompt {
   message: string;
@@ -74,20 +73,11 @@ export default function AuthLayout({
   footerPrompt,
   hero,
 }: AuthLayoutProps) {
-  const [year, setYear] = useState<number | null>(null);
-
-  useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
-
   return (
     <div className="relative flex min-h-screen w-full flex-col bg-[#1C2434] bg-[linear-gradient(105deg,_rgba(60,75,180,0.95)_0%,_rgba(60,75,180,0.95)_30%,_rgba(94,53,177,0.92)_70%,_rgba(28,36,52,1)_100%)] lg:flex-row">
       <div className="relative hidden flex-1 overflow-hidden lg:flex">
         <div className="relative z-10 flex flex-1 flex-col justify-between px-12 py-14 text-white lg:ml-10 xl:ml-16">
           {hero ?? <DefaultHero />}
-          <p className="mt-14 text-sm text-white/70">
-            © {year ?? 2025} MyGearing. All rights reserved.
-          </p>
         </div>
       </div>
 

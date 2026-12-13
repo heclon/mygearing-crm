@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import ECommerce from "@/components/Dashboard/E-commerce";
 import DefaultLayout from "@/components/Layouts/DefaultLayout";
 import { useAuth } from "@/hooks/useAuth";
 import Loader from "@/components/common/Loader";
@@ -44,7 +43,9 @@ export default function Dashboard() {
   // Render dashboard only for authenticated users
   return (
     <DefaultLayout user={user} profile={profile} signOut={signOut}>
-      <ECommerce />
+      <h1 className="text-2xl font-semibold text-black dark:text-white">
+        Dashboard
+      </h1>
     </DefaultLayout>
   );
 }

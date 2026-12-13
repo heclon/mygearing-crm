@@ -18,11 +18,6 @@ jest.mock("@/components/common/Loader", () => {
     return <div data-testid="loader" />;
   };
 });
-jest.mock("@/components/Dashboard/E-commerce", () => {
-  return function MockECommerce() {
-    return <div data-testid="dashboard-content">Dashboard Content</div>;
-  };
-});
 
 describe("Dashboard Page", () => {
   const mockUser = {
@@ -78,7 +73,7 @@ describe("Dashboard Page", () => {
 
     render(<Dashboard />);
 
-    expect(screen.getByTestId("dashboard-content")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
   });
 
   it("renders dashboard within DefaultLayout", () => {
@@ -91,7 +86,7 @@ describe("Dashboard Page", () => {
     render(<Dashboard />);
 
     expect(screen.getByTestId("default-layout")).toBeInTheDocument();
-    expect(screen.getByTestId("dashboard-content")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
     expect(mockReplace).not.toHaveBeenCalled();
   });
 });
